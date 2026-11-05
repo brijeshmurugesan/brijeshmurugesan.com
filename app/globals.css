@@ -68,6 +68,46 @@ body {
 .walker[data-walking="true"][data-view="side"] .arm-b { animation: swingA .5s ease-in-out infinite; }
 .ping { animation: ping 1.6s ease-out infinite; }
 
+/* teleport: drop into a hole, come out of another */
+.walker[data-tele] .sprite { clip-path: inset(-90% -90% 0 -90%); }
+.walker[data-tele="hidden"] .sprite { visibility: hidden; }
+.walker[data-tele="down"] .sprite svg { animation: sinkIn .62s cubic-bezier(.45, 0, .85, .55) forwards; }
+.walker[data-tele="up"] .sprite svg { animation: popOut .85s cubic-bezier(.25, .7, .35, 1) forwards; }
+@keyframes sinkIn {
+  0% { transform: translateY(0); }
+  22% { transform: translateY(-14px); }
+  100% { transform: translateY(118px); }
+}
+@keyframes popOut {
+  0% { transform: translateY(118px); }
+  52% { transform: translateY(-78px); }
+  74% { transform: translateY(0); }
+  87% { transform: translateY(-12px); }
+  100% { transform: translateY(0); }
+}
+
+.hole { width: 0; height: 0; z-index: 1; }
+.hole-rim, .hole-pit {
+  position: absolute;
+  left: 0; top: 0;
+  border-radius: 50%;
+  transform: translate(-50%, -50%);
+}
+.hole-rim {
+  width: 92px; height: 34px;
+  background: #b9ad86;
+  border: 3px solid #1d1b16;
+  box-shadow: 0 3px 0 rgba(29, 27, 22, .25);
+}
+.hole-pit {
+  width: 74px; height: 24px;
+  background: radial-gradient(ellipse at 50% 35%, #0e0d0b 0%, #26211a 70%, #3a3225 100%);
+}
+.hole-open { animation: holeOpen .3s cubic-bezier(.3, 1.3, .5, 1) forwards; }
+.hole-close { animation: holeClose .45s ease-in forwards; }
+@keyframes holeOpen { from { transform: scale(0); } to { transform: scale(1); } }
+@keyframes holeClose { from { transform: scale(1); } to { transform: scale(0); } }
+
 .walker [data-v] { display: none; }
 .walker[data-view="front"] [data-v="front"],
 .walker[data-view="back"] [data-v="back"],
@@ -90,7 +130,7 @@ body {
 }
 
 @media (prefers-reduced-motion: reduce) {
-  *:not(.walker, .walker *), *:not(.walker, .walker *)::before, *:not(.walker, .walker *)::after {
+  *:not(.walker, .walker *, .hole, .hole *), *:not(.walker, .walker *, .hole, .hole *)::before, *:not(.walker, .walker *, .hole, .hole *)::after {
     animation: none !important;
     transition-duration: 0.001ms !important;
   }

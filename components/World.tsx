@@ -332,11 +332,13 @@ export default function World() {
   const snapCam = useRef(false);
   const lastActive = useRef(0);
   const viewRef = useRef("front");
+  const busyRef = useRef(false);
+  const holeKey = useRef(0);
 
   const [active, setActive] = useState<SpotId | null>(null);
   const [open, setOpen] = useState<SpotId | null>(null);
   const [route, setRoute] = useState<SpotId | null>(null);
-  const [flash, setFlash] = useState(false);
+  const [holes, setHoles] = useState<{ key: number; x: number; y: number; closing: boolean }[]>([]);
   const [follow, setFollow] = useState(false);
   const [mapOpen, setMapOpen] = useState(false);
   const [aboutOpen, setAboutOpen] = useState(false);
@@ -381,16 +383,44 @@ export default function World() {
 
   const teleport = useCallback((id: SpotId) => {
     const sp = spots.find((q) => q.id === id);
-    if (!sp) return;
+    const walker = walkerRef.current;
+    if (!sp || !walker || busyRef.current) return;
+    busyRef.current = true;
     keys.current.clear();
     target.current = null;
-    pos.current = { x: sp.x, y: sp.y + 74 };
-    snapCam.current = true;
     routeRef.current = null;
     setRoute(null);
     setMapOpen(false);
-    setFlash(true);
-    window.setTimeout(() => setFlash(false), 380);
+    lastActive.current = performance.now();
+
+    const from = { ...pos.current };
+    const dest = { x: sp.x, y: sp.y + 74 };
+    const a = ++holeKey.current;
+    const b = ++holeKey.current;
+    const later = (ms: number, fn: () => void) => window.setTimeout(fn, ms);
+
+    // 1. a hole opens under his feet and he drops in
+    setHoles((h) => [...h, { key: a, x: from.x, y: from.y - 2, closing: false }]);
+    later(220, () => { walker.dataset.tele = "down"; });
+    // 2. he is underground: the camera travels to the destination
+    later(900, () => {
+      walker.dataset.tele = "hidden";
+      setHoles((h) => h.map((x) => (x.key === a ? { ...x, closing: true } : x)));
+      pos.current = { ...dest };
+    });
+    // 3. a second hole opens there and he pops out
+    later(1400, () => {
+      setHoles((h) => [...h, { key: b, x: dest.x, y: dest.y - 2, closing: false }]);
+    });
+    later(1650, () => { walker.dataset.tele = "up"; });
+    // 4. the hole closes behind him and he can move again
+    later(2500, () => {
+      delete walker.dataset.tele;
+      setHoles((h) => h.map((x) => (x.key === b ? { ...x, closing: true } : x)));
+      busyRef.current = false;
+      lastActive.current = performance.now();
+    });
+    later(3000, () => setHoles((h) => h.filter((x) => x.key !== a && x.key !== b)));
   }, []);
 
   const zoomBy = useCallback((f: number) => {
@@ -494,7 +524,7 @@ export default function World() {
 
       let dx = 0;
       let dy = 0;
-      if (!lockRef.current) {
+      if (!lockRef.current && !busyRef.current) {
         keys.current.forEach((k) => {
           const d = dirKeys[k];
           if (d) { dx += d[0]; dy += d[1]; }
@@ -535,10 +565,11 @@ export default function World() {
 
       world!.style.transform = `scale(${z}) translate(${-cam.current.x}px, ${-cam.current.y}px)`;
       walker!.style.transform = `translate(${p.x}px, ${p.y}px)`;
-      if (moving) lastActive.current = now;
+      if (moving || busyRef.current) lastActive.current = now;
       const idle = now - lastActive.current;
       let pose = viewRef.current;
-      if (moving) pose = Math.abs(dy) > Math.abs(dx) ? (dy > 0 ? "front" : "back") : "side";
+      if (busyRef.current) pose = "front";
+      else if (moving) pose = Math.abs(dy) > Math.abs(dx) ? (dy > 0 ? "front" : "back") : "side";
       else if (idle > 30000) pose = "sleep";
       else if (pose === "sleep" || idle > 2500) pose = "front";
       if (pose !== viewRef.current) {
@@ -687,8 +718,20 @@ export default function World() {
           );
         })}
 
+        {holes.map((h) => (
+          <div
+            key={h.key}
+            aria-hidden="true"
+            className={`hole pointer-events-none absolute ${h.closing ? "hole-close" : "hole-open"}`}
+            style={{ left: h.x, top: h.y }}
+          >
+            <span className="hole-rim" />
+            <span className="hole-pit" />
+          </div>
+        ))}
+
         <div ref={walkerRef} className="walker pointer-events-none absolute left-0 top-0" data-walking="false" data-view="front">
-          <div className="absolute h-[100px] w-[57px]" style={{ transform: "translate(-50%,-100%)" }}>
+          <div className="sprite absolute h-[100px] w-[57px]" style={{ transform: "translate(-50%,-100%)" }}>
             <Walker />
           </div>
         </div>
@@ -856,11 +899,6 @@ export default function World() {
           )}
         </div>
       </div>
-
-      <div
-        aria-hidden="true"
-        className={`pointer-events-none absolute inset-0 z-30 bg-white transition-opacity duration-300 ${flash ? "opacity-80" : "opacity-0"}`}
-      />
 
       {/* place panel */}
       {current && (
