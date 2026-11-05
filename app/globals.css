@@ -1,0 +1,97 @@
+@import "tailwindcss" source(none);
+@source "../app";
+@source "../components";
+
+@theme {
+  --color-paper: #f4eedb;
+  --color-paper-deep: #e9e1c6;
+  --color-ink: #1d1b16;
+  --color-ink-soft: #6d6650;
+  --color-contour: #c8a67f;
+  --color-contour-index: #a9825a;
+  --color-water: #bcd3f5;
+  --color-pin: #e5484d;
+  --color-brand: #2f8f4e;
+
+  --font-display: var(--font-bricolage);
+  --font-body: var(--font-hand);
+  --font-mono: var(--font-plex);
+}
+
+html,
+body {
+  background: var(--color-paper);
+  color: var(--color-ink);
+  font-family: var(--font-hand), system-ui, sans-serif;
+  overflow: hidden;
+  overscroll-behavior: none;
+}
+
+::selection {
+  background: var(--color-pin);
+  color: var(--color-paper);
+}
+
+:focus-visible {
+  outline: 2px solid var(--color-pin);
+  outline-offset: 4px;
+  border-radius: 6px;
+}
+
+/* walking character */
+@keyframes step { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-3px); } }
+@keyframes liftA { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-7px) scaleY(.9); } }
+@keyframes swingA { 0%, 100% { transform: rotate(28deg); } 50% { transform: rotate(-28deg); } }
+@keyframes swingB { 0%, 100% { transform: rotate(-24deg); } 50% { transform: rotate(24deg); } }
+@keyframes ping { 0% { transform: scale(.6); opacity: .7; } 100% { transform: scale(1.9); opacity: 0; } }
+
+.walker .leg-a, .walker .leg-b, .walker .arm-a, .walker .arm-b {
+  transform-box: fill-box;
+  transform-origin: top center;
+}
+.walker[data-walking="true"] .bob { animation: step .36s ease-in-out infinite; }
+
+/* facing the camera or away: feet take turns lifting, arms swing a little */
+.walker[data-walking="true"][data-view="front"] .leg-a,
+.walker[data-walking="true"][data-view="back"] .leg-a { animation: liftA .36s ease-in-out infinite; }
+.walker[data-walking="true"][data-view="front"] .leg-b,
+.walker[data-walking="true"][data-view="back"] .leg-b { animation: liftA .36s ease-in-out infinite -.18s; }
+.walker[data-walking="true"][data-view="front"] .arm-a,
+.walker[data-walking="true"][data-view="back"] .arm-a { animation: swingA .72s ease-in-out infinite; }
+.walker[data-walking="true"][data-view="front"] .arm-b,
+.walker[data-walking="true"][data-view="back"] .arm-b { animation: swingB .72s ease-in-out infinite; }
+
+/* side view: legs and arms swing from the hip and shoulder */
+.walker[data-walking="true"][data-view="side"] .leg-a { animation: swingA .5s ease-in-out infinite; }
+.walker[data-walking="true"][data-view="side"] .leg-b { animation: swingB .5s ease-in-out infinite; }
+.walker[data-walking="true"][data-view="side"] .arm-a { animation: swingB .5s ease-in-out infinite; }
+.walker[data-walking="true"][data-view="side"] .arm-b { animation: swingA .5s ease-in-out infinite; }
+.ping { animation: ping 1.6s ease-out infinite; }
+
+.walker [data-v] { display: none; }
+.walker[data-view="front"] [data-v="front"],
+.walker[data-view="back"] [data-v="back"],
+.walker[data-view="side"] [data-v="side"],
+.walker[data-view="sleep"] [data-v="sleep"] { display: inline; }
+
+@keyframes zz {
+  0% { opacity: 0; transform: translate(0, 4px) scale(.6); }
+  25% { opacity: 1; }
+  100% { opacity: 0; transform: translate(8px, -14px) scale(1.15); }
+}
+.zz { animation: zz 2.6s ease-in infinite; }
+.zz2 { animation-delay: .8s; }
+.zz3 { animation-delay: 1.6s; }
+
+.halo-text {
+  text-shadow:
+    0 0 3px var(--color-paper), 0 0 3px var(--color-paper),
+    0 0 6px var(--color-paper), 0 0 6px var(--color-paper);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *:not(.walker, .walker *), *:not(.walker, .walker *)::before, *:not(.walker, .walker *)::after {
+    animation: none !important;
+    transition-duration: 0.001ms !important;
+  }
+}
