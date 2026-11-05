@@ -68,40 +68,43 @@ body {
 .walker[data-walking="true"][data-view="side"] .arm-b { animation: swingA .5s ease-in-out infinite; }
 .ping { animation: ping 1.6s ease-out infinite; }
 
-/* teleport: drop into a hole, come out of another */
+/* teleport: crouch, hop, drop into a hole; launch out of another, land, squash */
 .walker[data-tele] .sprite { clip-path: inset(-90% -90% 0 -90%); }
 .walker[data-tele="hidden"] .sprite { visibility: hidden; }
-.walker[data-tele="down"] .sprite svg { animation: sinkIn .62s cubic-bezier(.45, 0, .85, .55) forwards; }
-.walker[data-tele="up"] .sprite svg { animation: popOut .85s cubic-bezier(.25, .7, .35, 1) forwards; }
+.walker[data-tele] .sprite svg { transform-origin: 50% 94%; }
+.walker[data-tele] .sh { opacity: 0; }
+.walker[data-tele="down"] .sprite svg { animation: sinkIn .85s forwards; }
+.walker[data-tele="up"] .sprite svg { animation: popOut 1.1s forwards; }
+
 @keyframes sinkIn {
-  0% { transform: translateY(0); }
-  22% { transform: translateY(-14px); }
-  100% { transform: translateY(118px); }
+  0%   { transform: translateY(0) scale(1, 1); animation-timing-function: ease-out; }
+  16%  { transform: translateY(0) scale(1.12, .84); animation-timing-function: cubic-bezier(.2, .7, .3, 1); }
+  38%  { transform: translateY(-34px) scale(.92, 1.1) rotate(-3deg); animation-timing-function: cubic-bezier(.5, 0, .9, .5); }
+  100% { transform: translateY(124px) scale(.62, .78) rotate(10deg); }
 }
 @keyframes popOut {
-  0% { transform: translateY(118px); }
-  52% { transform: translateY(-78px); }
-  74% { transform: translateY(0); }
-  87% { transform: translateY(-12px); }
-  100% { transform: translateY(0); }
+  0%   { transform: translateY(124px) scale(.7, .9) rotate(8deg); animation-timing-function: cubic-bezier(.1, .7, .3, 1); }
+  34%  { transform: translateY(-46px) scale(.86, 1.22) rotate(-3deg); animation-timing-function: cubic-bezier(.3, .5, .5, 1); }
+  55%  { transform: translateY(-112px) scale(1, 1) rotate(-8deg); animation-timing-function: cubic-bezier(.6, 0, .9, .5); }
+  78%  { transform: translateY(0) scale(1.18, .8) rotate(2deg); animation-timing-function: ease-out; }
+  89%  { transform: translateY(0) scale(.97, 1.05); animation-timing-function: ease-in-out; }
+  100% { transform: translateY(0) scale(1, 1) rotate(0); }
 }
 
 .hole { width: 0; height: 0; z-index: 1; }
-.hole-rim, .hole-pit {
-  position: absolute;
-  left: 0; top: 0;
-  border-radius: 50%;
-  transform: translate(-50%, -50%);
+.hole-art { position: absolute; left: -70px; top: -36px; width: 140px; height: 70px; display: block; }
+.hole-rings { transform-box: fill-box; transform-origin: center; animation: ringPulse 1.5s linear infinite; }
+@keyframes ringPulse { 0% { transform: scale(1.25); opacity: 0; } 25% { opacity: .9; } 100% { transform: scale(.35); opacity: 0; } }
+
+.hole-dust { position: absolute; left: 70px; top: 40px; width: 0; height: 0; }
+.hole-dust i {
+  position: absolute; left: -9px; top: -9px; width: 18px; height: 18px; border-radius: 50%;
+  background: #e8dfc2; border: 2px solid #b9ad86; opacity: 0;
+  animation: dust .7s ease-out 1.05s both;
 }
-.hole-rim {
-  width: 92px; height: 34px;
-  background: #b9ad86;
-  border: 3px solid #1d1b16;
-  box-shadow: 0 3px 0 rgba(29, 27, 22, .25);
-}
-.hole-pit {
-  width: 74px; height: 24px;
-  background: radial-gradient(ellipse at 50% 35%, #0e0d0b 0%, #26211a 70%, #3a3225 100%);
+@keyframes dust {
+  0% { opacity: .95; transform: translate(0, 0) scale(.4); }
+  100% { opacity: 0; transform: translate(var(--dx), var(--dy)) scale(1.5); }
 }
 .hole-open { animation: holeOpen .3s cubic-bezier(.3, 1.3, .5, 1) forwards; }
 .hole-close { animation: holeClose .45s ease-in forwards; }

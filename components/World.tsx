@@ -275,7 +275,7 @@ function Side({ closed = false }: { closed?: boolean }) {
 function Walker() {
   return (
     <svg viewBox="0 0 48 84" className="h-full w-full overflow-visible" aria-hidden="true">
-      <ellipse cx="24" cy="79.5" rx="15" ry="3.4" fill={INK} opacity=".2" />
+      <ellipse className="sh" cx="24" cy="79.5" rx="15" ry="3.4" fill={INK} opacity=".2" />
       <g data-v="front"><Front /></g>
       <g data-v="back"><Back /></g>
       <g data-v="side"><Side /></g>
@@ -288,6 +288,66 @@ function Walker() {
         </g>
       </g>
     </svg>
+  );
+}
+
+function HoleArt({ dest }: { dest: boolean }) {
+  const specks = [
+    [14, 30, 2.2], [24, 52, 1.8], [38, 60, 2.4], [60, 64, 1.6], [86, 63, 2.2], [104, 58, 1.8],
+    [120, 46, 2.4], [128, 30, 1.8], [118, 12, 2], [96, 6, 1.6], [48, 6, 2], [22, 14, 1.8],
+  ];
+  return (
+    <span className="hole-art">
+      <svg viewBox="0 0 140 70" width="140" height="70" className="overflow-visible">
+        <defs>
+          <radialGradient id="holePit" cx="50%" cy="38%" r="65%">
+            <stop offset="0" stopColor="#050403" />
+            <stop offset=".6" stopColor="#14100b" />
+            <stop offset="1" stopColor="#2b2316" />
+          </radialGradient>
+          <linearGradient id="holeWall" x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0" stopColor="#8e7e59" />
+            <stop offset=".55" stopColor="#4a3f2b" />
+            <stop offset="1" stopColor="#1c160e" />
+          </linearGradient>
+          <radialGradient id="holeGlow">
+            <stop offset="0" stopColor="#9fd8ff" stopOpacity=".6" />
+            <stop offset="1" stopColor="#9fd8ff" stopOpacity="0" />
+          </radialGradient>
+        </defs>
+        <ellipse cx="70" cy="40" rx="68" ry="27" fill="#1d1b16" opacity=".16" />
+        <path
+          d="M7 36 C4 20 30 7 70 8 C110 7 136 20 133 36 C136 55 108 64 70 62 C32 64 4 54 7 36 Z"
+          fill="#c2b58a"
+          stroke="#1d1b16"
+          strokeWidth="2.5"
+          strokeLinejoin="round"
+        />
+        <ellipse cx="70" cy="34" rx="56" ry="22.5" fill="#a89a6f" stroke="#1d1b16" strokeWidth="2.5" />
+        <ellipse cx="70" cy="31.5" rx="53" ry="19.5" fill="#cfc397" />
+        <ellipse cx="70" cy="34" rx="46" ry="17" fill="url(#holeWall)" stroke="#1d1b16" strokeWidth="2" />
+        <ellipse cx="70" cy="38" rx="39" ry="12" fill="url(#holePit)" />
+        <g className="hole-rings" fill="none" stroke="#a9ddff" strokeLinecap="round">
+          <ellipse cx="70" cy="38" rx="30" ry="8.6" strokeWidth="1.6" />
+          <ellipse cx="70" cy="38" rx="20" ry="5.6" strokeWidth="1.4" />
+          <ellipse cx="70" cy="38" rx="10" ry="3" strokeWidth="1.2" />
+        </g>
+        <ellipse cx="70" cy="38" rx="34" ry="10" fill="url(#holeGlow)" opacity=".35" />
+        <path d="M31 30 Q70 14 109 30" fill="none" stroke="#fff" strokeOpacity=".2" strokeWidth="2" strokeLinecap="round" />
+        <path d="M17 40 Q70 63 123 40" fill="none" stroke="#8f8260" strokeWidth="5" strokeLinecap="round" />
+        <path d="M17 40 Q70 63 123 40" fill="none" stroke="#1d1b16" strokeWidth="1.5" strokeLinecap="round" transform="translate(0 3)" opacity=".5" />
+        {specks.map(([x, y, r]) => (
+          <circle key={`${x}-${y}`} cx={x} cy={y} r={r} fill="#8f8260" stroke="#1d1b16" strokeWidth="1" />
+        ))}
+      </svg>
+      {dest && (
+        <span className="hole-dust" aria-hidden="true">
+          {[-62, -38, -14, 14, 38, 62].map((dx, i) => (
+            <i key={dx} style={{ ["--dx" as string]: `${dx}px`, ["--dy" as string]: `${i % 2 ? -14 : -26}px` }} />
+          ))}
+        </span>
+      )}
+    </span>
   );
 }
 
@@ -338,7 +398,7 @@ export default function World() {
   const [active, setActive] = useState<SpotId | null>(null);
   const [open, setOpen] = useState<SpotId | null>(null);
   const [route, setRoute] = useState<SpotId | null>(null);
-  const [holes, setHoles] = useState<{ key: number; x: number; y: number; closing: boolean }[]>([]);
+  const [holes, setHoles] = useState<{ key: number; x: number; y: number; closing: boolean; dest: boolean }[]>([]);
   const [follow, setFollow] = useState(false);
   const [mapOpen, setMapOpen] = useState(false);
   const [aboutOpen, setAboutOpen] = useState(false);
@@ -399,28 +459,28 @@ export default function World() {
     const b = ++holeKey.current;
     const later = (ms: number, fn: () => void) => window.setTimeout(fn, ms);
 
-    // 1. a hole opens under his feet and he drops in
-    setHoles((h) => [...h, { key: a, x: from.x, y: from.y - 2, closing: false }]);
-    later(220, () => { walker.dataset.tele = "down"; });
+    // 1. a hole opens under his feet, he crouches, hops and drops in
+    setHoles((h) => [...h, { key: a, x: from.x, y: from.y - 2, closing: false, dest: false }]);
+    later(240, () => { walker.dataset.tele = "down"; });
     // 2. he is underground: the camera travels to the destination
-    later(900, () => {
+    later(1100, () => {
       walker.dataset.tele = "hidden";
       setHoles((h) => h.map((x) => (x.key === a ? { ...x, closing: true } : x)));
       pos.current = { ...dest };
     });
-    // 3. a second hole opens there and he pops out
-    later(1400, () => {
-      setHoles((h) => [...h, { key: b, x: dest.x, y: dest.y - 2, closing: false }]);
+    // 3. a second hole opens there and he launches out, lands and brushes off
+    later(1550, () => {
+      setHoles((h) => [...h, { key: b, x: dest.x, y: dest.y - 2, closing: false, dest: true }]);
     });
-    later(1650, () => { walker.dataset.tele = "up"; });
+    later(1800, () => { walker.dataset.tele = "up"; });
     // 4. the hole closes behind him and he can move again
-    later(2500, () => {
+    later(2900, () => {
       delete walker.dataset.tele;
       setHoles((h) => h.map((x) => (x.key === b ? { ...x, closing: true } : x)));
       busyRef.current = false;
       lastActive.current = performance.now();
     });
-    later(3000, () => setHoles((h) => h.filter((x) => x.key !== a && x.key !== b)));
+    later(3450, () => setHoles((h) => h.filter((x) => x.key !== a && x.key !== b)));
   }, []);
 
   const zoomBy = useCallback((f: number) => {
@@ -725,8 +785,7 @@ export default function World() {
             className={`hole pointer-events-none absolute ${h.closing ? "hole-close" : "hole-open"}`}
             style={{ left: h.x, top: h.y }}
           >
-            <span className="hole-rim" />
-            <span className="hole-pit" />
+            <HoleArt dest={h.dest} />
           </div>
         ))}
 
