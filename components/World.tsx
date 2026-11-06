@@ -691,7 +691,7 @@ const logos = {
 type LogoKey = keyof typeof logos;
 
 const proExperience: { org: string; role: string; year: number; month: number; present?: boolean; remote?: boolean; logo: LogoKey }[] = [
-  { org: "Seaflux Technologies", role: "Software Engineer", year: 2026, month: 7, present: true, remote: true, logo: "seaflux" },
+  { org: "SeaFlux Technologies", role: "Software Engineer", year: 2026, month: 7, present: true, remote: true, logo: "seaflux" },
   { org: "The Johns Hopkins University", role: "Undergraduate Researcher", year: 2026, month: 7, present: true, remote: true, logo: "jhu" },
   { org: "Greenridge Capital Partners", role: "Investment Analyst Intern", year: 2026, month: 8, present: true, remote: true, logo: "greenridge" },
   { org: "North Carolina State University", role: "Research Assistant", year: 2026, month: 5, present: true, logo: "ncstate" },
@@ -714,20 +714,20 @@ const proPapers = [
   },
 ];
 
-const resumeCopy: Record<LangCode, { title: string; body: string; open: string }> = {
-  en: { title: "Resume", body: "My latest resume, as a PDF.", open: "Open resume" },
-  es: { title: "Currículum", body: "Mi currículum más reciente, en PDF.", open: "Abrir currículum" },
-  fr: { title: "CV", body: "Mon CV le plus récent, en PDF.", open: "Ouvrir le CV" },
-  de: { title: "Lebenslauf", body: "Mein aktueller Lebenslauf als PDF.", open: "Lebenslauf öffnen" },
-  pt: { title: "Currículo", body: "Meu currículo mais recente, em PDF.", open: "Abrir currículo" },
-  hi: { title: "रिज़्यूमे", body: "मेरा नवीनतम रिज़्यूमे, PDF में।", open: "रिज़्यूमे खोलें" },
-  ta: { title: "சுயவிவரம் (Resume)", body: "என் சமீபத்திய சுயவிவரம், PDF வடிவில்.", open: "சுயவிவரத்தைத் திற" },
-  zh: { title: "简历", body: "我的最新简历（PDF）。", open: "打开简历" },
-  ja: { title: "履歴書", body: "最新の履歴書（PDF）です。", open: "履歴書を開く" },
-  ko: { title: "이력서", body: "최신 이력서(PDF)입니다.", open: "이력서 열기" },
+const resumeCopy: Record<LangCode, { title: string; body: string; open: string; download: string }> = {
+  en: { title: "Resume", body: "My latest resume. Tap to read it right here.", open: "View resume", download: "Download PDF" },
+  es: { title: "Currículum", body: "Mi currículum más reciente, en PDF.", open: "Abrir currículum", download: "Descargar PDF" },
+  fr: { title: "CV", body: "Mon CV le plus récent, en PDF.", open: "Ouvrir le CV", download: "Télécharger le PDF" },
+  de: { title: "Lebenslauf", body: "Mein aktueller Lebenslauf als PDF.", open: "Lebenslauf öffnen", download: "PDF herunterladen" },
+  pt: { title: "Currículo", body: "Meu currículo mais recente, em PDF.", open: "Abrir currículo", download: "Baixar PDF" },
+  hi: { title: "रिज़्यूमे", body: "मेरा नवीनतम रिज़्यूमे, PDF में।", open: "रिज़्यूमे खोलें", download: "PDF डाउनलोड करें" },
+  ta: { title: "சுயவிவரம் (Resume)", body: "என் சமீபத்திய சுயவிவரம், PDF வடிவில்.", open: "சுயவிவரத்தைத் திற", download: "PDF பதிவிறக்கு" },
+  zh: { title: "简历", body: "我的最新简历（PDF）。", open: "打开简历", download: "下载 PDF" },
+  ja: { title: "履歴書", body: "最新の履歴書（PDF）です。", open: "履歴書を開く", download: "PDFをダウンロード" },
+  ko: { title: "이력서", body: "최신 이력서(PDF)입니다.", open: "이력서 열기", download: "PDF 다운로드" },
 };
 
-function ProPanel({ lang }: { lang: LangCode }) {
+function ProPanel({ lang, onResume }: { lang: LangCode; onResume: () => void }) {
   const c = proCopy[lang];
   const x = proExtra[lang];
   const rc = resumeCopy[lang];
@@ -736,11 +736,10 @@ function ProPanel({ lang }: { lang: LangCode }) {
     <div className="mt-5 space-y-7">
       <p className="text-xl leading-snug text-ink">{c.intro}</p>
 
-      <a
-        href="/Brijesh_Murugesan_Resume.pdf"
-        target="_blank"
-        rel="noopener noreferrer"
-        className="flex items-center gap-4 rounded-xl border-2 border-ink bg-[#f6c94a] p-3.5 shadow-[3px_3px_0_#1d1b16] transition-transform hover:-translate-y-0.5"
+      <button
+        type="button"
+        onClick={onResume}
+        className="flex w-full items-center gap-4 text-left rounded-xl border-2 border-ink bg-[#f6c94a] p-3.5 shadow-[3px_3px_0_#1d1b16] transition-transform hover:-translate-y-0.5"
       >
         <svg viewBox="0 0 32 40" className="h-12 w-10 shrink-0" aria-hidden="true">
           <path d="M3 2 H21 L29 10 V38 H3 Z" fill="#fff" stroke="#1d1b16" strokeWidth="2.2" strokeLinejoin="round" />
@@ -752,7 +751,7 @@ function ProPanel({ lang }: { lang: LangCode }) {
           <span className="block text-lg leading-snug text-ink">{rc.body}</span>
           <span className="mt-1 inline-block rounded-lg border-2 border-ink bg-white px-2.5 py-0.5 text-base font-bold">{rc.open} ↗</span>
         </span>
-      </a>
+      </button>
 
       <section aria-labelledby="pro-exp">
         <h3 id="pro-exp" className={h}>{c.expH}</h3>
@@ -853,6 +852,7 @@ export default function World() {
   const viewRef = useRef("front");
   const busyRef = useRef(false);
   const photoRef = useRef<number | null>(null);
+  const resumeRef = useRef(false);
   const holeKey = useRef(0);
 
   const [active, setActive] = useState<SpotId | null>(null);
@@ -865,6 +865,7 @@ export default function World() {
   const [langOpen, setLangOpen] = useState(false);
   const [photoIdx, setPhotoIdx] = useState<number | null>(null);
   const [gal, setGal] = useState<"deca" | "home">("deca");
+  const [resumeOpen, setResumeOpen] = useState(false);
   const galRef = useRef<"deca" | "home">("deca");
   const pics = gal === "deca" ? decaPhotos : homePhotos;
   const [lang, setLang] = useState<LangCode>("en"); // always starts in English
@@ -891,6 +892,10 @@ export default function World() {
   useEffect(() => {
     galRef.current = gal;
   }, [gal]);
+
+  useEffect(() => {
+    resumeRef.current = resumeOpen;
+  }, [resumeOpen]);
 
   useEffect(() => {
     document.documentElement.lang = lang;
@@ -987,6 +992,7 @@ export default function World() {
   const closeAll = useCallback(() => {
     openSpot(null);
     setPhotoIdx(null);
+    setResumeOpen(false);
     setMapOpen(false);
     setAboutOpen(false);
     setLangOpen(false);
@@ -1010,6 +1016,10 @@ export default function World() {
     function onKeyDown(e: KeyboardEvent) {
       if (e.metaKey || e.ctrlKey || e.altKey) return;
       const k = e.key.toLowerCase();
+      if (resumeRef.current) {
+        if (k === "escape") setResumeOpen(false);
+        return;
+      }
       if (photoRef.current !== null) {
         if (k === "escape") { setPhotoIdx(null); return; }
         if (k === "arrowright") { setPhotoIdx((i) => (i === null ? i : (i + 1) % (galRef.current === "deca" ? decaPhotos : homePhotos).length)); return; }
@@ -1471,7 +1481,7 @@ export default function World() {
               <span className="flex h-9 w-9 items-center justify-center rounded-lg border-2 border-ink text-base font-bold text-white" style={{ background: current.color }}>{current.n}</span>
               <h2 className="font-display text-3xl font-extrabold tracking-tight">{placeName(current.n)}</h2>
             </div>
-            {current.id === "p4" ? <DecaPanel t={t} onPhoto={(i) => { setGal("deca"); setPhotoIdx(i); }} /> : current.id === "p1" ? <ProPanel lang={lang} /> : current.id === "p2" ? <HomePanel t={t} lang={lang} onPhoto={(i) => { setGal("home"); setPhotoIdx(i); }} /> : <div className="mt-5"><Blank text={t.blank} /></div>}
+            {current.id === "p4" ? <DecaPanel t={t} onPhoto={(i) => { setGal("deca"); setPhotoIdx(i); }} /> : current.id === "p1" ? <ProPanel lang={lang} onResume={() => setResumeOpen(true)} /> : current.id === "p2" ? <HomePanel t={t} lang={lang} onPhoto={(i) => { setGal("home"); setPhotoIdx(i); }} /> : <div className="mt-5"><Blank text={t.blank} /></div>}
             <button type="button" onClick={() => openSpot(null)} className={`mt-7 rounded-lg px-4 py-1.5 text-lg font-bold ${box}`}>
               {t.back}
             </button>
@@ -1508,6 +1518,31 @@ export default function World() {
             <button type="button" onClick={() => setAboutOpen(false)} className={`mt-7 rounded-lg px-4 py-1.5 text-lg font-bold ${box}`}>
               {t.back}
             </button>
+          </div>
+        </div>
+      )}
+
+      {/* resume viewer */}
+      {resumeOpen && (
+        <div
+          className="absolute inset-0 z-40 flex items-center justify-center bg-ink/85 p-3 sm:p-6"
+          onPointerDown={(e) => { e.stopPropagation(); if (e.target === e.currentTarget) setResumeOpen(false); }}
+        >
+          <div role="dialog" aria-modal="true" aria-label={resumeCopy[lang].title} className="flex max-h-full w-full max-w-3xl flex-col gap-3">
+            <div className="flex flex-wrap items-center justify-between gap-2">
+              <button type="button" ref={(el) => el?.focus({ preventScroll: true })} onClick={() => setResumeOpen(false)} className={`h-11 rounded-lg px-4 text-lg font-bold ${box}`}>{t.close}</button>
+              <a
+                href="/Brijesh_Murugesan_Resume.pdf"
+                download="Brijesh_Murugesan_Resume.pdf"
+                className={`flex h-11 items-center rounded-lg px-4 text-lg font-bold ${box}`}
+              >
+                {resumeCopy[lang].download} ↓
+              </a>
+            </div>
+            <div className="min-h-0 overflow-auto rounded-lg border-[3px] border-white bg-white shadow-[6px_6px_0_rgba(0,0,0,.35)]">
+              {/* eslint-disable-next-line @next/next/no-img-element */}
+              <img src="/resume-page.webp" alt={resumeCopy[lang].title} className="block h-auto w-full" />
+            </div>
           </div>
         </div>
       )}
