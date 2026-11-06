@@ -195,29 +195,62 @@ function Shoe({ x, w = 11 }: { x: number; w?: number }) {
   return <rect x={x} y="72" width={w} height="7.5" rx="3" fill="#f4f1ea" {...line} />;
 }
 
+function Arm({ x, side, flip = false }: { x: number; side: "a" | "b"; flip?: boolean }) {
+  return (
+    <g className={`arm-${side}`}>
+      <rect x={x} y="36" width="8" height="20" rx="4" fill={flip ? "#38446a" : HOOD} {...line} />
+      <path d={`M${x + 1.6} 52 H${x + 6.4}`} stroke={HOOD_D} strokeWidth="1.2" strokeLinecap="round" />
+      <circle cx={x + 4} cy="57.5" r="3.6" fill={SKIN} {...line} />
+    </g>
+  );
+}
+
+/** Front-facing hair: swept, layered fringe that stays above the eyebrows. */
+function FrontHair() {
+  return (
+    <g className="hair">
+      <path d="M10.2 18.5 C8.6 8 15 2.8 24.2 2.6 C33.5 2.8 39.4 8.2 37.8 18.5 C37.3 15.2 35.8 12.8 33.4 11.6 C30.2 13.2 25.6 12.6 22 11.8 C18.4 13 15 13.6 12.6 15.4 C11.4 16.2 10.6 17.2 10.2 18.5 Z" fill={HAIR} />
+      <path d="M12.6 11.8 C15 13.6 18 13.8 20.6 12.4 L16.6 15.6 C14.6 14.8 13.2 13.6 12.6 11.8 Z" fill={HAIR} />
+      <path d="M19.2 12 C21.8 14 25 13.8 27.2 12.2 L23.2 15.8 C21.2 15 19.8 13.6 19.2 12 Z" fill={HAIR} />
+      <path d="M25.6 12.2 C28.4 13.8 31.4 13.2 33.6 11.2 L30.4 15.4 C28.4 15 26.6 13.8 25.6 12.2 Z" fill={HAIR} />
+      <path d="M10.4 17 L9.8 25.4 L13.4 19.6 Z M37.6 17 L38.2 25.4 L34.6 19.6 Z" fill={HAIR} />
+      <path d="M17.2 4.6 C18.6 1.2 22.8 .6 24.2 3.2 C26.4 .6 30.8 1.6 31.4 5.2 Z" fill={HAIR} />
+      <path d="M15 7.6 Q20.4 3.8 27 4.8 M19.6 9.6 Q25 6.6 31 8.4 M12.4 11.4 Q15.6 8.4 19 8.6" fill="none" stroke="#3d3c4a" strokeWidth="1.1" strokeLinecap="round" />
+    </g>
+  );
+}
+
 function Front() {
   return (
     <g className="bob">
       <g className="leg-a"><rect x="14" y="56" width="8" height="20" rx="3.5" fill={PANTS} {...line} /><Shoe x={12.5} /></g>
       <g className="leg-b"><rect x="26" y="56" width="8" height="20" rx="3.5" fill={PANTS} {...line} /><Shoe x={24.5} /></g>
-      <g className="arm-b"><rect x="5.5" y="36" width="8" height="20" rx="4" fill={HOOD} {...line} /><circle cx="9.5" cy="57.5" r="3.6" fill={SKIN} {...line} /></g>
-      <g className="arm-a"><rect x="34.5" y="36" width="8" height="20" rx="4" fill={HOOD} {...line} /><circle cx="38.5" cy="57.5" r="3.6" fill={SKIN} {...line} /></g>
-      <rect x="12" y="33" width="24" height="27" rx="8" fill={HOOD} {...line} />
-      <path d="M19.5 34 L24 46 L28.5 34 Z" fill={TEE} />
-      <path d="M24 46 V59" stroke="#c9d0e2" strokeWidth="1.5" strokeLinecap="round" />
-      <path d="M15.5 33.5 Q24 43 32.5 33.5" fill="none" stroke={HOOD_D} strokeWidth="3.4" strokeLinecap="round" />
-      <path d="M15 52 H20 M28 52 H33" stroke={HOOD_D} strokeWidth="1.3" strokeLinecap="round" />
-      <rect x="21" y="29" width="6" height="6" fill={SKIN} />
-      <ellipse cx="24" cy="19.5" rx="13" ry="12.5" fill={SKIN} {...line} />
-      <ellipse cx="18.3" cy="21" rx="3.2" ry="3.6" fill="#fff" />
-      <ellipse cx="29.7" cy="21" rx="3.2" ry="3.6" fill="#fff" />
-      <circle cx="18.6" cy="21.5" r="2.2" fill="#3b2418" /><circle cx="30" cy="21.5" r="2.2" fill="#3b2418" />
-      <circle cx="19.3" cy="20.6" r=".85" fill="#fff" /><circle cx="30.7" cy="20.6" r=".85" fill="#fff" />
-      <path d="M14.8 16.6 Q18.3 14.5 21.8 16.2 M26.2 16.2 Q29.7 14.5 33.2 16.6" fill="none" stroke={HAIR} strokeWidth="1.7" strokeLinecap="round" />
-      <path d="M20.5 27.3 Q24.5 30.4 28.3 26.8" fill="none" stroke="#8a4a3a" strokeWidth="1.5" strokeLinecap="round" />
-      <circle cx="14.5" cy="26" r="2.6" fill="#f08a7c" opacity=".45" /><circle cx="33.5" cy="26" r="2.6" fill="#f08a7c" opacity=".45" />
-      <path d="M10.5 19 C7.5 8 15.5 3.5 24 5 C32.5 3.5 40.5 8 37.5 19 C36.5 14 33.5 12.2 30 12.8 C27.5 10 20.5 10 18 12.8 C14.5 12.2 11.5 14 10.5 19 Z" fill={HAIR} />
-      <path d="M9.5 15 L3.5 9.5 L12.5 11.5 Z M15.5 7 L13 -1.5 L21 5 Z M26.5 5.5 L31 -2.5 L33 6.5 Z M38.5 13.5 L45 9.5 L38.5 18.5 Z M22 11 L19.5 18 L25.5 12 Z" fill={HAIR} />
+      <g className="torso">
+        <Arm x={5.5} side="b" />
+        <Arm x={34.5} side="a" />
+        <rect x="12" y="33" width="24" height="27" rx="8" fill={HOOD} {...line} />
+        <path d="M19.5 34 L24 46 L28.5 34 Z" fill={TEE} />
+        <path d="M24 46 V59" stroke="#c9d0e2" strokeWidth="1.5" strokeLinecap="round" />
+        <path d="M15.5 33.5 Q24 43 32.5 33.5" fill="none" stroke={HOOD_D} strokeWidth="3.4" strokeLinecap="round" />
+        <path d="M15 52 H20 M28 52 H33" stroke={HOOD_D} strokeWidth="1.3" strokeLinecap="round" />
+        <rect x="21" y="29" width="6" height="6" fill={SKIN} />
+        <path d="M21 33 Q24 35.4 27 33" fill="#d9ae86" />
+        <g className="head">
+          <circle cx="10.8" cy="21.4" r="2.4" fill={SKIN} {...line} />
+          <circle cx="37.2" cy="21.4" r="2.4" fill={SKIN} {...line} />
+          <path d="M11 17 C11 8.5 17.5 5.2 24 5.2 C30.5 5.2 37 8.5 37 17 C37 25 33.5 31.8 24 32 C14.5 31.8 11 25 11 17 Z" fill={SKIN} {...line} />
+          <path d="M15 20.6 Q18.3 17.9 21.6 20.6 Q18.3 22.7 15 20.6 Z M26.4 20.6 Q29.7 17.9 33 20.6 Q29.7 22.7 26.4 20.6 Z" fill="#fff" stroke={INK} strokeWidth=".9" strokeLinejoin="round" />
+          <circle cx="18.4" cy="20.5" r="1.85" fill="#3a2418" /><circle cx="29.6" cy="20.5" r="1.85" fill="#3a2418" />
+          <circle cx="18.4" cy="20.5" r=".8" fill="#0d0907" /><circle cx="29.6" cy="20.5" r=".8" fill="#0d0907" />
+          <circle cx="19" cy="19.9" r=".55" fill="#fff" /><circle cx="30.2" cy="19.9" r=".55" fill="#fff" />
+          <path d="M14.8 20.4 Q18.3 17.4 21.8 20.4 M26.2 20.4 Q29.7 17.4 33.2 20.4" fill="none" stroke={INK} strokeWidth="1.3" strokeLinecap="round" />
+          <path d="M14.6 16.4 Q18.2 14.6 21.8 16 M26.2 16 Q29.8 14.6 33.4 16.4" fill="none" stroke={HAIR} strokeWidth="1.9" strokeLinecap="round" />
+          <path d="M24 21.8 Q25.5 24.6 23.6 25.7" fill="none" stroke="#c4896a" strokeWidth="1.2" strokeLinecap="round" />
+          <path d="M20.9 28 Q24 29.7 27.1 28" fill="none" stroke="#9a5a48" strokeWidth="1.3" strokeLinecap="round" />
+          <circle cx="15.2" cy="25.4" r="2.4" fill="#f08a7c" opacity=".22" /><circle cx="32.8" cy="25.4" r="2.4" fill="#f08a7c" opacity=".22" />
+          <FrontHair />
+        </g>
+      </g>
     </g>
   );
 }
@@ -227,16 +260,25 @@ function Back() {
     <g className="bob">
       <g className="leg-a"><rect x="14" y="56" width="8" height="20" rx="3.5" fill={PANTS} {...line} /><Shoe x={12.5} /></g>
       <g className="leg-b"><rect x="26" y="56" width="8" height="20" rx="3.5" fill={PANTS} {...line} /><Shoe x={24.5} /></g>
-      <g className="arm-a"><rect x="5.5" y="36" width="8" height="20" rx="4" fill={HOOD} {...line} /><circle cx="9.5" cy="57.5" r="3.6" fill={SKIN} {...line} /></g>
-      <g className="arm-b"><rect x="34.5" y="36" width="8" height="20" rx="4" fill={HOOD} {...line} /><circle cx="38.5" cy="57.5" r="3.6" fill={SKIN} {...line} /></g>
-      <rect x="12" y="33" width="24" height="27" rx="8" fill={HOOD} {...line} />
-      <path d="M24 38 V59" stroke={HOOD_D} strokeWidth="1.3" strokeLinecap="round" />
-      <ellipse cx="24" cy="36.5" rx="10.5" ry="5.2" fill="#3a466a" {...line} />
-      <rect x="21" y="29" width="6" height="6" fill={SKIN} />
-      <circle cx="10.6" cy="22" r="2.4" fill={SKIN} {...line} /><circle cx="37.4" cy="22" r="2.4" fill={SKIN} {...line} />
-      <ellipse cx="24" cy="19.5" rx="13.6" ry="13" fill={HAIR} />
-      <path d="M9.5 15 L3.5 9.5 L12.5 11.5 Z M15.5 7 L13 -1.5 L21 5 Z M26.5 5.5 L31 -2.5 L33 6.5 Z M38.5 13.5 L45 9.5 L38.5 18.5 Z M14 28 L11 34 L17 29 Z M34 28 L37 34 L31 29 Z M24 29 L22 35 L27 30 Z" fill={HAIR} />
-      <path d="M17 14 Q24 11 31 14 M15 20 Q24 17 33 20" fill="none" stroke="#33323d" strokeWidth="1.2" strokeLinecap="round" />
+      <g className="torso">
+        <Arm x={5.5} side="a" />
+        <Arm x={34.5} side="b" />
+        <rect x="12" y="33" width="24" height="27" rx="8" fill={HOOD} {...line} />
+        <path d="M24 38 V59" stroke={HOOD_D} strokeWidth="1.3" strokeLinecap="round" />
+        <ellipse cx="24" cy="36.5" rx="10.5" ry="5.2" fill="#3a466a" {...line} />
+        <rect x="21" y="29" width="6" height="6" fill={SKIN} />
+        <g className="head">
+          <circle cx="10.8" cy="21.6" r="2.4" fill={SKIN} {...line} />
+          <circle cx="37.2" cy="21.6" r="2.4" fill={SKIN} {...line} />
+          <path d="M11 17 C11 8.5 17.5 5.2 24 5.2 C30.5 5.2 37 8.5 37 17 C37 25 33.5 31.8 24 32 C14.5 31.8 11 25 11 17 Z" fill={SKIN} {...line} />
+          <g className="hair">
+            <path d="M10 21 C8.2 8 15 2.4 24.2 2.2 C33.6 2.4 39.8 8 38 21 C38 26.4 36.2 29.4 34 30.4 C31 28 17 28 14 30.4 C11.8 29.4 10 26.4 10 21 Z" fill={HAIR} />
+            <path d="M17.2 4.6 C18.6 1.2 22.8 .6 24.2 3.2 C26.4 .6 30.8 1.6 31.4 5.2 Z" fill={HAIR} />
+            <path d="M14 29.6 L12.4 35 L18 30.6 Z M34 29.6 L35.6 35 L30 30.6 Z M22.2 30 L21 35.6 L26.6 30.4 Z" fill={HAIR} />
+            <path d="M16 8 Q24 3.6 32 8 M13.4 13.4 Q24 8.6 34.6 13.4 M12.6 19.4 Q24 14.4 35.4 19.4 M14 25 Q24 20.6 34 25" fill="none" stroke="#3d3c4a" strokeWidth="1.1" strokeLinecap="round" />
+          </g>
+        </g>
+      </g>
     </g>
   );
 }
@@ -247,27 +289,37 @@ function Side({ closed = false }: { closed?: boolean }) {
       <g className="leg-b"><rect x="22" y="56" width="8" height="20" rx="3.5" fill="#262b3b" {...line} /><Shoe x={21} w={13} /></g>
       <g className="arm-b"><rect x="19" y="37" width="7.5" height="19" rx="3.7" fill="#38446a" {...line} /><circle cx="22.7" cy="57.5" r="3.4" fill={SKIN} {...line} /></g>
       <g className="leg-a"><rect x="17" y="56" width="8" height="20" rx="3.5" fill={PANTS} {...line} /><Shoe x={16} w={13} /></g>
-      <rect x="15" y="33" width="19" height="27" rx="8" fill={HOOD} {...line} />
-      <path d="M29 34 L31.5 44 L33 36 Z" fill={TEE} />
-      <path d="M17 34 Q18 43 16 50" fill="none" stroke={HOOD_D} strokeWidth="3" strokeLinecap="round" />
-      <g className="arm-a"><rect x="21" y="37" width="7.5" height="19" rx="3.7" fill={HOOD} {...line} /><circle cx="24.7" cy="57.5" r="3.4" fill={SKIN} {...line} /></g>
-      <rect x="21.5" y="29" width="6" height="6" fill={SKIN} />
-      <ellipse cx="25" cy="19.5" rx="12" ry="12.5" fill={SKIN} {...line} />
-      <path d="M36.2 21.5 Q39.6 23 36.4 25.6" fill={SKIN} stroke={INK} strokeWidth="1.5" strokeLinecap="round" />
-      <circle cx="20" cy="22.5" r="2.4" fill={SKIN} {...line} />
-      {closed ? (
-        <path d="M28.6 21.4 Q31 23.6 33.6 21.4" fill="none" stroke={INK} strokeWidth="1.5" strokeLinecap="round" />
-      ) : (
-        <>
-          <ellipse cx="31" cy="20.8" rx="2.7" ry="3.3" fill="#fff" />
-          <circle cx="32" cy="21.3" r="2" fill="#3b2418" /><circle cx="32.6" cy="20.5" r=".8" fill="#fff" />
-        </>
-      )}
-      <path d="M27.8 16.4 Q31 14.6 34.2 16.2" fill="none" stroke={HAIR} strokeWidth="1.7" strokeLinecap="round" />
-      <path d="M31.5 27.4 Q34 28.6 35.5 27" fill="none" stroke="#8a4a3a" strokeWidth="1.4" strokeLinecap="round" />
-      <circle cx="29" cy="26" r="2.3" fill="#f08a7c" opacity=".4" />
-      <path d="M12.5 22 C8 9 17 3 26 5 C34 4 39.5 10 37.5 16.5 C33.5 11.5 28 12.5 24 12.8 C20 13 16.5 15.5 15.5 22 Z" fill={HAIR} />
-      <path d="M13 14 L5.5 12 L13.5 19.5 Z M17 7 L13 -1 L22.5 5 Z M28 5 L33.5 -2 L34.5 7 Z M12.5 21 L7 24.5 L14 26 Z" fill={HAIR} />
+      <g className="torso">
+        <rect x="15" y="33" width="19" height="27" rx="8" fill={HOOD} {...line} />
+        <path d="M29 34 L31.5 44 L33 36 Z" fill={TEE} />
+        <path d="M17 34 Q18 43 16 50" fill="none" stroke={HOOD_D} strokeWidth="3" strokeLinecap="round" />
+        <g className="arm-a"><rect x="21" y="37" width="7.5" height="19" rx="3.7" fill={HOOD} {...line} /><circle cx="24.7" cy="57.5" r="3.4" fill={SKIN} {...line} /></g>
+        <rect x="21.5" y="29" width="6" height="6" fill={SKIN} />
+        <g className="head">
+          <circle cx="20.6" cy="22.6" r="2.4" fill={SKIN} {...line} />
+          <path d="M13 17.5 C13 9 18.6 5.2 25 5.2 C31.5 5.2 36.6 9 36.8 15.6 C36.9 17.4 37.4 19.2 38.4 21.6 C37.4 22.4 36.8 23.2 36.8 24.4 C37 26.2 36.4 27.6 35 28.8 C33 31.8 29 32 25.5 31.4 C18.5 30.5 13 25.5 13 17.5 Z" fill={SKIN} {...line} />
+          {closed ? (
+            <path d="M28.6 20.6 Q31.2 22.6 34 20.6" fill="none" stroke={INK} strokeWidth="1.4" strokeLinecap="round" />
+          ) : (
+            <>
+              <path d="M28.4 20.2 Q31.2 17.8 34 20.2 Q31.2 22.2 28.4 20.2 Z" fill="#fff" stroke={INK} strokeWidth=".9" strokeLinejoin="round" />
+              <circle cx="32.2" cy="20.1" r="1.75" fill="#3a2418" /><circle cx="32.4" cy="20.1" r=".75" fill="#0d0907" /><circle cx="32.8" cy="19.5" r=".5" fill="#fff" />
+              <path d="M28.2 20 Q31.2 17.2 34.2 20" fill="none" stroke={INK} strokeWidth="1.3" strokeLinecap="round" />
+            </>
+          )}
+          <path d="M28.2 16.2 Q31.4 14.4 34.4 15.8" fill="none" stroke={HAIR} strokeWidth="1.9" strokeLinecap="round" />
+          <path d="M32.9 27.6 Q34.4 28.2 35.4 27.4" fill="none" stroke="#9a5a48" strokeWidth="1.3" strokeLinecap="round" />
+          <circle cx="29.4" cy="25.4" r="2.2" fill="#f08a7c" opacity=".22" />
+          <g className="hair">
+            <path d="M12.2 22 C9.5 9 17 3 26 3.6 C34.4 3.8 39 9.4 37.2 16 C35.2 13.2 32 12.6 29.4 13.6 C26 12 21 13 18.6 17.4 C16.4 19.8 15.6 21 15.4 22.8 Z" fill={HAIR} />
+            <path d="M26 12.4 C29 14 32.6 14 35.6 12.8 L32 15.8 C29.6 15.6 27.2 14.4 26 12.4 Z" fill={HAIR} />
+            <path d="M31.4 11.2 C34.4 11.6 36.8 12.8 38.2 15 L34.6 14.8 Z" fill={HAIR} />
+            <path d="M15.6 17.8 L14.8 25.6 L19.4 19.8 Z" fill={HAIR} />
+            <path d="M18 5 C19.6 1.4 24 .8 25.4 3.6 C27.6 1.2 32.4 2.2 33 5.8 Z" fill={HAIR} />
+            <path d="M16 9 Q22 4.4 30 5.6 M15 14 Q19 9.6 25 9.6 M13 19 Q14.4 14.6 17 12.6" fill="none" stroke="#3d3c4a" strokeWidth="1.1" strokeLinecap="round" />
+          </g>
+        </g>
+      </g>
     </g>
   );
 }
@@ -363,15 +415,15 @@ const box =
   "border-[2.5px] border-ink bg-white shadow-[3px_3px_0_#1d1b16] transition-transform active:translate-x-[2px] active:translate-y-[2px] active:shadow-[1px_1px_0_#1d1b16]";
 const still = "active:translate-x-0 active:translate-y-0 active:shadow-[3px_3px_0_#1d1b16]";
 
-const decaPhotos = [
-  { n: "01", w: 480, h: 640, alt: "On stage with a medal and the North Carolina DECA trophy" },
-  { n: "05", w: 480, h: 640, alt: "Close-up of the 2026 2nd place Finance Operations Research trophy" },
-  { n: "06", w: 480, h: 640, alt: "Seated at the conference with the medal and trophy" },
-  { n: "02", w: 640, h: 427, alt: "With a teammate holding plaques in front of the DECA backdrop" },
-  { n: "03", w: 480, h: 640, alt: "Holding the award plaques in the audience" },
-  { n: "04", w: 360, h: 640, alt: "The conference screen calling the Finance Operations Research competitors" },
-  { n: "08", w: 486, h: 640, alt: "Conference lanyards covered in collectible pins" },
-  { n: "09", w: 640, h: 465, alt: "The arena before the conference session" },
+const decaPhotos: { n: string; alt: string; land?: boolean; pos?: string }[] = [
+  { n: "01", alt: "On stage with a medal and the North Carolina DECA trophy", pos: "50% 12%" },
+  { n: "05", alt: "Close-up of the 2026 2nd place Finance Operations Research trophy" },
+  { n: "06", alt: "Seated at the conference with the medal and trophy" },
+  { n: "02", alt: "With a teammate holding plaques in front of the DECA backdrop", land: true },
+  { n: "09", alt: "The arena before the conference session", land: true },
+  { n: "03", alt: "Holding the award plaques in the audience" },
+  { n: "04", alt: "The conference screen calling the Finance Operations Research competitors", pos: "50% 4%" },
+  { n: "08", alt: "Conference lanyards covered in collectible pins" },
 ];
 
 function Medal({ color }: { color: string }) {
@@ -430,9 +482,9 @@ function DecaPanel({ t, onPhoto }: { t: Dict; onPhoto: (i: number) => void }) {
 
       <section aria-labelledby="deca-photos">
         <h3 id="deca-photos" className="font-mono text-[11px] uppercase tracking-[0.14em] text-ink-soft">{t.photos}</h3>
-        <ul className="mt-3 columns-2 gap-3 sm:columns-3">
+        <ul className="mt-3 grid grid-flow-dense grid-cols-2 gap-3 sm:grid-cols-6">
           {decaPhotos.map((ph, i) => (
-            <li key={ph.n} className="mb-3 break-inside-avoid">
+            <li key={ph.n} className={ph.land ? "col-span-2 sm:col-span-3" : "col-span-1 sm:col-span-2"}>
               <button
                 type="button"
                 onClick={() => onPhoto(i)}
@@ -440,7 +492,13 @@ function DecaPanel({ t, onPhoto }: { t: Dict; onPhoto: (i: number) => void }) {
                 className="block w-full overflow-hidden rounded-lg border-2 border-ink bg-white shadow-[2px_2px_0_#1d1b16] transition-transform hover:-translate-y-0.5"
               >
                 {/* eslint-disable-next-line @next/next/no-img-element */}
-                <img src={`/deca/photo-${ph.n}-thumb.jpg`} width={ph.w} height={ph.h} alt={ph.alt} loading="lazy" className="block h-auto w-full" />
+                <img
+                  src={`/deca/photo-${ph.n}-thumb.jpg`}
+                  alt={ph.alt}
+                  loading="lazy"
+                  className={`block w-full object-cover ${ph.land ? "aspect-[3/2]" : "aspect-[3/4]"}`}
+                  style={{ objectPosition: ph.pos ?? "50% 50%" }}
+                />
               </button>
             </li>
           ))}
