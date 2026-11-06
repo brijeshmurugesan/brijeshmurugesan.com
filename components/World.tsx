@@ -9,7 +9,7 @@ type SpotId = "p1" | "p2" | "p3" | "p4" | "p5" | "p6" | "p7";
 const WORLD_W = 3800;
 const WORLD_H = 2400;
 const SPEED = 430; // world px per second
-const START = { x: 1800, y: 1450 };
+const START = { x: 580, y: 620 }; // spawn right by place 1, the professional section
 const MINI_W = 196;
 const MINI_H = Math.round((MINI_W * WORLD_H) / WORLD_W);
 const PIN_H = 56;
@@ -654,6 +654,90 @@ function HomePanel({ t, lang, onPhoto }: { t: Dict; lang: LangCode; onPhoto: (i:
   );
 }
 
+const proCopy: Record<LangCode, { intro: string; expH: string; researchTag: string; papersH: string; viewPaper: string; allPapers: string }> = {
+  en: { intro: "This is the work side of things: what I've been up to professionally over the last few months, plus the research papers I've written.", expH: "Experience", researchTag: "Research", papersH: "Research papers", viewPaper: "View paper", allPapers: "All papers on Google Scholar" },
+  es: { intro: "Este es el lado profesional: en lo que he estado trabajando en los últimos meses, y los artículos de investigación que he escrito.", expH: "Experiencia", researchTag: "Investigación", papersH: "Artículos de investigación", viewPaper: "Ver artículo", allPapers: "Todos los artículos en Google Scholar" },
+  fr: { intro: "Voici le côté professionnel : ce que j'ai fait ces derniers mois, et les articles de recherche que j'ai écrits.", expH: "Expérience", researchTag: "Recherche", papersH: "Articles de recherche", viewPaper: "Voir l'article", allPapers: "Tous les articles sur Google Scholar" },
+  de: { intro: "Das ist die berufliche Seite: woran ich in den letzten Monaten gearbeitet habe, plus die Forschungsarbeiten, die ich geschrieben habe.", expH: "Erfahrung", researchTag: "Forschung", papersH: "Forschungsarbeiten", viewPaper: "Arbeit ansehen", allPapers: "Alle Arbeiten auf Google Scholar" },
+  pt: { intro: "Este é o lado profissional: no que tenho trabalhado nos últimos meses, mais os artigos de pesquisa que escrevi.", expH: "Experiência", researchTag: "Pesquisa", papersH: "Artigos de pesquisa", viewPaper: "Ver artigo", allPapers: "Todos os artigos no Google Scholar" },
+  hi: { intro: "यह मेरा प्रोफेशनल पक्ष है: पिछले कुछ महीनों में मैं क्या करता रहा, और मेरे लिखे रिसर्च पेपर।", expH: "अनुभव", researchTag: "रिसर्च", papersH: "रिसर्च पेपर", viewPaper: "पेपर देखें", allPapers: "Google Scholar पर सभी पेपर" },
+  ta: { intro: "இது என் தொழில்முறை பக்கம்: கடந்த சில மாதங்களில் நான் செய்த வேலைகள், நான் எழுதிய ஆராய்ச்சி கட்டுரைகள்.", expH: "அனுபவம்", researchTag: "ஆராய்ச்சி", papersH: "ஆராய்ச்சி கட்டுரைகள்", viewPaper: "கட்டுரையைப் பார்", allPapers: "Google Scholar இல் அனைத்து கட்டுரைகள்" },
+  zh: { intro: "这是我的职业一面：过去几个月我在做的事，以及我写的研究论文。", expH: "经历", researchTag: "研究", papersH: "研究论文", viewPaper: "查看论文", allPapers: "Google Scholar 上的全部论文" },
+  ja: { intro: "ここは仕事の側面です。ここ数か月で取り組んできたことと、書いた研究論文をまとめています。", expH: "経験", researchTag: "研究", papersH: "研究論文", viewPaper: "論文を見る", allPapers: "Google Scholar のすべての論文" },
+  ko: { intro: "여기는 일과 관련된 이야기입니다. 지난 몇 달 동안 해 온 일과 제가 쓴 연구 논문을 모았어요.", expH: "경력", researchTag: "연구", papersH: "연구 논문", viewPaper: "논문 보기", allPapers: "Google Scholar의 모든 논문" },
+};
+
+const proExperience: { org: string; research?: boolean }[] = [
+  { org: "Greenridge Capital Partners" },
+  { org: "Johns Hopkins Medical Imaging AI Research", research: true },
+  { org: "NC State SAR and Remote Sensing Research", research: true },
+];
+
+const proPapers = [
+  {
+    title: "Decision-Focused Observation Scheduling for Satellite Conjunction Assessment",
+    authors: "B. Murugesan",
+    venue: "SSRN 7297478 · 2026",
+    href: "https://scholar.google.com/citations?view_op=view_citation&hl=en&user=VaCoVzYAAAAJ&citation_for_view=VaCoVzYAAAAJ:u-x6o8ySG0sC",
+  },
+  {
+    title: "The Taxpayer Seat: Nonresident Enrollment Caps, Public Access, and the Fiscal Tradeoff at State Flagship Universities",
+    authors: "B. Murugesan, S. Samavedam",
+    venue: "2026",
+    href: "https://scholar.google.com/citations?view_op=view_citation&hl=en&user=VaCoVzYAAAAJ&citation_for_view=VaCoVzYAAAAJ:u5HHmVD_uO8C",
+  },
+];
+
+function ProPanel({ lang }: { lang: LangCode }) {
+  const c = proCopy[lang];
+  const h = "font-display text-sm font-extrabold uppercase tracking-[0.14em] text-ink";
+  return (
+    <div className="mt-5 space-y-7">
+      <p className="text-xl leading-snug text-ink">{c.intro}</p>
+
+      <section aria-labelledby="pro-exp">
+        <h3 id="pro-exp" className={h}>{c.expH}</h3>
+        <ul className="mt-3 grid gap-3 sm:grid-cols-2">
+          {proExperience.map((e) => (
+            <li key={e.org} className="rounded-xl border-2 border-ink bg-white p-3.5 shadow-[3px_3px_0_#1d1b16]">
+              {e.research && <p className="font-display text-sm font-extrabold uppercase tracking-[0.14em] text-ink-soft">{c.researchTag}</p>}
+              <p className="font-display text-lg font-extrabold leading-snug tracking-tight">{e.org}</p>
+            </li>
+          ))}
+        </ul>
+      </section>
+
+      <section aria-labelledby="pro-papers">
+        <h3 id="pro-papers" className={h}>{c.papersH}</h3>
+        <ul className="mt-3 grid gap-3">
+          {proPapers.map((pp) => (
+            <li key={pp.title}>
+              <a
+                href={pp.href}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="block rounded-xl border-2 border-ink bg-[#f6c94a] p-3.5 shadow-[3px_3px_0_#1d1b16] transition-transform hover:-translate-y-0.5"
+              >
+                <span className="block font-display text-lg font-extrabold leading-snug tracking-tight">{pp.title}</span>
+                <span className="mt-1 block text-lg leading-snug text-ink">{pp.authors} · {pp.venue}</span>
+                <span className="mt-2 inline-block rounded-lg border-2 border-ink bg-white px-2.5 py-0.5 text-base font-bold">{c.viewPaper} ↗</span>
+              </a>
+            </li>
+          ))}
+        </ul>
+        <a
+          href={about.scholar}
+          target="_blank"
+          rel="noopener noreferrer"
+          className="mt-3 inline-block text-lg font-bold text-ink underline underline-offset-4"
+        >
+          {c.allPapers} ↗
+        </a>
+      </section>
+    </div>
+  );
+}
+
 function Tape({ className = "" }: { className?: string }) {
   return <span className={`absolute bg-[#d9453a]/90 ${className}`} aria-hidden="true" />;
 }
@@ -714,7 +798,7 @@ export default function World() {
   )
     .filter((l) => l.href)
     .map((l) => ({ ...l, icon: socialIcons[l.name] }));
-  const placeName = (n: number) => (n === 4 ? "DECA" : n === 2 ? "India" : `${t.place} ${n}`);
+  const placeName = (n: number) => (n === 4 ? "DECA" : n === 2 ? "India" : n === 1 ? "Professional" : `${t.place} ${n}`);
 
   useEffect(() => {
     photoRef.current = photoIdx;
@@ -748,11 +832,6 @@ export default function World() {
   const showRoute = useCallback((id: SpotId | null) => {
     routeRef.current = id;
     setRoute(id);
-  }, []);
-
-  const goTo = useCallback((x: number, y: number) => {
-    keys.current.clear();
-    target.current = { x, y };
   }, []);
 
   const teleport = useCallback((id: SpotId) => {
@@ -1043,11 +1122,11 @@ export default function World() {
     <div
       ref={areaRef}
       onPointerDown={onPointerDown}
-      className="fixed inset-0 select-none overflow-hidden bg-paper font-body"
+      className="fixed inset-0 overflow-hidden bg-paper font-body"
     >
       <div
         ref={worldRef}
-        className="absolute left-0 top-0 origin-top-left will-change-transform"
+        className="absolute left-0 top-0 origin-top-left select-none will-change-transform"
         style={{ width: WORLD_W, height: WORLD_H }}
       >
         <Terrain />
@@ -1202,9 +1281,10 @@ export default function World() {
         aria-label={t.minimap}
         onPointerDown={(e) => {
           e.stopPropagation();
-          const r = e.currentTarget.getBoundingClientRect();
-          goTo(((e.clientX - r.left) / r.width) * WORLD_W, ((e.clientY - r.top) / r.height) * WORLD_H);
+          setYouAt({ ...pos.current });
+          setMapOpen(true);
         }}
+        onKeyDown={(e) => { if (e.key === "Enter") { setYouAt({ ...pos.current }); setMapOpen(true); } }}
         className={`absolute bottom-[4.5rem] left-3 z-10 cursor-pointer overflow-hidden rounded-xl sm:bottom-16 sm:left-4 ${box} ${still}`}
         style={{ width: MINI_W + 5, height: MINI_H + 5 }}
       >
@@ -1300,14 +1380,14 @@ export default function World() {
             tabIndex={-1}
             autoFocus
             aria-label={placeName(current.n)}
-            className={`relative max-h-full w-full select-text outline-none ${current.id === "p4" || current.id === "p2" ? "max-w-3xl" : "max-w-lg"} overflow-auto rounded-2xl border-[2.5px] border-ink bg-paper p-6 shadow-[6px_6px_0_#1d1b16] sm:p-8`}
+            className={`relative max-h-full w-full select-text outline-none ${current.id === "p4" || current.id === "p2" || current.id === "p1" ? "max-w-3xl" : "max-w-lg"} overflow-auto rounded-2xl border-[2.5px] border-ink bg-paper p-6 shadow-[6px_6px_0_#1d1b16] sm:p-8`}
           >
             <Tape className="-top-3 left-8 h-5 w-14 rotate-[-3deg]" />
             <div className="flex items-center gap-3">
               <span className="flex h-9 w-9 items-center justify-center rounded-lg border-2 border-ink text-base font-bold text-white" style={{ background: current.color }}>{current.n}</span>
               <h2 className="font-display text-3xl font-extrabold tracking-tight">{placeName(current.n)}</h2>
             </div>
-            {current.id === "p4" ? <DecaPanel t={t} onPhoto={(i) => { setGal("deca"); setPhotoIdx(i); }} /> : current.id === "p2" ? <HomePanel t={t} lang={lang} onPhoto={(i) => { setGal("home"); setPhotoIdx(i); }} /> : <div className="mt-5"><Blank text={t.blank} /></div>}
+            {current.id === "p4" ? <DecaPanel t={t} onPhoto={(i) => { setGal("deca"); setPhotoIdx(i); }} /> : current.id === "p1" ? <ProPanel lang={lang} /> : current.id === "p2" ? <HomePanel t={t} lang={lang} onPhoto={(i) => { setGal("home"); setPhotoIdx(i); }} /> : <div className="mt-5"><Blank text={t.blank} /></div>}
             <button type="button" onClick={() => openSpot(null)} className={`mt-7 rounded-lg px-4 py-1.5 text-lg font-bold ${box}`}>
               {t.back}
             </button>
@@ -1385,7 +1465,7 @@ export default function World() {
             <Tape className="-top-3 left-8 h-5 w-14 rotate-[-3deg]" />
             <div className="flex items-center justify-between gap-3">
               <h2 className="font-display text-3xl font-extrabold tracking-tight">{t.map}</h2>
-              <p className="font-mono text-[11px] uppercase tracking-[0.12em] text-ink-soft">{t.mapHint}</p>
+              <p className="text-lg text-ink">{t.mapHint}</p>
             </div>
             <div className="overflow-hidden rounded-xl border-2 border-ink" style={{ aspectRatio: `${WORLD_W} / ${WORLD_H}` }}>
               <MapSvg big player={youAt} labelFor={placeName} onPick={teleport} />
