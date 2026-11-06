@@ -44,6 +44,6 @@ export const about = {
     "Based in Concord, North Carolina.",
   ],
   linkedin: "https://www.linkedin.com/in/brijesh-murugesan-485191355",
-  github: "" as string,
-  scholar: "" as string,
+  github: "https://github.com/brijeshm2026-hash",
+  scholar: "https://scholar.google.com/citations?user=VaCoVzYAAAAJ&hl=en",
 };
