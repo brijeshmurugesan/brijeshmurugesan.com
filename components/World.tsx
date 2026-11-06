@@ -1085,7 +1085,7 @@ export default function World() {
       {routeSpot && (
         <div
           data-ui
-          className="absolute left-1/2 top-[4.5rem] z-10 flex w-max max-w-[calc(100vw-1.5rem)] -translate-x-1/2 rotate-[-1deg] items-center gap-3 bg-[#f6c94a] py-2.5 pl-3 pr-2 shadow-[2px_6px_14px_rgba(29,27,22,.3)] sm:top-[5.5rem]"
+          className="absolute inset-x-0 mx-auto top-[4.5rem] z-10 flex w-max max-w-[calc(100vw-1.5rem)] items-center gap-3 bg-[#f6c94a] py-2.5 pl-3 pr-2 shadow-[2px_6px_14px_rgba(29,27,22,.3)] sm:top-[5.5rem]"
         >
           <Tape className="-top-2 left-1/2 h-3 w-10 -translate-x-1/2 rotate-[3deg]" />
           <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-md border-2 border-ink text-sm font-bold text-white" style={{ background: routeSpot.color }}>{routeSpot.n}</span>
