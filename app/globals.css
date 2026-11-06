@@ -246,3 +246,16 @@ body {
 
 .intro-play { animation: playPop .5s cubic-bezier(.3, 1.6, .5, 1) both; }
 @keyframes playPop { from { transform: scale(.4); opacity: 0; } to { transform: scale(1); opacity: 1; } }
+
+/* ---- scrollbars: slim, ink thumb on a paper track ------------------------- */
+* { scrollbar-width: thin; scrollbar-color: #1d1b16 transparent; }
+*::-webkit-scrollbar { width: 12px; height: 12px; }
+*::-webkit-scrollbar-track { background: transparent; margin: 10px 0; }
+*::-webkit-scrollbar-thumb {
+  background: #1d1b16;
+  border: 3px solid #f4eedb;
+  border-radius: 999px;
+}
+*::-webkit-scrollbar-thumb:hover { background: #2f8f4e; }
+*::-webkit-scrollbar-button { display: none; width: 0; height: 0; }
+*::-webkit-scrollbar-corner { background: transparent; }
