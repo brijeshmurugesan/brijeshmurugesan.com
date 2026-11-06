@@ -714,7 +714,7 @@ export default function World() {
   )
     .filter((l) => l.href)
     .map((l) => ({ ...l, icon: socialIcons[l.name] }));
-  const placeName = (n: number) => (n === 4 ? "DECA" : n === 2 ? "Coimbatore" : `${t.place} ${n}`);
+  const placeName = (n: number) => (n === 4 ? "DECA" : n === 2 ? "India" : `${t.place} ${n}`);
 
   useEffect(() => {
     photoRef.current = photoIdx;
