@@ -1361,7 +1361,6 @@ export default function World() {
               alt={pics[photoIdx].alt}
               className="max-h-[78vh] max-w-full rounded-lg border-[3px] border-white object-contain shadow-[6px_6px_0_rgba(0,0,0,.35)]"
             />
-            <p className="max-w-xl text-center text-lg text-white">{pics[photoIdx].alt}</p>
             <div className="flex gap-2.5">
               <button type="button" aria-label={t.prevPhoto} onClick={() => setPhotoIdx((i) => (i === null ? i : (i + pics.length - 1) % pics.length))} className={`flex h-11 w-11 items-center justify-center rounded-lg text-xl font-bold ${box}`}>←</button>
               <button type="button" autoFocus onClick={() => setPhotoIdx(null)} className={`h-11 rounded-lg px-4 text-lg font-bold ${box}`}>{t.closePhoto}</button>
