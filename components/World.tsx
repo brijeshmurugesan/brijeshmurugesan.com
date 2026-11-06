@@ -714,13 +714,45 @@ const proPapers = [
   },
 ];
 
+const resumeCopy: Record<LangCode, { title: string; body: string; open: string }> = {
+  en: { title: "Resume", body: "My latest resume, as a PDF.", open: "Open resume" },
+  es: { title: "Currículum", body: "Mi currículum más reciente, en PDF.", open: "Abrir currículum" },
+  fr: { title: "CV", body: "Mon CV le plus récent, en PDF.", open: "Ouvrir le CV" },
+  de: { title: "Lebenslauf", body: "Mein aktueller Lebenslauf als PDF.", open: "Lebenslauf öffnen" },
+  pt: { title: "Currículo", body: "Meu currículo mais recente, em PDF.", open: "Abrir currículo" },
+  hi: { title: "रिज़्यूमे", body: "मेरा नवीनतम रिज़्यूमे, PDF में।", open: "रिज़्यूमे खोलें" },
+  ta: { title: "சுயவிவரம் (Resume)", body: "என் சமீபத்திய சுயவிவரம், PDF வடிவில்.", open: "சுயவிவரத்தைத் திற" },
+  zh: { title: "简历", body: "我的最新简历（PDF）。", open: "打开简历" },
+  ja: { title: "履歴書", body: "最新の履歴書（PDF）です。", open: "履歴書を開く" },
+  ko: { title: "이력서", body: "최신 이력서(PDF)입니다.", open: "이력서 열기" },
+};
+
 function ProPanel({ lang }: { lang: LangCode }) {
   const c = proCopy[lang];
   const x = proExtra[lang];
+  const rc = resumeCopy[lang];
   const h = "font-display text-sm font-extrabold uppercase tracking-[0.14em] text-ink";
   return (
     <div className="mt-5 space-y-7">
       <p className="text-xl leading-snug text-ink">{c.intro}</p>
+
+      <a
+        href="/Brijesh_Murugesan_Resume.pdf"
+        target="_blank"
+        rel="noopener noreferrer"
+        className="flex items-center gap-4 rounded-xl border-2 border-ink bg-[#f6c94a] p-3.5 shadow-[3px_3px_0_#1d1b16] transition-transform hover:-translate-y-0.5"
+      >
+        <svg viewBox="0 0 32 40" className="h-12 w-10 shrink-0" aria-hidden="true">
+          <path d="M3 2 H21 L29 10 V38 H3 Z" fill="#fff" stroke="#1d1b16" strokeWidth="2.2" strokeLinejoin="round" />
+          <path d="M21 2 V10 H29" fill="none" stroke="#1d1b16" strokeWidth="2.2" strokeLinejoin="round" />
+          <path d="M8 18 H24 M8 23 H24 M8 28 H18" stroke="#1d1b16" strokeWidth="2" strokeLinecap="round" />
+        </svg>
+        <span className="min-w-0">
+          <span className="block font-display text-lg font-extrabold leading-snug tracking-tight">{rc.title}</span>
+          <span className="block text-lg leading-snug text-ink">{rc.body}</span>
+          <span className="mt-1 inline-block rounded-lg border-2 border-ink bg-white px-2.5 py-0.5 text-base font-bold">{rc.open} ↗</span>
+        </span>
+      </a>
 
       <section aria-labelledby="pro-exp">
         <h3 id="pro-exp" className={h}>{c.expH}</h3>
