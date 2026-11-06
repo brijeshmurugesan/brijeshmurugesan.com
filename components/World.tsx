@@ -1459,8 +1459,8 @@ export default function World() {
           setMapOpen(true);
         }}
         onKeyDown={(e) => { if (e.key === "Enter") { setYouAt({ ...pos.current }); setMapOpen(true); } }}
-        className={`absolute bottom-[4.5rem] left-3 z-10 cursor-pointer overflow-hidden rounded-xl sm:bottom-16 sm:left-4 ${touch ? "hidden" : ""} ${box} ${still}`}
-        style={{ width: MINI_W + 5, height: MINI_H + 5 }}
+        className={`absolute left-3 z-10 cursor-pointer overflow-hidden rounded-xl transition-[top] duration-300 sm:left-4 ${touch ? (routeSpot ? "top-[9rem]" : "top-[4.5rem]") : "bottom-[4.5rem] sm:bottom-16"} ${box} ${still}`}
+        style={touch ? { width: 140, height: Math.round((140 * (MINI_H + 5)) / (MINI_W + 5)) } : { width: MINI_W + 5, height: MINI_H + 5 }}
       >
         <MapSvg dotRef={miniDotRef} viewRef={miniViewRef} />
       </div>
