@@ -376,7 +376,7 @@ const aboutCopy: Record<LangCode, { alt: string; interests: string; interestsBod
 };
 
 const socialIcons = {
-  LinkedIn: <path fill="#0A66C2" d="M20.447 20.452h-3.554v-5.569c0-1.328-.027-3.037-1.852-3.037-1.853 0-2.136 1.445-2.136 2.939v5.667H9.351V9h3.414v1.561h.046c.477-.9 1.637-1.85 3.37-1.85 3.601 0 4.267 2.37 4.267 5.455v6.286zM5.337 7.433c-1.144 0-2.063-.926-2.063-2.065 0-1.138.92-2.063 2.063-2.063 1.14 0 2.064.925 2.064 2.063 0 1.139-.925 2.065-2.064 2.065zm1.782 13.019H3.555V9h3.564v11.452zM22.225 0H1.771C.792 0 0 .774 0 1.729v20.542C0 23.227.792 24 1.771 24h20.451C23.2 24 24 23.227 24 22.271V1.729C24 .774 23.2 0 22.222 0h.003z" />,
+  LinkedIn: <path fill="#fff" d="M20.447 20.452h-3.554v-5.569c0-1.328-.027-3.037-1.852-3.037-1.853 0-2.136 1.445-2.136 2.939v5.667H9.351V9h3.414v1.561h.046c.477-.9 1.637-1.85 3.37-1.85 3.601 0 4.267 2.37 4.267 5.455v6.286zM5.337 7.433c-1.144 0-2.063-.926-2.063-2.065 0-1.138.92-2.063 2.063-2.063 1.14 0 2.064.925 2.064 2.063 0 1.139-.925 2.065-2.064 2.065zm1.782 13.019H3.555V9h3.564v11.452z" />,
   GitHub: <path fill="#1d1b16" d="M12 .297c-6.63 0-12 5.373-12 12 0 5.303 3.438 9.8 8.205 11.385.6.113.82-.258.82-.577 0-.285-.01-1.04-.015-2.04-3.338.724-4.042-1.61-4.042-1.61C4.422 18.07 3.633 17.7 3.633 17.7c-1.087-.744.084-.729.084-.729 1.205.084 1.838 1.236 1.838 1.236 1.07 1.835 2.809 1.305 3.495.998.108-.776.417-1.305.76-1.605-2.665-.3-5.466-1.332-5.466-5.93 0-1.31.465-2.38 1.235-3.22-.135-.303-.54-1.523.105-3.176 0 0 1.005-.322 3.3 1.23.96-.267 1.98-.399 3-.405 1.02.006 2.04.138 3 .405 2.28-1.552 3.285-1.23 3.285-1.23.645 1.653.24 2.873.12 3.176.765.84 1.23 1.91 1.23 3.22 0 4.61-2.805 5.625-5.475 5.92.42.36.81 1.096.81 2.22 0 1.606-.015 2.896-.015 3.286 0 .315.21.69.825.57C20.565 22.092 24 17.592 24 12.297c0-6.627-5.373-12-12-12" />,
   "Google Scholar": (
     <>
@@ -386,6 +386,87 @@ const socialIcons = {
     </>
   ),
 };
+
+function Intro({ onPlay }: { onPlay: () => void }) {
+  const [pct, setPct] = useState(0);
+  const [leaving, setLeaving] = useState(false);
+  const ready = pct >= 100;
+
+  useEffect(() => {
+    let raf = 0;
+    let t0 = 0;
+    let dead = false;
+    const DUR = 2800;
+    const tick = (now: number) => {
+      if (dead) return;
+      if (!t0) t0 = now;
+      const x = Math.min(1, (now - t0) / DUR);
+      // eases, hesitates around 60-70% like a real loader, then rushes to 100
+      const e = x < 0.6 ? x * 1.1 : x < 0.78 ? 0.66 + (x - 0.6) * 0.3 : 0.714 + (x - 0.78) * 1.3;
+      setPct(Math.min(100, Math.round(Math.min(1, e) * 100)));
+      if (x < 1) raf = requestAnimationFrame(tick);
+      else setPct(100);
+    };
+    const go = () => { raf = requestAnimationFrame(tick); };
+    const fonts = (document as Document & { fonts?: { ready: Promise<unknown> } }).fonts;
+    if (fonts?.ready) { Promise.race([fonts.ready, new Promise((r) => setTimeout(r, 1500))]).then(go); } else go();
+    return () => { dead = true; cancelAnimationFrame(raf); };
+  }, []);
+
+  const play = () => {
+    if (!ready || leaving) return;
+    setLeaving(true);
+    setTimeout(onPlay, 500);
+  };
+
+  useEffect(() => {
+    const k = (e: KeyboardEvent) => { if (ready && (e.key === "Enter" || e.key === " ")) { e.preventDefault(); play(); } };
+    window.addEventListener("keydown", k);
+    return () => window.removeEventListener("keydown", k);
+  });
+
+  return (
+    <div
+      data-ui
+      className={`absolute inset-0 z-[60] flex flex-col items-center justify-center bg-paper/75 px-6 text-center backdrop-blur-md transition-opacity duration-500 ${leaving ? "pointer-events-none opacity-0" : "opacity-100"}`}
+      onPointerDown={(e) => e.stopPropagation()}
+    >
+      <h1 className="font-display text-[clamp(3.2rem,11vw,6.5rem)] font-extrabold uppercase leading-[.88] tracking-tight text-ink [text-shadow:4px_4px_0_#f6c94a]">
+        {hero.first}
+        <br />
+        {hero.last}
+      </h1>
+      <div className="mt-5 flex items-center gap-3 text-ink-soft">
+        <span className="h-0.5 w-12 bg-ink-soft" />
+        <span className="font-display text-xl font-bold uppercase tracking-[0.3em]">Portfolio</span>
+        <span className="h-0.5 w-12 bg-ink-soft" />
+      </div>
+
+      <div className="mt-12 flex h-20 w-full max-w-xs flex-col items-center justify-start">
+        {!ready ? (
+          <>
+            <div className="h-6 w-full overflow-hidden rounded-full border-[2.5px] border-ink bg-white shadow-[3px_3px_0_#1d1b16]" role="progressbar" aria-valuenow={pct} aria-valuemin={0} aria-valuemax={100} aria-label="Loading">
+              <div
+                className="h-full rounded-full bg-brand [background-image:repeating-linear-gradient(135deg,rgba(255,255,255,.28)_0_8px,transparent_8px_16px)]"
+                style={{ width: `${pct}%` }}
+              />
+            </div>
+            <p className="mt-2 text-xl text-ink">Loading map… {pct}%</p>
+          </>
+        ) : (
+          <button
+            type="button"
+            ref={(el) => el?.focus({ preventScroll: true })}
+            onClick={play}
+            className="intro-play rounded-xl border-[3px] border-ink bg-pin px-12 py-2 font-display text-3xl font-extrabold tracking-wider text-white shadow-[5px_5px_0_#1d1b16] transition-transform hover:-translate-y-0.5 active:translate-x-0.5 active:translate-y-0.5 active:shadow-[2px_2px_0_#1d1b16]"
+          >
+            PLAY
+          </button>
+        )}
+      </div>
+    </div>
+  );
+}
 
 function Blank({ text, tall = false }: { text: string; tall?: boolean }) {
   return (
@@ -537,6 +618,7 @@ export default function World() {
   const [lang, setLang] = useState<LangCode>("en"); // always starts in English
   const [isFull, setIsFull] = useState(false);
   const [youAt, setYouAt] = useState(START);
+  const [started, setStarted] = useState(false);
 
   const t = dict[lang];
   const socials = (
@@ -559,9 +641,9 @@ export default function World() {
   }, [lang]);
 
   useEffect(() => {
-    lockRef.current = !!open || mapOpen || aboutOpen;
+    lockRef.current = !started || !!open || mapOpen || aboutOpen;
     if (lockRef.current) keys.current.clear();
-  }, [open, mapOpen, aboutOpen]);
+  }, [started, open, mapOpen, aboutOpen]);
 
   useEffect(() => {
     const onFs = () => setIsFull(!!document.fullscreenElement);
@@ -976,7 +1058,7 @@ export default function World() {
               rel="noopener noreferrer"
               aria-label={l.name === "LinkedIn" ? t.linkedin : l.name}
               title={l.name}
-              className="group ml-1 flex shrink-0 items-center gap-1.5 rounded-lg border-2 border-ink bg-white px-2 py-0.5 text-base font-bold text-ink transition-colors hover:bg-paper-deep"
+              className={`group ml-1 flex shrink-0 items-center gap-1.5 rounded-lg border-2 border-ink px-2 py-0.5 text-base font-bold transition-colors ${l.name === "LinkedIn" ? "bg-[#0A66C2] text-white hover:bg-[#004182]" : "bg-white text-ink hover:bg-paper-deep"}`}
             >
               <svg viewBox="0 0 24 24" className="h-6 w-6 transition-transform duration-300 group-hover:-rotate-6 group-hover:scale-125" aria-hidden="true">
                 {l.icon}
@@ -1227,6 +1309,7 @@ export default function World() {
           </div>
         </div>
       )}
+      {!started && <Intro onPlay={() => { setStarted(true); if (areaRef.current) areaRef.current.scrollTop = 0; }} />}
     </div>
   );
 }
