@@ -883,7 +883,7 @@ export default function World() {
   )
     .filter((l) => l.href)
     .map((l) => ({ ...l, icon: socialIcons[l.name] }));
-  const placeName = (n: number) => (n === 4 ? "DECA" : n === 2 ? "India" : n === 1 ? "Professional" : `${t.place} ${n}`);
+  const placeName = (n: number) => (n === 4 ? "DECA" : n === 2 ? "India" : n === 1 ? "Work" : `${t.place} ${n}`);
 
   useEffect(() => {
     photoRef.current = photoIdx;
@@ -1308,7 +1308,7 @@ export default function World() {
               className={`flex shrink-0 items-center gap-1.5 rounded-lg px-1.5 py-1 text-base transition-colors hover:bg-paper-deep ${route === sp.id ? "bg-paper-deep" : ""}`}
             >
               <span className="flex h-6 w-6 items-center justify-center rounded-md border-2 border-ink text-xs font-bold text-white" style={{ background: sp.color }}>{sp.n}</span>
-              <span className="hidden xl:inline">{placeName(sp.n)}</span>
+              {sp.n === 1 || sp.n === 2 || sp.n === 4 ? <span>{placeName(sp.n)}</span> : null}
             </button>
           ))}
           {socials.map((l) => (
