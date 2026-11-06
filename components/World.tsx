@@ -9,7 +9,7 @@ type SpotId = "p1" | "p2" | "p3" | "p4" | "p5" | "p6" | "p7";
 const WORLD_W = 3800;
 const WORLD_H = 2400;
 const SPEED = 430; // world px per second
-const START = { x: 580, y: 620 }; // spawn right by place 1, the professional section
+const START = { x: 700, y: 760 }; // spawn right by place 1, the professional section
 const MINI_W = 196;
 const MINI_H = Math.round((MINI_W * WORLD_H) / WORLD_W);
 const PIN_H = 56;
@@ -680,7 +680,15 @@ const proExtra: Record<LangCode, { present: string; remote: string; desc: string
   ko: { present: "현재", remote: "원격", desc: ["인수 후보가 될 비상장 기업을 발굴·평가하고, 산업 리서치를 수행하며, 투자 논리를 구성합니다.", "센트럴 캠퍼스 상원의원으로서 센트럴 피드먼트 커뮤니티 칼리지 학생들을 대표하고, 학생들의 이익을 대변하며, 캠퍼스 행사와 활동을 기획합니다.", "의료 영상에서의 AI 활용을 연구하며, 특히 CT 분석과 의료 영상 분할 개선에 집중합니다.", "의료 영상 도구와 컴퓨터 비전 애플리케이션을 포함한 AI 기반 소프트웨어를 개발합니다.", "위성 영상과 합성개구레이더(SAR) 분석을 하며, 특히 위성 영상 간의 변화 탐지에 집중합니다.", "바쁜 환경에서 주문을 준비하고, 고객을 응대하고, 매장의 일일 운영을 관리합니다."] },
 };
 
-type LogoKey = "greenridge" | "sga" | "jhu" | "seaflux" | "ncstate" | "subway";
+const logos = {
+  greenridge: { src: "/logos/greenridge.png", square: true },
+  sga: { src: "/logos/cpcc.svg", square: false },
+  jhu: { src: "/logos/jhu.svg", square: false },
+  seaflux: { src: "/logos/seaflux.png", square: true },
+  ncstate: { src: "/logos/ncstate.svg", square: false },
+  subway: { src: "/logos/subway.svg", square: false },
+};
+type LogoKey = keyof typeof logos;
 
 const proExperience: { org: string; role: string; year: number; month: number; present?: boolean; remote?: boolean; logo: LogoKey }[] = [
   { org: "Greenridge Capital Partners", role: "Investment Analyst Intern", year: 2026, month: 8, present: true, logo: "greenridge" },
@@ -690,65 +698,6 @@ const proExperience: { org: string; role: string; year: number; month: number; p
   { org: "North Carolina State University", role: "Research Assistant", year: 2026, month: 5, present: true, logo: "ncstate" },
   { org: "Subway", role: "Sandwich Artist", year: 2025, month: 2, present: true, logo: "subway" },
 ];
-
-/** Simple stand-in marks in each organization's colors (official files can be dropped in later). */
-function OrgLogo({ k }: { k: LogoKey }) {
-  const box = "h-12 w-12 shrink-0 rounded-lg border-2 border-ink";
-  switch (k) {
-    case "greenridge":
-      return (
-        <svg viewBox="0 0 48 48" className={box} aria-hidden="true">
-          <rect width="48" height="48" fill="#fff" />
-          <path d="M5 30 L16 12 L24 24 L31 15 L43 30 Z" fill="#2f8f4e" />
-          <path d="M16 12 L20 19 L16 17 L13 19 Z M31 15 L34 20 L31 19 L28 20 Z" fill="#fff" opacity=".85" />
-          <text x="24" y="40" textAnchor="middle" fontSize="6.4" fontWeight="800" fill="#1d1b16" fontFamily="var(--font-bricolage), sans-serif" letterSpacing=".4">GREENRIDGE</text>
-        </svg>
-      );
-    case "sga":
-      return (
-        <svg viewBox="0 0 48 48" className={box} aria-hidden="true">
-          <rect width="48" height="48" fill="#1e3a8a" />
-          <path d="M24 8 L40 17 H8 Z" fill="#fff" />
-          <rect x="11" y="20" width="4.5" height="14" fill="#fff" />
-          <rect x="21.7" y="20" width="4.5" height="14" fill="#fff" />
-          <rect x="32.5" y="20" width="4.5" height="14" fill="#fff" />
-          <rect x="8" y="36" width="32" height="4" fill="#fff" />
-        </svg>
-      );
-    case "jhu":
-      return (
-        <svg viewBox="0 0 48 48" className={box} aria-hidden="true">
-          <rect width="48" height="48" fill="#002d72" />
-          <path d="M24 7 L38 11 V25 C38 33 31 39 24 42 C17 39 10 33 10 25 V11 Z" fill="none" stroke="#fff" strokeWidth="2.2" strokeLinejoin="round" />
-          <text x="24" y="28" textAnchor="middle" fontSize="11" fontWeight="800" fill="#fff" fontFamily="var(--font-bricolage), sans-serif">JHU</text>
-        </svg>
-      );
-    case "seaflux":
-      return (
-        <svg viewBox="0 0 48 48" className={box} aria-hidden="true">
-          <rect width="48" height="48" fill="#0b0b0b" />
-          <text x="24" y="28" textAnchor="middle" fontSize="10.5" fontWeight="700" fill="#22c55e" fontFamily="var(--font-bricolage), sans-serif">seaflux</text>
-        </svg>
-      );
-    case "ncstate":
-      return (
-        <svg viewBox="0 0 48 48" className={box} aria-hidden="true">
-          <rect width="48" height="48" fill="#cc0000" />
-          <text x="24" y="25" textAnchor="middle" fontSize="14" fontWeight="800" fill="#fff" fontFamily="var(--font-bricolage), sans-serif">NC</text>
-          <text x="24" y="35" textAnchor="middle" fontSize="7.6" fontWeight="800" fill="#fff" fontFamily="var(--font-bricolage), sans-serif" letterSpacing=".5">STATE</text>
-        </svg>
-      );
-    case "subway":
-      return (
-        <svg viewBox="0 0 48 48" className={box} aria-hidden="true">
-          <rect width="48" height="48" fill="#009743" />
-          <path d="M5 16 L12 16 L12 11 L18 17 L12 23 L12 18 L5 18 Z" fill="#ffc600" transform="translate(0 -3)" />
-          <path d="M43 32 L36 32 L36 37 L30 31 L36 25 L36 30 L43 30 Z" fill="#ffc600" transform="translate(0 3)" />
-          <text x="24" y="28" textAnchor="middle" fontSize="9" fontWeight="800" fill="#fff" fontFamily="var(--font-bricolage), sans-serif">SUBWAY</text>
-        </svg>
-      );
-  }
-}
 
 const proPapers = [
   {
@@ -781,9 +730,14 @@ function ProPanel({ lang }: { lang: LangCode }) {
             return (
               <li key={e.role} className="relative pb-5 pl-6 last:pb-0">
                 <span className="absolute -left-[9px] top-2 h-[15px] w-[15px] rounded-full border-[3px] border-ink bg-[#f6c94a]" aria-hidden="true" />
-                <div className="flex gap-3 rounded-xl border-2 border-ink bg-white p-3.5 shadow-[3px_3px_0_#1d1b16]">
-                  <OrgLogo k={e.logo} />
-                  <div className="min-w-0">
+                <div className="rounded-xl border-2 border-ink bg-white p-3.5 shadow-[3px_3px_0_#1d1b16]">
+                  {/* eslint-disable-next-line @next/next/no-img-element */}
+                  <img
+                    src={logos[e.logo].src}
+                    alt={e.org}
+                    className={logos[e.logo].square ? "h-11 w-11 rounded-lg" : "h-10 w-auto max-w-[210px] object-contain object-left"}
+                  />
+                  <div className="mt-2.5 min-w-0">
                     <p className="font-display text-lg font-extrabold leading-snug tracking-tight">{e.role}</p>
                     <p className="text-lg leading-snug text-ink">{e.org}</p>
                     <p className="mt-0.5 flex flex-wrap items-center gap-x-2 text-base text-ink-soft">
@@ -1568,7 +1522,7 @@ export default function World() {
           </div>
         </div>
       )}
-      {!started && <Intro onPlay={() => { setStarted(true); if (areaRef.current) areaRef.current.scrollTop = 0; }} />}
+      {!started && <Intro onPlay={() => { setStarted(true); showRoute("p1"); if (areaRef.current) areaRef.current.scrollTop = 0; }} />}
     </div>
   );
 }
