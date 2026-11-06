@@ -503,6 +503,29 @@ const decaPhotos: { n: string; alt: string; land?: boolean; pos?: string }[] = [
   { n: "08", alt: "Conference lanyards covered in collectible pins" },
 ];
 
+const homePhotos: { n: string; alt: string; wide?: boolean; pos?: string }[] = [
+  { n: "07", alt: "The city skyline from above", wide: true, pos: "50% 60%" },
+  { n: "01", alt: "A road bus at the foot of green hills" },
+  { n: "02", alt: "A winding road through the hills" },
+  { n: "03", alt: "Looking out over the city from the hilltop" },
+  { n: "04", alt: "A temple at the foot of the hills at dusk" },
+  { n: "05", alt: "The Adiyogi statue under a soft sky" },
+  { n: "06", alt: "The Adiyogi statue glowing blue against the night sky", pos: "50% 22%" },
+];
+
+const homeCopy: Record<LangCode, { title: string; intro: string; homeLabel: string; homeValue: string; actorLabel: string }> = {
+  en: { title: "Where I'm from", intro: "I'm from Coimbatore, in Tamil Nadu, India: a city of green hills, temples and big skies, and a huge part of who I am.", homeLabel: "Home", homeValue: "Coimbatore, Tamil Nadu, India", actorLabel: "Favorite actor" },
+  es: { title: "De dónde soy", intro: "Soy de Coimbatore, en Tamil Nadu, India: una ciudad de colinas verdes, templos y cielos enormes, y una parte enorme de quien soy.", homeLabel: "Hogar", homeValue: "Coimbatore, Tamil Nadu, India", actorLabel: "Actor favorito" },
+  fr: { title: "D'où je viens", intro: "Je viens de Coimbatore, au Tamil Nadu, en Inde : une ville de collines vertes, de temples et de grands ciels, qui fait pleinement partie de ce que je suis.", homeLabel: "Chez moi", homeValue: "Coimbatore, Tamil Nadu, Inde", actorLabel: "Acteur préféré" },
+  de: { title: "Woher ich komme", intro: "Ich komme aus Coimbatore in Tamil Nadu, Indien: eine Stadt mit grünen Hügeln, Tempeln und weitem Himmel, und ein großer Teil von dem, was mich ausmacht.", homeLabel: "Heimat", homeValue: "Coimbatore, Tamil Nadu, Indien", actorLabel: "Lieblingsschauspieler" },
+  pt: { title: "De onde eu venho", intro: "Sou de Coimbatore, em Tâmil Nadu, na Índia: uma cidade de colinas verdes, templos e céus enormes, e uma parte enorme de quem eu sou.", homeLabel: "Lar", homeValue: "Coimbatore, Tâmil Nadu, Índia", actorLabel: "Ator favorito" },
+  hi: { title: "मैं कहाँ से हूँ", intro: "मैं भारत के तमिलनाडु के कोयंबटूर से हूँ: हरी पहाड़ियों, मंदिरों और खुले आसमान का शहर, और मेरी पहचान का बहुत बड़ा हिस्सा।", homeLabel: "घर", homeValue: "कोयंबटूर, तमिलनाडु, भारत", actorLabel: "पसंदीदा अभिनेता" },
+  ta: { title: "நான் எங்கிருந்து வந்தேன்", intro: "நான் இந்தியாவின் தமிழ்நாட்டில் உள்ள கோயம்புத்தூரைச் சேர்ந்தவன்: பச்சை மலைகள், கோயில்கள், பரந்த வானம் கொண்ட நகரம்; என் அடையாளத்தின் பெரும் பகுதி.", homeLabel: "சொந்த ஊர்", homeValue: "கோயம்புத்தூர், தமிழ்நாடு, இந்தியா", actorLabel: "பிடித்த நடிகர்" },
+  zh: { title: "我来自哪里", intro: "我来自印度泰米尔纳德邦的哥印拜陀：一座有青山、寺庙和辽阔天空的城市，也是我身份的重要部分。", homeLabel: "家乡", homeValue: "印度泰米尔纳德邦哥印拜陀", actorLabel: "最喜欢的演员" },
+  ja: { title: "私の出身地", intro: "私はインド・タミル・ナードゥ州のコインバトール出身です。緑の丘、寺院、広い空のある街で、私という人間の大きな一部です。", homeLabel: "故郷", homeValue: "インド、タミル・ナードゥ州コインバトール", actorLabel: "好きな俳優" },
+  ko: { title: "내가 온 곳", intro: "저는 인도 타밀나두주의 코임바토르 출신입니다. 푸른 언덕과 사원, 넓은 하늘이 있는 도시이고, 저라는 사람의 큰 부분입니다.", homeLabel: "고향", homeValue: "인도 타밀나두주 코임바토르", actorLabel: "좋아하는 배우" },
+};
+
 function Medal({ color }: { color: string }) {
   return (
     <svg viewBox="0 0 24 24" className="h-7 w-7 shrink-0" aria-hidden="true">
@@ -522,7 +545,7 @@ function DecaPanel({ t, onPhoto }: { t: Dict; onPhoto: (i: number) => void }) {
   return (
     <div className="mt-5 space-y-7">
       <section aria-labelledby="deca-awards">
-        <h3 id="deca-awards" className="font-mono text-[11px] uppercase tracking-[0.14em] text-ink-soft">{t.awards}</h3>
+        <h3 id="deca-awards" className="font-display text-sm font-extrabold uppercase tracking-[0.14em] text-ink">{t.awards}</h3>
         <ul className="mt-3 grid gap-3">
           {awards.map((a) => (
             <li key={a.title} className="flex gap-3 rounded-xl border-2 border-ink bg-white p-3.5 shadow-[3px_3px_0_#1d1b16]">
@@ -537,7 +560,7 @@ function DecaPanel({ t, onPhoto }: { t: Dict; onPhoto: (i: number) => void }) {
       </section>
 
       <section aria-labelledby="deca-report">
-        <h3 id="deca-report" className="font-mono text-[11px] uppercase tracking-[0.14em] text-ink-soft">{t.report}</h3>
+        <h3 id="deca-report" className="font-display text-sm font-extrabold uppercase tracking-[0.14em] text-ink">{t.report}</h3>
         <a
           href="/deca/finance-operations-research-report.pdf"
           target="_blank"
@@ -558,7 +581,7 @@ function DecaPanel({ t, onPhoto }: { t: Dict; onPhoto: (i: number) => void }) {
       </section>
 
       <section aria-labelledby="deca-photos">
-        <h3 id="deca-photos" className="font-mono text-[11px] uppercase tracking-[0.14em] text-ink-soft">{t.photos}</h3>
+        <h3 id="deca-photos" className="font-display text-sm font-extrabold uppercase tracking-[0.14em] text-ink">{t.photos}</h3>
         <ul className="mt-3 grid grid-flow-dense grid-cols-2 gap-3 sm:grid-cols-6">
           {decaPhotos.map((ph, i) => (
             <li key={ph.n} className={ph.land ? "col-span-2 sm:col-span-3" : "col-span-1 sm:col-span-2"}>
@@ -574,6 +597,49 @@ function DecaPanel({ t, onPhoto }: { t: Dict; onPhoto: (i: number) => void }) {
                   alt={ph.alt}
                   loading="lazy"
                   className={`block w-full object-cover ${ph.land ? "aspect-[3/2]" : "aspect-[3/4]"}`}
+                  style={{ objectPosition: ph.pos ?? "50% 50%" }}
+                />
+              </button>
+            </li>
+          ))}
+        </ul>
+      </section>
+    </div>
+  );
+}
+
+function HomePanel({ t, lang, onPhoto }: { t: Dict; lang: LangCode; onPhoto: (i: number) => void }) {
+  const c = homeCopy[lang];
+  return (
+    <div className="mt-5 space-y-6">
+      <p className="text-xl leading-snug text-ink">{c.intro}</p>
+      <ul className="grid gap-3 sm:grid-cols-2">
+        <li className="rounded-xl border-2 border-ink bg-white p-3.5 shadow-[3px_3px_0_#1d1b16]">
+          <p className="font-display text-sm font-extrabold uppercase tracking-[0.14em] text-ink">{c.homeLabel}</p>
+          <p className="mt-1 font-display text-lg font-extrabold leading-snug tracking-tight">{c.homeValue}</p>
+        </li>
+        <li className="rounded-xl border-2 border-ink bg-[#f6c94a] p-3.5 shadow-[3px_3px_0_#1d1b16]">
+          <p className="font-display text-sm font-extrabold uppercase tracking-[0.14em] text-ink">{c.actorLabel}</p>
+          <p className="mt-1 font-display text-lg font-extrabold leading-snug tracking-tight">Thalapathy Vijay</p>
+        </li>
+      </ul>
+      <section aria-labelledby="home-photos">
+        <h3 id="home-photos" className="font-display text-sm font-extrabold uppercase tracking-[0.14em] text-ink">{t.photos}</h3>
+        <ul className="mt-3 grid grid-cols-2 gap-3 sm:grid-cols-6">
+          {homePhotos.map((ph, i) => (
+            <li key={ph.n} className={ph.wide ? "col-span-2 sm:col-span-6" : "col-span-1 sm:col-span-2"}>
+              <button
+                type="button"
+                onClick={() => onPhoto(i)}
+                aria-label={ph.alt}
+                className="block w-full overflow-hidden rounded-lg border-2 border-ink bg-white shadow-[2px_2px_0_#1d1b16] transition-transform hover:-translate-y-0.5"
+              >
+                {/* eslint-disable-next-line @next/next/no-img-element */}
+                <img
+                  src={`/home/photo-${ph.n}-thumb.jpg`}
+                  alt={ph.alt}
+                  loading="lazy"
+                  className={`block w-full object-cover ${ph.wide ? "aspect-[21/9]" : "aspect-[4/3]"}`}
                   style={{ objectPosition: ph.pos ?? "50% 50%" }}
                 />
               </button>
@@ -627,6 +693,9 @@ export default function World() {
   const [aboutOpen, setAboutOpen] = useState(false);
   const [langOpen, setLangOpen] = useState(false);
   const [photoIdx, setPhotoIdx] = useState<number | null>(null);
+  const [gal, setGal] = useState<"deca" | "home">("deca");
+  const galRef = useRef<"deca" | "home">("deca");
+  const pics = gal === "deca" ? decaPhotos : homePhotos;
   const [lang, setLang] = useState<LangCode>("en"); // always starts in English
   const [isFull, setIsFull] = useState(false);
   const [youAt, setYouAt] = useState(START);
@@ -642,11 +711,15 @@ export default function World() {
   )
     .filter((l) => l.href)
     .map((l) => ({ ...l, icon: socialIcons[l.name] }));
-  const placeName = (n: number) => (n === 4 ? "DECA" : `${t.place} ${n}`);
+  const placeName = (n: number) => (n === 4 ? "DECA" : n === 2 ? "Coimbatore" : `${t.place} ${n}`);
 
   useEffect(() => {
     photoRef.current = photoIdx;
   }, [photoIdx]);
+
+  useEffect(() => {
+    galRef.current = gal;
+  }, [gal]);
 
   useEffect(() => {
     document.documentElement.lang = lang;
@@ -773,8 +846,8 @@ export default function World() {
       const k = e.key.toLowerCase();
       if (photoRef.current !== null) {
         if (k === "escape") { setPhotoIdx(null); return; }
-        if (k === "arrowright") { setPhotoIdx((i) => (i === null ? i : (i + 1) % decaPhotos.length)); return; }
-        if (k === "arrowleft") { setPhotoIdx((i) => (i === null ? i : (i + decaPhotos.length - 1) % decaPhotos.length)); return; }
+        if (k === "arrowright") { setPhotoIdx((i) => (i === null ? i : (i + 1) % (galRef.current === "deca" ? decaPhotos : homePhotos).length)); return; }
+        if (k === "arrowleft") { setPhotoIdx((i) => (i === null ? i : (i + (galRef.current === "deca" ? decaPhotos : homePhotos).length - 1) % (galRef.current === "deca" ? decaPhotos : homePhotos).length)); return; }
         return;
       }
       if (k === "escape") { closeAll(); return; }
@@ -1224,14 +1297,14 @@ export default function World() {
             tabIndex={-1}
             autoFocus
             aria-label={placeName(current.n)}
-            className={`relative max-h-full w-full outline-none ${current.id === "p4" ? "max-w-3xl" : "max-w-lg"} overflow-auto rounded-2xl border-[2.5px] border-ink bg-paper p-6 shadow-[6px_6px_0_#1d1b16] sm:p-8`}
+            className={`relative max-h-full w-full outline-none ${current.id === "p4" || current.id === "p2" ? "max-w-3xl" : "max-w-lg"} overflow-auto rounded-2xl border-[2.5px] border-ink bg-paper p-6 shadow-[6px_6px_0_#1d1b16] sm:p-8`}
           >
             <Tape className="-top-3 left-8 h-5 w-14 rotate-[-3deg]" />
             <div className="flex items-center gap-3">
               <span className="flex h-9 w-9 items-center justify-center rounded-lg border-2 border-ink text-base font-bold text-white" style={{ background: current.color }}>{current.n}</span>
               <h2 className="font-display text-3xl font-extrabold tracking-tight">{placeName(current.n)}</h2>
             </div>
-            {current.id === "p4" ? <DecaPanel t={t} onPhoto={setPhotoIdx} /> : <div className="mt-5"><Blank text={t.blank} /></div>}
+            {current.id === "p4" ? <DecaPanel t={t} onPhoto={(i) => { setGal("deca"); setPhotoIdx(i); }} /> : current.id === "p2" ? <HomePanel t={t} lang={lang} onPhoto={(i) => { setGal("home"); setPhotoIdx(i); }} /> : <div className="mt-5"><Blank text={t.blank} /></div>}
             <button type="button" onClick={() => openSpot(null)} className={`mt-7 rounded-lg px-4 py-1.5 text-lg font-bold ${box}`}>
               {t.back}
             </button>
@@ -1278,18 +1351,18 @@ export default function World() {
           className="absolute inset-0 z-40 flex items-center justify-center bg-ink/85 p-4"
           onPointerDown={(e) => { e.stopPropagation(); if (e.target === e.currentTarget) setPhotoIdx(null); }}
         >
-          <div role="dialog" aria-modal="true" aria-label={decaPhotos[photoIdx].alt} className="relative flex max-h-full max-w-full flex-col items-center gap-3">
+          <div role="dialog" aria-modal="true" aria-label={pics[photoIdx].alt} className="relative flex max-h-full max-w-full flex-col items-center gap-3">
             {/* eslint-disable-next-line @next/next/no-img-element */}
             <img
-              src={`/deca/photo-${decaPhotos[photoIdx].n}.jpg`}
-              alt={decaPhotos[photoIdx].alt}
+              src={`/${gal}/photo-${pics[photoIdx].n}.jpg`}
+              alt={pics[photoIdx].alt}
               className="max-h-[78vh] max-w-full rounded-lg border-[3px] border-white object-contain shadow-[6px_6px_0_rgba(0,0,0,.35)]"
             />
-            <p className="max-w-xl text-center text-lg text-white">{decaPhotos[photoIdx].alt}</p>
+            <p className="max-w-xl text-center text-lg text-white">{pics[photoIdx].alt}</p>
             <div className="flex gap-2.5">
-              <button type="button" aria-label={t.prevPhoto} onClick={() => setPhotoIdx((i) => (i === null ? i : (i + decaPhotos.length - 1) % decaPhotos.length))} className={`flex h-11 w-11 items-center justify-center rounded-lg text-xl font-bold ${box}`}>←</button>
+              <button type="button" aria-label={t.prevPhoto} onClick={() => setPhotoIdx((i) => (i === null ? i : (i + pics.length - 1) % pics.length))} className={`flex h-11 w-11 items-center justify-center rounded-lg text-xl font-bold ${box}`}>←</button>
               <button type="button" autoFocus onClick={() => setPhotoIdx(null)} className={`h-11 rounded-lg px-4 text-lg font-bold ${box}`}>{t.closePhoto}</button>
-              <button type="button" aria-label={t.nextPhoto} onClick={() => setPhotoIdx((i) => (i === null ? i : (i + 1) % decaPhotos.length))} className={`flex h-11 w-11 items-center justify-center rounded-lg text-xl font-bold ${box}`}>→</button>
+              <button type="button" aria-label={t.nextPhoto} onClick={() => setPhotoIdx((i) => (i === null ? i : (i + 1) % pics.length))} className={`flex h-11 w-11 items-center justify-center rounded-lg text-xl font-bold ${box}`}>→</button>
             </div>
           </div>
         </div>
