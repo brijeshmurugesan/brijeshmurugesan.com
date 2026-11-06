@@ -682,11 +682,11 @@ const proExtra: Record<LangCode, { present: string; remote: string; desc: string
 
 const logos = {
   greenridge: { src: "/logos/greenridge.png", tile: true },
-  sga: { src: "/logos/cpcc_icon.svg", tile: false },
+  sga: { src: "/logos/cpcc.png", tile: false },
   jhu: { src: "/logos/jhu_icon.svg", tile: false },
   seaflux: { src: "/logos/seaflux.png", tile: true },
   ncstate: { src: "/logos/ncstate_icon.svg", tile: false },
-  subway: { src: "/logos/subway_icon.svg", tile: false },
+  subway: { src: "/logos/subway.png", tile: false },
 };
 type LogoKey = keyof typeof logos;
 
@@ -739,7 +739,7 @@ function ProPanel({ lang }: { lang: LangCode }) {
                 />
                 <span className="absolute left-0 top-1/2 h-4 w-4 -translate-x-1/2 -translate-y-1/2 rounded-full border-[3px] border-ink bg-[#f6c94a]" aria-hidden="true" />
                 <div className="flex gap-3 rounded-xl border-2 border-ink bg-white p-3.5 shadow-[3px_3px_0_#1d1b16]">
-                  <span className="flex h-12 w-12 shrink-0 items-center justify-center overflow-hidden rounded-lg border-2 border-ink bg-white">
+                  <span className="flex h-14 w-14 shrink-0 items-center justify-center overflow-hidden rounded-lg border-2 border-ink bg-white">
                     {/* eslint-disable-next-line @next/next/no-img-element */}
                     <img src={lg.src} alt={e.org} className={lg.tile ? "h-full w-full object-cover" : "h-full w-full object-contain p-1.5"} />
                   </span>
