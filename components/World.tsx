@@ -668,25 +668,87 @@ const proCopy: Record<LangCode, { intro: string; expH: string; researchTag: stri
 };
 
 const proExtra: Record<LangCode, { present: string; remote: string; desc: string[] }> = {
-  en: { present: "Present", remote: "Remote", desc: ["Private equity deal sourcing and investment research.", "Representing students as a senator in the Student Government Association.", "Remote research on AI for medical imaging.", "Building AI software.", "Analyzing synthetic aperture radar (SAR) data."] },
-  es: { present: "Actualidad", remote: "Remoto", desc: ["Búsqueda de operaciones de capital privado e investigación de inversiones.", "Represento a los estudiantes como senador en la Asociación de Gobierno Estudiantil.", "Investigación remota sobre IA para imágenes médicas.", "Desarrollo de software de IA.", "Análisis de datos de radar de apertura sintética (SAR)."] },
-  fr: { present: "Aujourd'hui", remote: "À distance", desc: ["Recherche d'opérations de capital-investissement et analyse d'investissements.", "Je représente les étudiants comme sénateur de l'Association du gouvernement étudiant.", "Recherche à distance sur l'IA pour l'imagerie médicale.", "Développement de logiciels d'IA.", "Analyse de données radar à synthèse d'ouverture (SAR)."] },
-  de: { present: "Heute", remote: "Remote", desc: ["Beschaffung von Private-Equity-Deals und Investment-Recherche.", "Ich vertrete Studierende als Senator in der Studierendenvertretung.", "Remote-Forschung zu KI für die medizinische Bildgebung.", "Entwicklung von KI-Software.", "Analyse von Synthetic-Aperture-Radar-Daten (SAR)."] },
-  pt: { present: "Atual", remote: "Remoto", desc: ["Prospecção de negócios de private equity e pesquisa de investimentos.", "Represento os alunos como senador na Associação de Governo Estudantil.", "Pesquisa remota sobre IA para imagens médicas.", "Desenvolvimento de software de IA.", "Análise de dados de radar de abertura sintética (SAR)."] },
-  hi: { present: "वर्तमान", remote: "रिमोट", desc: ["प्राइवेट इक्विटी डील सोर्सिंग और निवेश रिसर्च।", "स्टूडेंट गवर्नमेंट एसोसिएशन में सीनेटर के रूप में छात्रों का प्रतिनिधित्व।", "मेडिकल इमेजिंग के लिए AI पर रिमोट रिसर्च।", "AI सॉफ़्टवेयर बनाना।", "सिंथेटिक एपर्चर रडार (SAR) डेटा का विश्लेषण।"] },
-  ta: { present: "தற்போது", remote: "தொலைவழி", desc: ["தனியார் பங்கு ஒப்பந்தங்களைத் தேடுதல் மற்றும் முதலீட்டு ஆராய்ச்சி.", "மாணவர் அரசு சங்கத்தில் செனட்டராக மாணவர்களைப் பிரதிநிதித்துவப்படுத்துதல்.", "மருத்துவ இமேஜிங்கிற்கான AI பற்றிய தொலைவழி ஆராய்ச்சி.", "AI மென்பொருள் உருவாக்கம்.", "சிந்தெடிக் அபெர்ச்சர் ரேடார் (SAR) தரவு பகுப்பாய்வு."] },
-  zh: { present: "至今", remote: "远程", desc: ["私募股权项目寻源与投资研究。", "在学生会担任参议员，代表同学发声。", "面向医学影像的 AI 远程研究。", "开发 AI 软件。", "合成孔径雷达（SAR）数据分析。"] },
-  ja: { present: "現在", remote: "リモート", desc: ["プライベート・エクイティ案件の発掘と投資リサーチ。", "学生自治会の上院議員として学生を代表しています。", "医用画像AIのリモート研究。", "AIソフトウェアの開発。", "合成開口レーダー（SAR）データの解析。"] },
-  ko: { present: "현재", remote: "원격", desc: ["사모펀드 딜 소싱과 투자 리서치.", "학생자치회 상원의원으로서 학생들을 대표합니다.", "의료 영상 AI 원격 연구.", "AI 소프트웨어 개발.", "합성개구레이더(SAR) 데이터 분석."] },
+  en: { present: "Present", remote: "Remote", desc: ["Sourcing and evaluating private companies for potential acquisitions, conducting industry research, and developing investment theses.", "Representing students at Central Piedmont Community College as the Central Campus Senator, advocating for student interests and organizing campus events and initiatives.", "Researching AI applications in medical imaging, with a focus on CT analysis and improving medical image segmentation.", "Developing AI-powered software, including medical imaging tools and computer vision applications.", "Working on satellite imagery and synthetic aperture radar (SAR) analysis, with a focus on detecting changes across satellite images.", "Preparing orders, assisting customers, and managing daily restaurant operations in a fast-paced environment."] },
+  es: { present: "Actualidad", remote: "Remoto", desc: ["Búsqueda y evaluación de empresas privadas para posibles adquisiciones, investigación sectorial y desarrollo de tesis de inversión.", "Represento a los estudiantes de Central Piedmont Community College como senador del Campus Central, defendiendo sus intereses y organizando eventos e iniciativas.", "Investigación de aplicaciones de IA en imagen médica, centrada en el análisis de TC y en mejorar la segmentación de imágenes médicas.", "Desarrollo de software con IA, incluidas herramientas de imagen médica y aplicaciones de visión por computadora.", "Trabajo con imágenes satelitales y análisis de radar de apertura sintética (SAR), centrado en detectar cambios entre imágenes satelitales.", "Preparar pedidos, atender a los clientes y gestionar las operaciones diarias del restaurante en un entorno acelerado."] },
+  fr: { present: "Aujourd'hui", remote: "À distance", desc: ["Recherche et évaluation d'entreprises privées pour des acquisitions potentielles, études sectorielles et élaboration de thèses d'investissement.", "Je représente les étudiants de Central Piedmont Community College en tant que sénateur du campus central, en défendant leurs intérêts et en organisant des événements et des initiatives.", "Recherche sur les applications de l'IA en imagerie médicale, axée sur l'analyse de scanners et l'amélioration de la segmentation d'images médicales.", "Développement de logiciels basés sur l'IA, dont des outils d'imagerie médicale et des applications de vision par ordinateur.", "Travail sur l'imagerie satellite et l'analyse radar à synthèse d'ouverture (SAR), axé sur la détection de changements entre images satellites.", "Préparation des commandes, accueil des clients et gestion des opérations quotidiennes du restaurant dans un environnement rapide."] },
+  de: { present: "Heute", remote: "Remote", desc: ["Suche und Bewertung privater Unternehmen für mögliche Übernahmen, Branchenrecherche und Entwicklung von Investmentthesen.", "Ich vertrete die Studierenden des Central Piedmont Community College als Senator des Central Campus, setze mich für ihre Interessen ein und organisiere Events und Initiativen.", "Forschung zu KI-Anwendungen in der medizinischen Bildgebung, mit Fokus auf CT-Analyse und bessere Segmentierung medizinischer Bilder.", "Entwicklung KI-gestützter Software, darunter Tools für die medizinische Bildgebung und Computer-Vision-Anwendungen.", "Arbeit mit Satellitenbildern und Synthetic-Aperture-Radar-Analyse (SAR), mit Fokus auf das Erkennen von Veränderungen zwischen Satellitenbildern.", "Bestellungen zubereiten, Kunden bedienen und den täglichen Restaurantbetrieb in einem schnellen Umfeld organisieren."] },
+  pt: { present: "Atual", remote: "Remoto", desc: ["Prospecção e avaliação de empresas privadas para possíveis aquisições, pesquisa setorial e desenvolvimento de teses de investimento.", "Represento os alunos do Central Piedmont Community College como senador do Campus Central, defendendo seus interesses e organizando eventos e iniciativas.", "Pesquisa sobre aplicações de IA em imagens médicas, com foco em análise de TC e na melhoria da segmentação de imagens médicas.", "Desenvolvimento de software com IA, incluindo ferramentas de imagens médicas e aplicações de visão computacional.", "Trabalho com imagens de satélite e análise de radar de abertura sintética (SAR), com foco em detectar mudanças entre imagens de satélite.", "Preparar pedidos, atender clientes e gerenciar as operações diárias do restaurante em um ambiente acelerado."] },
+  hi: { present: "वर्तमान", remote: "रिमोट", desc: ["संभावित अधिग्रहण के लिए निजी कंपनियों की खोज और मूल्यांकन, इंडस्ट्री रिसर्च और निवेश थीसिस तैयार करना।", "सेंट्रल पीडमोंट कम्युनिटी कॉलेज के छात्रों का सेंट्रल कैंपस सीनेटर के रूप में प्रतिनिधित्व, उनके हितों की पैरवी और कैंपस इवेंट व पहलों का आयोजन।", "मेडिकल इमेजिंग में AI के उपयोग पर रिसर्च, खासकर CT विश्लेषण और मेडिकल इमेज सेगमेंटेशन सुधारने पर।", "AI-आधारित सॉफ़्टवेयर बनाना, जिसमें मेडिकल इमेजिंग टूल और कंप्यूटर विज़न एप्लिकेशन शामिल हैं।", "सैटेलाइट इमेजरी और सिंथेटिक एपर्चर रडार (SAR) विश्लेषण पर काम, खासकर सैटेलाइट इमेज में बदलाव पहचानने पर।", "ऑर्डर तैयार करना, ग्राहकों की मदद करना और तेज़ रफ़्तार माहौल में रेस्टोरेंट का रोज़ का संचालन संभालना।"] },
+  ta: { present: "தற்போது", remote: "தொலைவழி", desc: ["சாத்தியமான கையகப்படுத்தலுக்கு தனியார் நிறுவனங்களைத் தேடி மதிப்பிடுதல், துறை ஆராய்ச்சி மற்றும் முதலீட்டு கருத்துக்களை உருவாக்குதல்.", "சென்ட்ரல் பீட்மாண்ட் கம்யூனிட்டி கல்லூரி மாணவர்களை சென்ட்ரல் கேம்பஸ் செனட்டராக பிரதிநிதித்துவப்படுத்தி, அவர்களின் நலன்களுக்காக குரல் கொடுத்து, நிகழ்வுகளையும் முயற்சிகளையும் ஒருங்கிணைத்தல்.", "மருத்துவ இமேஜிங்கில் AI பயன்பாடுகள் பற்றிய ஆராய்ச்சி, குறிப்பாக CT பகுப்பாய்வு மற்றும் மருத்துவ படப் பிரிவாக்கத்தை மேம்படுத்துவதில்.", "மருத்துவ இமேஜிங் கருவிகள் மற்றும் கணினி பார்வை செயலிகள் உட்பட AI அடிப்படையிலான மென்பொருள் உருவாக்கம்.", "செயற்கைக்கோள் படங்கள் மற்றும் சிந்தெடிக் அபெர்ச்சர் ரேடார் (SAR) பகுப்பாய்வில் பணி, குறிப்பாக படங்களில் ஏற்படும் மாற்றங்களைக் கண்டறிவதில்.", "ஆர்டர்களைத் தயாரித்தல், வாடிக்கையாளர்களுக்கு உதவுதல், வேகமான சூழலில் உணவகத்தின் தினசரி செயல்பாடுகளை நிர்வகித்தல்."] },
+  zh: { present: "至今", remote: "远程", desc: ["为潜在收购寻找并评估私营公司，开展行业研究，形成投资论点。", "作为中央校区参议员，代表中央皮埃蒙特社区学院的学生，维护学生利益，并组织校园活动和倡议。", "研究 AI 在医学影像中的应用，重点是 CT 分析和改进医学图像分割。", "开发 AI 驱动的软件，包括医学影像工具和计算机视觉应用。", "从事卫星影像和合成孔径雷达（SAR）分析，重点是检测卫星图像间的变化。", "在快节奏环境中准备订单、接待顾客并管理餐厅日常运营。"] },
+  ja: { present: "現在", remote: "リモート", desc: ["買収候補となる非公開企業の発掘と評価、業界調査、投資仮説の構築。", "セントラル・ピードモント・コミュニティ・カレッジの学生を、セントラルキャンパスの上院議員として代表し、学生の利益を訴え、キャンパスイベントや取り組みを企画しています。", "医用画像におけるAIの応用を研究し、特にCT解析と医用画像セグメンテーションの改善に取り組んでいます。", "医用画像ツールやコンピュータビジョンアプリケーションを含む、AI搭載ソフトウェアの開発。", "衛星画像と合成開口レーダー（SAR）の解析に取り組み、特に衛星画像間の変化検出に注力しています。", "忙しい環境で、注文の調理、接客、店舗の日々の運営を担当しています。"] },
+  ko: { present: "현재", remote: "원격", desc: ["인수 후보가 될 비상장 기업을 발굴·평가하고, 산업 리서치를 수행하며, 투자 논리를 구성합니다.", "센트럴 캠퍼스 상원의원으로서 센트럴 피드먼트 커뮤니티 칼리지 학생들을 대표하고, 학생들의 이익을 대변하며, 캠퍼스 행사와 활동을 기획합니다.", "의료 영상에서의 AI 활용을 연구하며, 특히 CT 분석과 의료 영상 분할 개선에 집중합니다.", "의료 영상 도구와 컴퓨터 비전 애플리케이션을 포함한 AI 기반 소프트웨어를 개발합니다.", "위성 영상과 합성개구레이더(SAR) 분석을 하며, 특히 위성 영상 간의 변화 탐지에 집중합니다.", "바쁜 환경에서 주문을 준비하고, 고객을 응대하고, 매장의 일일 운영을 관리합니다."] },
 };
 
-const proExperience: { org: string; role: string; month: number; present?: boolean; remote?: boolean; mono: string; color: string }[] = [
-  { org: "Greenridge Capital Partners", role: "Investment Analyst Intern", month: 8, present: true, mono: "G", color: "#2f8f4e" },
-  { org: "Student Government Association", role: "SGA Senator", month: 8, mono: "S", color: "#7c4dff" },
-  { org: "The Johns Hopkins University", role: "Undergraduate Researcher", month: 7, present: true, remote: true, mono: "J", color: "#3b82f6" },
-  { org: "Seaflux", role: "Software Engineer", month: 7, present: true, mono: "Sf", color: "#0f6b4f" },
-  { org: "North Carolina State University", role: "Research Assistant", month: 5, present: true, mono: "NC", color: "#d9453a" },
+type LogoKey = "greenridge" | "sga" | "jhu" | "seaflux" | "ncstate" | "subway";
+
+const proExperience: { org: string; role: string; year: number; month: number; present?: boolean; remote?: boolean; logo: LogoKey }[] = [
+  { org: "Greenridge Capital Partners", role: "Investment Analyst Intern", year: 2026, month: 8, present: true, logo: "greenridge" },
+  { org: "Central Piedmont Community College", role: "SGA Central Campus Senator", year: 2026, month: 8, present: true, logo: "sga" },
+  { org: "The Johns Hopkins University", role: "Undergraduate Researcher", year: 2026, month: 7, present: true, remote: true, logo: "jhu" },
+  { org: "Seaflux", role: "Software Engineer", year: 2026, month: 7, present: true, logo: "seaflux" },
+  { org: "North Carolina State University", role: "Research Assistant", year: 2026, month: 5, present: true, logo: "ncstate" },
+  { org: "Subway", role: "Sandwich Artist", year: 2025, month: 2, present: true, logo: "subway" },
 ];
+
+/** Simple stand-in marks in each organization's colors (official files can be dropped in later). */
+function OrgLogo({ k }: { k: LogoKey }) {
+  const box = "h-12 w-12 shrink-0 rounded-lg border-2 border-ink";
+  switch (k) {
+    case "greenridge":
+      return (
+        <svg viewBox="0 0 48 48" className={box} aria-hidden="true">
+          <rect width="48" height="48" fill="#fff" />
+          <path d="M5 30 L16 12 L24 24 L31 15 L43 30 Z" fill="#2f8f4e" />
+          <path d="M16 12 L20 19 L16 17 L13 19 Z M31 15 L34 20 L31 19 L28 20 Z" fill="#fff" opacity=".85" />
+          <text x="24" y="40" textAnchor="middle" fontSize="6.4" fontWeight="800" fill="#1d1b16" fontFamily="var(--font-bricolage), sans-serif" letterSpacing=".4">GREENRIDGE</text>
+        </svg>
+      );
+    case "sga":
+      return (
+        <svg viewBox="0 0 48 48" className={box} aria-hidden="true">
+          <rect width="48" height="48" fill="#1e3a8a" />
+          <path d="M24 8 L40 17 H8 Z" fill="#fff" />
+          <rect x="11" y="20" width="4.5" height="14" fill="#fff" />
+          <rect x="21.7" y="20" width="4.5" height="14" fill="#fff" />
+          <rect x="32.5" y="20" width="4.5" height="14" fill="#fff" />
+          <rect x="8" y="36" width="32" height="4" fill="#fff" />
+        </svg>
+      );
+    case "jhu":
+      return (
+        <svg viewBox="0 0 48 48" className={box} aria-hidden="true">
+          <rect width="48" height="48" fill="#002d72" />
+          <path d="M24 7 L38 11 V25 C38 33 31 39 24 42 C17 39 10 33 10 25 V11 Z" fill="none" stroke="#fff" strokeWidth="2.2" strokeLinejoin="round" />
+          <text x="24" y="28" textAnchor="middle" fontSize="11" fontWeight="800" fill="#fff" fontFamily="var(--font-bricolage), sans-serif">JHU</text>
+        </svg>
+      );
+    case "seaflux":
+      return (
+        <svg viewBox="0 0 48 48" className={box} aria-hidden="true">
+          <rect width="48" height="48" fill="#0b0b0b" />
+          <text x="24" y="28" textAnchor="middle" fontSize="10.5" fontWeight="700" fill="#22c55e" fontFamily="var(--font-bricolage), sans-serif">seaflux</text>
+        </svg>
+      );
+    case "ncstate":
+      return (
+        <svg viewBox="0 0 48 48" className={box} aria-hidden="true">
+          <rect width="48" height="48" fill="#cc0000" />
+          <text x="24" y="25" textAnchor="middle" fontSize="14" fontWeight="800" fill="#fff" fontFamily="var(--font-bricolage), sans-serif">NC</text>
+          <text x="24" y="35" textAnchor="middle" fontSize="7.6" fontWeight="800" fill="#fff" fontFamily="var(--font-bricolage), sans-serif" letterSpacing=".5">STATE</text>
+        </svg>
+      );
+    case "subway":
+      return (
+        <svg viewBox="0 0 48 48" className={box} aria-hidden="true">
+          <rect width="48" height="48" fill="#009743" />
+          <path d="M5 16 L12 16 L12 11 L18 17 L12 23 L12 18 L5 18 Z" fill="#ffc600" transform="translate(0 -3)" />
+          <path d="M43 32 L36 32 L36 37 L30 31 L36 25 L36 30 L43 30 Z" fill="#ffc600" transform="translate(0 3)" />
+          <text x="24" y="28" textAnchor="middle" fontSize="9" fontWeight="800" fill="#fff" fontFamily="var(--font-bricolage), sans-serif">SUBWAY</text>
+        </svg>
+      );
+  }
+}
 
 const proPapers = [
   {
@@ -715,18 +777,12 @@ function ProPanel({ lang }: { lang: LangCode }) {
         <h3 id="pro-exp" className={h}>{c.expH}</h3>
         <ol className="relative mt-4 ml-2 border-l-[3px] border-ink">
           {proExperience.map((e, i) => {
-            const when = new Date(2026, e.month, 1).toLocaleDateString(lang, { month: "short", year: "numeric" });
+            const when = new Date(e.year, e.month, 1).toLocaleDateString(lang, { month: "short", year: "numeric" });
             return (
               <li key={e.role} className="relative pb-5 pl-6 last:pb-0">
                 <span className="absolute -left-[9px] top-2 h-[15px] w-[15px] rounded-full border-[3px] border-ink bg-[#f6c94a]" aria-hidden="true" />
                 <div className="flex gap-3 rounded-xl border-2 border-ink bg-white p-3.5 shadow-[3px_3px_0_#1d1b16]">
-                  <span
-                    className="flex h-12 w-12 shrink-0 items-center justify-center rounded-lg border-2 border-ink font-display text-lg font-extrabold text-white"
-                    style={{ background: e.color }}
-                    aria-hidden="true"
-                  >
-                    {e.mono}
-                  </span>
+                  <OrgLogo k={e.logo} />
                   <div className="min-w-0">
                     <p className="font-display text-lg font-extrabold leading-snug tracking-tight">{e.role}</p>
                     <p className="text-lg leading-snug text-ink">{e.org}</p>
