@@ -1092,7 +1092,7 @@ export default function World() {
           <span ref={routeArrowRef} className="inline-block text-xl font-bold leading-none" aria-hidden="true">↑</span>
           <div className="leading-tight">
             <div className="text-lg font-bold">{placeName(routeSpot.n)} · <span ref={routeDistRef} /> {t.steps}</div>
-            <div className="text-sm text-ink/70">{t.dirHint}</div>
+            <div className="text-base text-ink">{t.dirHint}</div>
           </div>
           <button type="button" onClick={() => teleport(routeSpot.id)} className="rounded-lg border-2 border-ink bg-white px-3 py-1 text-sm font-bold hover:bg-ink hover:text-white">{t.teleport}</button>
           <button type="button" onClick={() => showRoute(null)} aria-label={t.close} className="flex h-7 w-7 items-center justify-center rounded-lg font-bold hover:bg-black/10">✕</button>
