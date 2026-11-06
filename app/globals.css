@@ -87,14 +87,32 @@ body {
 .walker[data-walking="true"][data-view="front"] .hair,
 .walker[data-walking="true"][data-view="back"] .hair { animation: hairBob .36s ease-in-out infinite -.14s; }
 
-/* side view: a real stride, leaning into the run, arms pumping, hair streaming */
-.walker[data-walking="true"][data-view="side"] .leg-a { animation: strideA .5s linear infinite; }
-.walker[data-walking="true"][data-view="side"] .leg-b { animation: strideA .5s linear infinite -.25s; }
-.walker[data-walking="true"][data-view="side"] .arm-a { animation: swingBigR .5s ease-in-out infinite; }
-.walker[data-walking="true"][data-view="side"] .arm-b { animation: swingBig .5s ease-in-out infinite; }
-.walker[data-walking="true"][data-view="side"] .torso { animation: leanSide .25s ease-in-out infinite; }
-.walker[data-walking="true"][data-view="side"] .head { animation: headSide .25s ease-in-out infinite; }
-.walker[data-walking="true"][data-view="side"] .hair { animation: hairFlow .25s ease-in-out infinite -.1s; }
+/* side view: jointed run cycle (thigh + shin, upper arm + forearm), leaning into the run */
+.walker [data-v="side"] .leg-a, .walker [data-v="side"] .leg-b,
+.walker [data-v="side"] .torso { transform-box: view-box; transform-origin: 22.5px 50px; }
+.walker [data-v="side"] .arm-a, .walker [data-v="side"] .arm-b { transform-box: view-box; transform-origin: 24px 25px; }
+.walker [data-v="side"] .shin { transform-box: view-box; transform-origin: 22.5px 65px; }
+.walker [data-v="side"] .fore { transform-box: view-box; transform-origin: 24px 36px; }
+.walker [data-v="side"] .head { transform-box: view-box; transform-origin: 24px 20px; }
+
+@keyframes thigh { 0%, 100% { transform: rotate(-46deg); } 50% { transform: rotate(34deg); } }
+@keyframes shinK { 0% { transform: rotate(8deg); } 25% { transform: rotate(4deg); } 50% { transform: rotate(38deg); } 75% { transform: rotate(92deg); } 100% { transform: rotate(8deg); } }
+@keyframes upperArm { 0%, 100% { transform: rotate(-48deg); } 50% { transform: rotate(46deg); } }
+@keyframes foreArm { 0%, 100% { transform: rotate(-78deg); } 50% { transform: rotate(-30deg); } }
+@keyframes leanRun { 0%, 100% { transform: rotate(13deg); } 25%, 75% { transform: rotate(16deg); } 50% { transform: rotate(13deg); } }
+@keyframes headRun { 0%, 100% { transform: rotate(-4deg) translateY(0); } 50% { transform: rotate(-4deg) translateY(-1.2px); } }
+
+.walker[data-walking="true"][data-view="side"] .leg-a { animation: thigh .52s linear infinite; }
+.walker[data-walking="true"][data-view="side"] .leg-b { animation: thigh .52s linear infinite -.26s; }
+.walker[data-walking="true"][data-view="side"] .leg-a .shin { animation: shinK .52s linear infinite; }
+.walker[data-walking="true"][data-view="side"] .leg-b .shin { animation: shinK .52s linear infinite -.26s; }
+.walker[data-walking="true"][data-view="side"] .arm-a { animation: upperArm .52s ease-in-out infinite; }
+.walker[data-walking="true"][data-view="side"] .arm-b { animation: upperArm .52s ease-in-out infinite -.26s; }
+.walker[data-walking="true"][data-view="side"] .arm-a .fore { animation: foreArm .52s ease-in-out infinite; }
+.walker[data-walking="true"][data-view="side"] .arm-b .fore { animation: foreArm .52s ease-in-out infinite -.26s; }
+.walker[data-walking="true"][data-view="side"] .torso { animation: leanRun .26s ease-in-out infinite; }
+.walker[data-walking="true"][data-view="side"] .head { animation: headRun .26s ease-in-out infinite; }
+.walker[data-walking="true"][data-view="side"] .bob { animation: step .26s ease-in-out infinite; }
 
 .ping { animation: ping 1.6s ease-out infinite; }
 

@@ -183,142 +183,54 @@ function MapSvg({
 }
 
 const INK = "#1d1b16";
-const SKIN = "#f3cfae";
-const HAIR = "#1b1a22";
-const HOOD = "#44527a";
-const HOOD_D = "#2c3650";
-const TEE = "#d9453a";
-const PANTS = "#2e3347";
-const line = { stroke: INK, strokeWidth: 1.6, strokeLinejoin: "round" as const };
 
-function Shoe({ x, w = 11 }: { x: number; w?: number }) {
-  return <rect x={x} y="72" width={w} height="7.5" rx="3" fill="#f4f1ea" {...line} />;
-}
+const P = "#141414";
+const limb = { stroke: P, strokeLinecap: "round" as const, fill: "none" };
 
-function Arm({ x, side, flip = false }: { x: number; side: "a" | "b"; flip?: boolean }) {
-  return (
-    <g className={`arm-${side}`}>
-      <rect x={x} y="36" width="8" height="20" rx="4" fill={flip ? "#38446a" : HOOD} {...line} />
-      <path d={`M${x + 1.6} 52 H${x + 6.4}`} stroke={HOOD_D} strokeWidth="1.2" strokeLinecap="round" />
-      <circle cx={x + 4} cy="57.5" r="3.6" fill={SKIN} {...line} />
-    </g>
-  );
-}
-
-/** Front-facing hair: swept, layered fringe that stays above the eyebrows. */
-function FrontHair() {
-  return (
-    <g className="hair">
-      <path d="M10.2 18.5 C8.6 8 15 2.8 24.2 2.6 C33.5 2.8 39.4 8.2 37.8 18.5 C37.3 15.2 35.8 12.8 33.4 11.6 C30.2 13.2 25.6 12.6 22 11.8 C18.4 13 15 13.6 12.6 15.4 C11.4 16.2 10.6 17.2 10.2 18.5 Z" fill={HAIR} />
-      <path d="M12.6 11.8 C15 13.6 18 13.8 20.6 12.4 L16.6 15.6 C14.6 14.8 13.2 13.6 12.6 11.8 Z" fill={HAIR} />
-      <path d="M19.2 12 C21.8 14 25 13.8 27.2 12.2 L23.2 15.8 C21.2 15 19.8 13.6 19.2 12 Z" fill={HAIR} />
-      <path d="M25.6 12.2 C28.4 13.8 31.4 13.2 33.6 11.2 L30.4 15.4 C28.4 15 26.6 13.8 25.6 12.2 Z" fill={HAIR} />
-      <path d="M10.4 17 L9.8 25.4 L13.4 19.6 Z M37.6 17 L38.2 25.4 L34.6 19.6 Z" fill={HAIR} />
-      <path d="M17.2 4.6 C18.6 1.2 22.8 .6 24.2 3.2 C26.4 .6 30.8 1.6 31.4 5.2 Z" fill={HAIR} />
-      <path d="M15 7.6 Q20.4 3.8 27 4.8 M19.6 9.6 Q25 6.6 31 8.4 M12.4 11.4 Q15.6 8.4 19 8.6" fill="none" stroke="#3d3c4a" strokeWidth="1.1" strokeLinecap="round" />
-    </g>
-  );
-}
-
+/** Pictogram figure: solid black, round head, simple limbs. */
 function Front() {
   return (
     <g className="bob">
-      <g className="leg-a"><rect x="14" y="56" width="8" height="20" rx="3.5" fill={PANTS} {...line} /><Shoe x={12.5} /></g>
-      <g className="leg-b"><rect x="26" y="56" width="8" height="20" rx="3.5" fill={PANTS} {...line} /><Shoe x={24.5} /></g>
+      <g className="leg-a"><rect x="16.5" y="50" width="6.6" height="30" rx="3.3" fill={P} /></g>
+      <g className="leg-b"><rect x="24.9" y="50" width="6.6" height="30" rx="3.3" fill={P} /></g>
       <g className="torso">
-        <Arm x={5.5} side="b" />
-        <Arm x={34.5} side="a" />
-        <rect x="12" y="33" width="24" height="27" rx="8" fill={HOOD} {...line} />
-        <path d="M19.5 34 L24 46 L28.5 34 Z" fill={TEE} />
-        <path d="M24 46 V59" stroke="#c9d0e2" strokeWidth="1.5" strokeLinecap="round" />
-        <path d="M15.5 33.5 Q24 43 32.5 33.5" fill="none" stroke={HOOD_D} strokeWidth="3.4" strokeLinecap="round" />
-        <path d="M15 52 H20 M28 52 H33" stroke={HOOD_D} strokeWidth="1.3" strokeLinecap="round" />
-        <rect x="21" y="29" width="6" height="6" fill={SKIN} />
-        <path d="M21 33 Q24 35.4 27 33" fill="#d9ae86" />
-        <g className="head">
-          <circle cx="10.8" cy="21.4" r="2.4" fill={SKIN} {...line} />
-          <circle cx="37.2" cy="21.4" r="2.4" fill={SKIN} {...line} />
-          <path d="M11 17 C11 8.5 17.5 5.2 24 5.2 C30.5 5.2 37 8.5 37 17 C37 25 33.5 31.8 24 32 C14.5 31.8 11 25 11 17 Z" fill={SKIN} {...line} />
-          <path d="M15 20.6 Q18.3 17.9 21.6 20.6 Q18.3 22.7 15 20.6 Z M26.4 20.6 Q29.7 17.9 33 20.6 Q29.7 22.7 26.4 20.6 Z" fill="#fff" stroke={INK} strokeWidth=".9" strokeLinejoin="round" />
-          <circle cx="18.4" cy="20.5" r="1.85" fill="#3a2418" /><circle cx="29.6" cy="20.5" r="1.85" fill="#3a2418" />
-          <circle cx="18.4" cy="20.5" r=".8" fill="#0d0907" /><circle cx="29.6" cy="20.5" r=".8" fill="#0d0907" />
-          <circle cx="19" cy="19.9" r=".55" fill="#fff" /><circle cx="30.2" cy="19.9" r=".55" fill="#fff" />
-          <path d="M14.8 20.4 Q18.3 17.4 21.8 20.4 M26.2 20.4 Q29.7 17.4 33.2 20.4" fill="none" stroke={INK} strokeWidth="1.3" strokeLinecap="round" />
-          <path d="M14.6 16.4 Q18.2 14.6 21.8 16 M26.2 16 Q29.8 14.6 33.4 16.4" fill="none" stroke={HAIR} strokeWidth="1.9" strokeLinecap="round" />
-          <path d="M24 21.8 Q25.5 24.6 23.6 25.7" fill="none" stroke="#c4896a" strokeWidth="1.2" strokeLinecap="round" />
-          <path d="M20.9 28 Q24 29.7 27.1 28" fill="none" stroke="#9a5a48" strokeWidth="1.3" strokeLinecap="round" />
-          <circle cx="15.2" cy="25.4" r="2.4" fill="#f08a7c" opacity=".22" /><circle cx="32.8" cy="25.4" r="2.4" fill="#f08a7c" opacity=".22" />
-          <FrontHair />
-        </g>
+        <g className="arm-b"><rect x="8.2" y="22" width="5.8" height="27" rx="2.9" fill={P} /></g>
+        <g className="arm-a"><rect x="34" y="22" width="5.8" height="27" rx="2.9" fill={P} /></g>
+        <rect x="13" y="20" width="22" height="34" rx="6.5" fill={P} />
+        <g className="head"><circle cx="24" cy="10" r="7.4" fill={P} /></g>
       </g>
     </g>
   );
 }
 
 function Back() {
-  return (
-    <g className="bob">
-      <g className="leg-a"><rect x="14" y="56" width="8" height="20" rx="3.5" fill={PANTS} {...line} /><Shoe x={12.5} /></g>
-      <g className="leg-b"><rect x="26" y="56" width="8" height="20" rx="3.5" fill={PANTS} {...line} /><Shoe x={24.5} /></g>
-      <g className="torso">
-        <Arm x={5.5} side="a" />
-        <Arm x={34.5} side="b" />
-        <rect x="12" y="33" width="24" height="27" rx="8" fill={HOOD} {...line} />
-        <path d="M24 38 V59" stroke={HOOD_D} strokeWidth="1.3" strokeLinecap="round" />
-        <ellipse cx="24" cy="36.5" rx="10.5" ry="5.2" fill="#3a466a" {...line} />
-        <rect x="21" y="29" width="6" height="6" fill={SKIN} />
-        <g className="head">
-          <circle cx="10.8" cy="21.6" r="2.4" fill={SKIN} {...line} />
-          <circle cx="37.2" cy="21.6" r="2.4" fill={SKIN} {...line} />
-          <path d="M11 17 C11 8.5 17.5 5.2 24 5.2 C30.5 5.2 37 8.5 37 17 C37 25 33.5 31.8 24 32 C14.5 31.8 11 25 11 17 Z" fill={SKIN} {...line} />
-          <g className="hair">
-            <path d="M10 21 C8.2 8 15 2.4 24.2 2.2 C33.6 2.4 39.8 8 38 21 C38 26.4 36.2 29.4 34 30.4 C31 28 17 28 14 30.4 C11.8 29.4 10 26.4 10 21 Z" fill={HAIR} />
-            <path d="M17.2 4.6 C18.6 1.2 22.8 .6 24.2 3.2 C26.4 .6 30.8 1.6 31.4 5.2 Z" fill={HAIR} />
-            <path d="M14 29.6 L12.4 35 L18 30.6 Z M34 29.6 L35.6 35 L30 30.6 Z M22.2 30 L21 35.6 L26.6 30.4 Z" fill={HAIR} />
-            <path d="M16 8 Q24 3.6 32 8 M13.4 13.4 Q24 8.6 34.6 13.4 M12.6 19.4 Q24 14.4 35.4 19.4 M14 25 Q24 20.6 34 25" fill="none" stroke="#3d3c4a" strokeWidth="1.1" strokeLinecap="round" />
-          </g>
-        </g>
-      </g>
-    </g>
-  );
+  return <Front />;
 }
 
+/** Side view with jointed limbs (thigh/shin, upper arm/forearm) so it can really run. */
 function Side({ closed = false }: { closed?: boolean }) {
+  void closed;
   return (
     <g className="bob">
-      <g className="leg-b"><rect x="22" y="56" width="8" height="20" rx="3.5" fill="#262b3b" {...line} /><Shoe x={21} w={13} /></g>
-      <g className="arm-b"><rect x="19" y="37" width="7.5" height="19" rx="3.7" fill="#38446a" {...line} /><circle cx="22.7" cy="57.5" r="3.4" fill={SKIN} {...line} /></g>
-      <g className="leg-a"><rect x="17" y="56" width="8" height="20" rx="3.5" fill={PANTS} {...line} /><Shoe x={16} w={13} /></g>
+      <g className="leg-b">
+        <path d="M22.5 50 V65" strokeWidth="6" {...limb} />
+        <g className="shin"><path d="M22.5 65 V79 H27.5" strokeWidth="6" strokeLinejoin="round" {...limb} /></g>
+      </g>
+      <g className="arm-b">
+        <path d="M24 25 V36" strokeWidth="5" {...limb} />
+        <g className="fore"><path d="M24 36 V46" strokeWidth="5" {...limb} /></g>
+      </g>
       <g className="torso">
-        <rect x="15" y="33" width="19" height="27" rx="8" fill={HOOD} {...line} />
-        <path d="M29 34 L31.5 44 L33 36 Z" fill={TEE} />
-        <path d="M17 34 Q18 43 16 50" fill="none" stroke={HOOD_D} strokeWidth="3" strokeLinecap="round" />
-        <g className="arm-a"><rect x="21" y="37" width="7.5" height="19" rx="3.7" fill={HOOD} {...line} /><circle cx="24.7" cy="57.5" r="3.4" fill={SKIN} {...line} /></g>
-        <rect x="21.5" y="29" width="6" height="6" fill={SKIN} />
-        <g className="head">
-          <circle cx="20.6" cy="22.6" r="2.4" fill={SKIN} {...line} />
-          <path d="M13 17.5 C13 9 18.6 5.2 25 5.2 C31.5 5.2 36.6 9 36.8 15.6 C36.9 17.4 37.4 19.2 38.4 21.6 C37.4 22.4 36.8 23.2 36.8 24.4 C37 26.2 36.4 27.6 35 28.8 C33 31.8 29 32 25.5 31.4 C18.5 30.5 13 25.5 13 17.5 Z" fill={SKIN} {...line} />
-          {closed ? (
-            <path d="M28.6 20.6 Q31.2 22.6 34 20.6" fill="none" stroke={INK} strokeWidth="1.4" strokeLinecap="round" />
-          ) : (
-            <>
-              <path d="M28.4 20.2 Q31.2 17.8 34 20.2 Q31.2 22.2 28.4 20.2 Z" fill="#fff" stroke={INK} strokeWidth=".9" strokeLinejoin="round" />
-              <circle cx="32.2" cy="20.1" r="1.75" fill="#3a2418" /><circle cx="32.4" cy="20.1" r=".75" fill="#0d0907" /><circle cx="32.8" cy="19.5" r=".5" fill="#fff" />
-              <path d="M28.2 20 Q31.2 17.2 34.2 20" fill="none" stroke={INK} strokeWidth="1.3" strokeLinecap="round" />
-            </>
-          )}
-          <path d="M28.2 16.2 Q31.4 14.4 34.4 15.8" fill="none" stroke={HAIR} strokeWidth="1.9" strokeLinecap="round" />
-          <path d="M32.9 27.6 Q34.4 28.2 35.4 27.4" fill="none" stroke="#9a5a48" strokeWidth="1.3" strokeLinecap="round" />
-          <circle cx="29.4" cy="25.4" r="2.2" fill="#f08a7c" opacity=".22" />
-          <g className="hair">
-            <path d="M12.2 22 C9.5 9 17 3 26 3.6 C34.4 3.8 39 9.4 37.2 16 C35.2 13.2 32 12.6 29.4 13.6 C26 12 21 13 18.6 17.4 C16.4 19.8 15.6 21 15.4 22.8 Z" fill={HAIR} />
-            <path d="M26 12.4 C29 14 32.6 14 35.6 12.8 L32 15.8 C29.6 15.6 27.2 14.4 26 12.4 Z" fill={HAIR} />
-            <path d="M31.4 11.2 C34.4 11.6 36.8 12.8 38.2 15 L34.6 14.8 Z" fill={HAIR} />
-            <path d="M15.6 17.8 L14.8 25.6 L19.4 19.8 Z" fill={HAIR} />
-            <path d="M18 5 C19.6 1.4 24 .8 25.4 3.6 C27.6 1.2 32.4 2.2 33 5.8 Z" fill={HAIR} />
-            <path d="M16 9 Q22 4.4 30 5.6 M15 14 Q19 9.6 25 9.6 M13 19 Q14.4 14.6 17 12.6" fill="none" stroke="#3d3c4a" strokeWidth="1.1" strokeLinecap="round" />
-          </g>
-        </g>
+        <path d="M24 23 L22.5 48" strokeWidth="11.5" {...limb} />
+        <g className="head"><circle cx="25.5" cy="10.5" r="7.2" fill={P} /></g>
+      </g>
+      <g className="leg-a">
+        <path d="M22.5 50 V65" strokeWidth="6" {...limb} />
+        <g className="shin"><path d="M22.5 65 V79 H27.5" strokeWidth="6" strokeLinejoin="round" {...limb} /></g>
+      </g>
+      <g className="arm-a">
+        <path d="M24 25 V36" strokeWidth="5" {...limb} />
+        <g className="fore"><path d="M24 36 V46" strokeWidth="5" {...limb} /></g>
       </g>
     </g>
   );
@@ -402,6 +314,19 @@ function HoleArt({ dest }: { dest: boolean }) {
     </span>
   );
 }
+
+const aboutCopy: Record<LangCode, { alt: string; interests: string; interestsBody: string; hobbies: string; hobbiesBody: string; treat: string; treatBody: string }> = {
+  en: { alt: "Brijesh holding an ice cream cone", interests: "Interests", interestsBody: "I love building tech projects and doing research. Geospatial tech is one of my favorite things; I think it's super cool.", hobbies: "Hobbies", hobbiesBody: "Basketball and volleyball, whenever I have free time.", treat: "Favorite dessert", treatBody: "A Boot Daddy from Andy's." },
+  es: { alt: "Brijesh con un cono de helado", interests: "Intereses", interestsBody: "Me encanta crear proyectos de tecnología e investigar. La tecnología geoespacial es de lo que más me gusta; me parece genial.", hobbies: "Pasatiempos", hobbiesBody: "Baloncesto y voleibol en mi tiempo libre.", treat: "Postre favorito", treatBody: "Un Boot Daddy de Andy's." },
+  fr: { alt: "Brijesh tenant un cornet de glace", interests: "Centres d'intérêt", interestsBody: "J'adore créer des projets tech et faire de la recherche. La technologie géospatiale est l'un de mes sujets préférés ; je la trouve géniale.", hobbies: "Loisirs", hobbiesBody: "Basket et volley pendant mon temps libre.", treat: "Dessert préféré", treatBody: "Un Boot Daddy d'Andy's." },
+  de: { alt: "Brijesh mit einer Eiswaffel", interests: "Interessen", interestsBody: "Ich baue gern Tech-Projekte und forsche. Geodaten-Technologie gehört zu meinen Lieblingsthemen; ich finde sie richtig cool.", hobbies: "Hobbys", hobbiesBody: "Basketball und Volleyball in meiner Freizeit.", treat: "Lieblingsdessert", treatBody: "Ein Boot Daddy von Andy's." },
+  pt: { alt: "Brijesh segurando uma casquinha de sorvete", interests: "Interesses", interestsBody: "Adoro criar projetos de tecnologia e fazer pesquisa. A tecnologia geoespacial é uma das minhas coisas favoritas; acho muito legal.", hobbies: "Hobbies", hobbiesBody: "Basquete e vôlei no meu tempo livre.", treat: "Sobremesa favorita", treatBody: "Um Boot Daddy da Andy's." },
+  hi: { alt: "आइसक्रीम कोन पकड़े हुए ब्रिजेश", interests: "रुचियाँ", interestsBody: "मुझे टेक प्रोजेक्ट बनाना और रिसर्च करना पसंद है। जियोस्पेशियल टेक मेरी पसंदीदा चीज़ों में से एक है; मुझे यह बहुत कमाल लगती है।", hobbies: "शौक", hobbiesBody: "खाली समय में बास्केटबॉल और वॉलीबॉल खेलना।", treat: "पसंदीदा मिठाई", treatBody: "Andy's का Boot Daddy।" },
+  ta: { alt: "ஐஸ்கிரீம் கோன் பிடித்திருக்கும் பிரிஜேஷ்", interests: "ஆர்வங்கள்", interestsBody: "தொழில்நுட்ப திட்டங்கள் உருவாக்குவதும் ஆராய்ச்சி செய்வதும் எனக்குப் பிடிக்கும். புவிசார் தொழில்நுட்பம் எனக்கு மிகவும் பிடித்தது; அது அருமை என்று நினைக்கிறேன்.", hobbies: "பொழுதுபோக்குகள்", hobbiesBody: "ஓய்வு நேரத்தில் கூடைப்பந்தும் கைப்பந்தும் விளையாடுவேன்.", treat: "பிடித்த இனிப்பு", treatBody: "Andy's இன் Boot Daddy." },
+  zh: { alt: "手拿冰淇淋的 Brijesh", interests: "兴趣", interestsBody: "我喜欢做科技项目和做研究。地理空间技术是我最喜欢的东西之一，我觉得它超酷。", hobbies: "爱好", hobbiesBody: "空闲时打篮球和排球。", treat: "最爱的甜点", treatBody: "Andy's 的 Boot Daddy。" },
+  ja: { alt: "アイスクリームを持つBrijesh", interests: "興味", interestsBody: "テックのプロジェクトづくりと研究が好きです。地理空間テクノロジーは特にお気に入りで、とてもかっこいいと思います。", hobbies: "趣味", hobbiesBody: "空き時間にバスケットボールとバレーボールをします。", treat: "好きなデザート", treatBody: "Andy's の Boot Daddy。" },
+  ko: { alt: "아이스크림을 든 Brijesh", interests: "관심사", interestsBody: "기술 프로젝트를 만들고 연구하는 것을 좋아합니다. 지리공간 기술은 제가 가장 좋아하는 분야 중 하나로, 정말 멋지다고 생각해요.", hobbies: "취미", hobbiesBody: "여가 시간에 농구와 배구를 합니다.", treat: "좋아하는 디저트", treatBody: "Andy's의 Boot Daddy." },
+};
 
 function Blank({ text, tall = false }: { text: string; tall?: boolean }) {
   return (
@@ -1157,8 +1082,14 @@ export default function World() {
             <Tape className="-top-3 left-8 h-5 w-14 rotate-[-3deg]" />
             <h2 className="font-display text-3xl font-extrabold tracking-tight">{t.about}</h2>
             <div className="mt-5 space-y-4">
-              <Blank text={t.photo} tall />
-              <Blank text={t.blank} />
+              {/* eslint-disable-next-line @next/next/no-img-element */}
+              <img src="/about-brijesh.jpg" alt={aboutCopy[lang].alt} className="mx-auto block aspect-[3/4] w-full max-w-xs rounded-xl border-2 border-ink object-cover object-top shadow-[3px_3px_0_#1d1b16]" />
+              {([["interests", "interestsBody"], ["hobbies", "hobbiesBody"], ["treat", "treatBody"]] as const).map(([h, b]) => (
+                <section key={h}>
+                  <h3 className="font-display text-xl font-extrabold">{aboutCopy[lang][h]}</h3>
+                  <p className="mt-1 text-xl leading-snug text-ink-soft">{aboutCopy[lang][b]}</p>
+                </section>
+              ))}
             </div>
             <button type="button" autoFocus onClick={() => setAboutOpen(false)} className={`mt-7 rounded-lg px-4 py-1.5 text-lg font-bold ${box}`}>
               {t.back}
