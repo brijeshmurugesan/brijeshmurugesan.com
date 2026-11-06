@@ -88,7 +88,7 @@ function Terrain() {
   );
 
   const label = (x: number, y: number, t: string) => (
-    <text key={t + x + y} x={x} y={y} fontSize="15" letterSpacing="3" fill="#a79f80" fontFamily="var(--font-hand), sans-serif">
+    <text key={t + x + y} x={x} y={y} fontSize="15" letterSpacing="3" fill="#a79f80" style={{ fontFamily: "var(--font-hand), sans-serif" }}>
       {t}
     </text>
   );
@@ -170,9 +170,9 @@ function MapSvg({
           aria-label={onPick && labelFor ? labelFor(s.n) : undefined}
         >
           <circle cx={s.x} cy={s.y} r={big ? 130 : 110} fill={s.color} stroke="#fff" strokeWidth={big ? 28 : 30} />
-          <text x={s.x} y={s.y} dy="0.36em" textAnchor="middle" fontSize="150" fontWeight="800" fill="#fff" fontFamily="var(--font-bricolage), sans-serif">{s.n}</text>
+          <text x={s.x} y={s.y} dy="0.36em" textAnchor="middle" fontSize="150" fontWeight="800" fill="#fff" style={{ fontFamily: "var(--font-bricolage), sans-serif" }}>{s.n}</text>
           {big && labelFor && (
-            <text x={s.x} y={s.y + (s.y > WORLD_H - 450 ? -180 : 240)} textAnchor="middle" fontSize="110" fill="#1d1b16" fontFamily="var(--font-hand), sans-serif">{labelFor(s.n)}</text>
+            <text x={s.x} y={s.y + (s.y > WORLD_H - 450 ? -180 : 240)} textAnchor="middle" fontSize="110" fill="#1d1b16" style={{ fontFamily: "var(--font-hand), sans-serif" }}>{labelFor(s.n)}</text>
           )}
         </g>
       ))}
@@ -292,7 +292,7 @@ function Walker() {
             <circle className="bubble" cx="59" cy="72.4" r="4.2" fill="#bcd3f5" fillOpacity=".55" stroke={P} strokeWidth="1.3" />
           </g>
         </g>
-        <g fill={INK} fontFamily="var(--font-bricolage), sans-serif" fontWeight="800">
+        <g fill={INK} style={{ fontFamily: "var(--font-bricolage), sans-serif" }} fontWeight="800">
           <text className="zz" x="62" y="52" fontSize="13">z</text>
           <text className="zz zz2" x="68" y="44" fontSize="16">z</text>
           <text className="zz zz3" x="75" y="35" fontSize="19">Z</text>
@@ -482,7 +482,7 @@ function Intro({ onPlay }: { onPlay: () => void }) {
 
 function Blank({ text, tall = false }: { text: string; tall?: boolean }) {
   return (
-    <div className={`flex items-center justify-center rounded-xl border-2 border-dashed border-ink/30 font-mono text-xs uppercase tracking-[0.14em] text-ink-soft ${tall ? "aspect-[4/3]" : "h-40"}`}>
+    <div className={`flex items-center justify-center rounded-xl border-2 border-dashed border-ink/30 font-body text-lg text-ink-soft ${tall ? "aspect-[4/3]" : "h-40"}`}>
       {text}
     </div>
   );
@@ -1322,7 +1322,7 @@ export default function World() {
                 >
                   <path d="M22 54 C22 54 4 33 4 20 A18 18 0 0 1 40 20 C40 33 22 54 22 54 Z" fill={s.color} stroke="#1d1b16" strokeWidth="2.5" strokeLinejoin="round" />
                   <circle cx="22" cy="20" r="10.5" fill="#fff" stroke="#1d1b16" strokeWidth="2" />
-                  <text x="22" y="25.5" textAnchor="middle" fontSize="15" fontWeight="800" fill="#1d1b16" fontFamily="var(--font-bricolage), sans-serif">{s.n}</text>
+                  <text x="22" y="25.5" textAnchor="middle" fontSize="15" fontWeight="800" fill="#1d1b16" style={{ fontFamily: "var(--font-bricolage), sans-serif" }}>{s.n}</text>
                 </svg>
               </span>
               <span
@@ -1548,7 +1548,7 @@ export default function World() {
             className={`${barBtn} !bg-[#bcd3f5]`}
           >
             <svg viewBox="0 0 24 24" className="h-5 w-5" aria-hidden="true"><g fill="none" stroke="#1d1b16" strokeWidth="2.2" strokeLinecap="round"><circle cx="12" cy="12" r="8.5" /><path d="M3.5 12 H20.5 M12 3.5 C8 8 8 16 12 20.5 M12 3.5 C16 8 16 16 12 20.5" /></g></svg>
-            <span className="font-mono text-sm font-medium uppercase">{lang}</span>
+            <span className="text-base uppercase">{lang}</span>
           </button>
           {langOpen && (
             <ul
@@ -1564,7 +1564,7 @@ export default function World() {
                     className={`flex w-full items-center justify-between rounded-lg px-3 py-1.5 text-left text-lg hover:bg-paper-deep ${l.code === lang ? "bg-[#f6c94a]" : ""}`}
                   >
                     {l.name}
-                    <span className="font-mono text-xs uppercase text-ink-soft">{l.code}</span>
+                    <span className="text-base uppercase text-ink-soft">{l.code}</span>
                   </button>
                 </li>
               ))}
