@@ -464,6 +464,18 @@ function Intro({ onPlay }: { onPlay: () => void }) {
           </button>
         )}
       </div>
+
+      <div className="absolute inset-x-0 bottom-6 flex flex-wrap items-center justify-center gap-3 px-4">
+        <span className="text-xl text-ink">No time to explore my portfolio?</span>
+        <a
+          href={about.linkedin}
+          target="_blank"
+          rel="noopener noreferrer"
+          className="flex items-center gap-1.5 rounded-lg border-2 border-ink bg-[#0A66C2] px-3 py-0.5 text-lg font-bold text-white shadow-[2px_2px_0_#1d1b16] transition-colors hover:bg-[#004182]"
+        >
+          LinkedIn ↗
+        </a>
+      </div>
     </div>
   );
 }
