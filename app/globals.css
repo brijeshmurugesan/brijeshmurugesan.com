@@ -89,11 +89,21 @@ body {
 
 /* side view: jointed run cycle (thigh + shin, upper arm + forearm), leaning into the run */
 .walker [data-v="side"] .leg-a, .walker [data-v="side"] .leg-b,
-.walker [data-v="side"] .torso { transform-box: view-box; transform-origin: 22.5px 50px; }
-.walker [data-v="side"] .arm-a, .walker [data-v="side"] .arm-b { transform-box: view-box; transform-origin: 24px 25px; }
-.walker [data-v="side"] .shin { transform-box: view-box; transform-origin: 22.5px 65px; }
-.walker [data-v="side"] .fore { transform-box: view-box; transform-origin: 24px 36px; }
-.walker [data-v="side"] .head { transform-box: view-box; transform-origin: 24px 20px; }
+.walker [data-v="side"] .torso { transform-box: view-box; transform-origin: 24px 52px; }
+.walker [data-v="side"] .arm-a, .walker [data-v="side"] .arm-b { transform-box: view-box; transform-origin: 24px 29px; }
+.walker [data-v="side"] .shin { transform-box: view-box; transform-origin: 24px 66px; }
+.walker [data-v="side"] .fore { transform-box: view-box; transform-origin: 24px 39px; }
+.walker [data-v="side"] .head { transform-box: view-box; transform-origin: 24px 26px; }
+
+/* face: blinking and expressions (smile idle, open "o" mouth when running, wide mouth in the portal) */
+.walker .eye { transform-box: fill-box; transform-origin: center; animation: blink 4.2s infinite; }
+@keyframes blink { 0%, 94%, 100% { transform: scaleY(1); } 97% { transform: scaleY(.1); } }
+.walker .m-o, .walker .m-wide { display: none; }
+.walker[data-walking="true"] .m-smile { display: none; }
+.walker[data-walking="true"] .m-o { display: inline; }
+.walker[data-tele="down"] .m-smile, .walker[data-tele="up"] .m-smile,
+.walker[data-tele="down"] .m-o, .walker[data-tele="up"] .m-o { display: none; }
+.walker[data-tele="down"] .m-wide, .walker[data-tele="up"] .m-wide { display: inline; }
 
 @keyframes thigh { 0%, 100% { transform: rotate(-46deg); } 50% { transform: rotate(34deg); } }
 @keyframes shinK { 0% { transform: rotate(8deg); } 25% { transform: rotate(4deg); } 50% { transform: rotate(38deg); } 75% { transform: rotate(92deg); } 100% { transform: rotate(8deg); } }

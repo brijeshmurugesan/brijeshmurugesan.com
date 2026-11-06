@@ -184,53 +184,95 @@ function MapSvg({
 
 const INK = "#1d1b16";
 
-const P = "#141414";
-const limb = { stroke: P, strokeLinecap: "round" as const, fill: "none" };
+const P = "#1d1b16";
+const PAPER = "#fffdf6";
+const ln = { stroke: P, strokeWidth: 2, strokeLinecap: "round" as const, strokeLinejoin: "round" as const, fill: "none" };
 
-/** Pictogram figure: solid black, round head, simple limbs. */
+/** Little hand-drawn tufts on top of the head. */
+function Tufts({ x = 24, y = 4.6 }: { x?: number; y?: number }) {
+  return <path d={`M${x - 2} ${y} q-.6 -3.2 -3.4 -3.8 M${x + 1.6} ${y - .4} q.4 -3.2 3.2 -3.6`} {...ln} strokeWidth="1.5" />;
+}
+
+/** Hand-drawn stick figure: outlined head with a face that changes expression. */
 function Front() {
   return (
     <g className="bob">
-      <g className="leg-a"><rect x="16.5" y="50" width="6.6" height="30" rx="3.3" fill={P} /></g>
-      <g className="leg-b"><rect x="24.9" y="50" width="6.6" height="30" rx="3.3" fill={P} /></g>
+      <g className="leg-a"><path d="M21 52 L20 79 M20 79 H16.5" {...ln} /></g>
+      <g className="leg-b"><path d="M27 52 L28 79 M28 79 H31.5" {...ln} /></g>
       <g className="torso">
-        <g className="arm-b"><rect x="8.2" y="22" width="5.8" height="27" rx="2.9" fill={P} /></g>
-        <g className="arm-a"><rect x="34" y="22" width="5.8" height="27" rx="2.9" fill={P} /></g>
-        <rect x="13" y="20" width="22" height="34" rx="6.5" fill={P} />
-        <g className="head"><circle cx="24" cy="10" r="7.4" fill={P} /></g>
+        <g className="arm-b"><path d="M16.5 29 Q9.5 37 10.5 50" {...ln} /></g>
+        <g className="arm-a"><path d="M31.5 29 Q38.5 37 37.5 50" {...ln} /></g>
+        <rect x="16" y="26" width="16" height="26" rx="1.8" fill={PAPER} stroke={P} strokeWidth="2" strokeLinejoin="round" />
+        <g className="head">
+          <circle cx="24" cy="15.5" r="10.5" fill={PAPER} stroke={P} strokeWidth="2" />
+          <Tufts />
+          <g className="face">
+            <ellipse className="eye" cx="19.8" cy="14.6" rx="1.5" ry="2" fill={P} />
+            <ellipse className="eye" cx="28.2" cy="14.6" rx="1.5" ry="2" fill={P} />
+            <path className="m-smile" d="M19.6 20.4 Q24 24 28.4 20.4" {...ln} strokeWidth="1.7" />
+            <ellipse className="m-o" cx="24" cy="21.2" rx="2" ry="2.4" fill={P} />
+            <path className="m-wide" d="M19.4 19.6 Q24 19.2 28.6 19.6 Q27.6 25.6 24 25.6 Q20.4 25.6 19.4 19.6 Z" fill={P} stroke={P} strokeWidth="1.2" strokeLinejoin="round" />
+          </g>
+        </g>
       </g>
     </g>
   );
 }
 
 function Back() {
-  return <Front />;
+  return (
+    <g className="bob">
+      <g className="leg-a"><path d="M21 52 L20 79 M20 79 H16.5" {...ln} /></g>
+      <g className="leg-b"><path d="M27 52 L28 79 M28 79 H31.5" {...ln} /></g>
+      <g className="torso">
+        <g className="arm-b"><path d="M16.5 29 Q9.5 37 10.5 50" {...ln} /></g>
+        <g className="arm-a"><path d="M31.5 29 Q38.5 37 37.5 50" {...ln} /></g>
+        <rect x="16" y="26" width="16" height="26" rx="1.8" fill={PAPER} stroke={P} strokeWidth="2" strokeLinejoin="round" />
+        <g className="head">
+          <circle cx="24" cy="15.5" r="10.5" fill={PAPER} stroke={P} strokeWidth="2" />
+          <Tufts />
+        </g>
+      </g>
+    </g>
+  );
 }
 
 /** Side view with jointed limbs (thigh/shin, upper arm/forearm) so it can really run. */
 function Side({ closed = false }: { closed?: boolean }) {
-  void closed;
   return (
     <g className="bob">
       <g className="leg-b">
-        <path d="M22.5 50 V65" strokeWidth="6" {...limb} />
-        <g className="shin"><path d="M22.5 65 V79 H27.5" strokeWidth="6" strokeLinejoin="round" {...limb} /></g>
+        <path d="M24 52 V66" {...ln} />
+        <g className="shin"><path d="M24 66 V79 H29" {...ln} /></g>
       </g>
       <g className="arm-b">
-        <path d="M24 25 V36" strokeWidth="5" {...limb} />
-        <g className="fore"><path d="M24 36 V46" strokeWidth="5" {...limb} /></g>
+        <path d="M24 29 V39" {...ln} />
+        <g className="fore"><path d="M24 39 V49" {...ln} /></g>
       </g>
       <g className="torso">
-        <path d="M24 23 L22.5 48" strokeWidth="11.5" {...limb} />
-        <g className="head"><circle cx="25.5" cy="10.5" r="7.2" fill={P} /></g>
+        <rect x="18" y="26" width="12" height="26" rx="1.8" fill={PAPER} stroke={P} strokeWidth="2" strokeLinejoin="round" />
+        <g className="head">
+          <circle cx="25" cy="15.5" r="10.5" fill={PAPER} stroke={P} strokeWidth="2" />
+          <Tufts x={23} />
+          <g className="face">
+            {closed ? (
+              <path d="M28.6 14.8 q1.6 1.6 3.2 0" {...ln} strokeWidth="1.5" />
+            ) : (
+              <ellipse className="eye" cx="30.2" cy="14.6" rx="1.4" ry="2" fill={P} />
+            )}
+            <path className="m-smile" d="M28.6 20.4 Q31.6 22.8 33.8 20.2" {...ln} strokeWidth="1.7" />
+            <ellipse className="m-o" cx="32.6" cy="21" rx="1.7" ry="2.2" fill={P} />
+            <path className="m-wide" d="M28.8 19.8 Q31.6 19.4 34 19.8 Q33.2 25.2 31 25.2 Q29 25 28.8 19.8 Z" fill={P} stroke={P} strokeWidth="1.2" strokeLinejoin="round" />
+          </g>
+        </g>
       </g>
       <g className="leg-a">
-        <path d="M22.5 50 V65" strokeWidth="6" {...limb} />
-        <g className="shin"><path d="M22.5 65 V79 H27.5" strokeWidth="6" strokeLinejoin="round" {...limb} /></g>
+        <path d="M24 52 V66" {...ln} />
+        <g className="shin"><path d="M24 66 V79 H29" {...ln} /></g>
       </g>
       <g className="arm-a">
-        <path d="M24 25 V36" strokeWidth="5" {...limb} />
-        <g className="fore"><path d="M24 36 V46" strokeWidth="5" {...limb} /></g>
+        <path d="M24 29 V39" {...ln} />
+        <g className="fore"><path d="M24 39 V49" {...ln} /></g>
       </g>
     </g>
   );
