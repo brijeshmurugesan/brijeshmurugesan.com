@@ -286,11 +286,25 @@ function Walker() {
       <g data-v="back"><Back /></g>
       <g data-v="side"><Side /></g>
       <g data-v="sleep">
-        <g transform="translate(66 46) rotate(90)"><Side closed /></g>
+        <g className="lie">
+          <g className="sl-leg"><path d="M16 73.6 L1 72 L-6 75.6 M-6 75.6 H-2" {...ln} /></g>
+          <g className="sl-leg2"><path d="M16 76.2 H-8 M-8 76.2 V72.4" {...ln} /></g>
+          <g className="breath">
+            <rect x="15" y="66.5" width="27" height="12.5" rx="2" fill={PAPER} stroke={P} strokeWidth="2" strokeLinejoin="round" />
+            <path d="M36 68.5 Q29 76 21 71.5" {...ln} />
+          </g>
+          <g className="sl-head">
+            <circle cx="53" cy="68.5" r="10.5" fill={PAPER} stroke={P} strokeWidth="2" />
+            <path d="M54 58.4 q3 -3.4 6.2 -2.8 M58 59.6 q3.6 -1.6 6 .6" {...ln} strokeWidth="1.5" />
+            <path d="M47.6 66.4 q1.7 1.7 3.4 0 M55 66.4 q1.7 1.7 3.4 0" {...ln} strokeWidth="1.5" />
+            <ellipse className="snore" cx="53.2" cy="73" rx="1.8" ry="1.5" fill={P} />
+            <circle className="bubble" cx="59" cy="72.4" r="4.2" fill="#bcd3f5" fillOpacity=".55" stroke={P} strokeWidth="1.3" />
+          </g>
+        </g>
         <g fill={INK} fontFamily="var(--font-bricolage), sans-serif" fontWeight="800">
-          <text className="zz" x="44" y="52" fontSize="13">z</text>
-          <text className="zz zz2" x="50" y="46" fontSize="16">z</text>
-          <text className="zz zz3" x="57" y="38" fontSize="19">Z</text>
+          <text className="zz" x="62" y="52" fontSize="13">z</text>
+          <text className="zz zz2" x="68" y="44" fontSize="16">z</text>
+          <text className="zz zz3" x="75" y="35" fontSize="19">Z</text>
         </g>
       </g>
     </svg>
@@ -358,16 +372,28 @@ function HoleArt({ dest }: { dest: boolean }) {
 }
 
 const aboutCopy: Record<LangCode, { alt: string; interests: string; interestsBody: string; hobbies: string; hobbiesBody: string; treat: string; treatBody: string }> = {
-  en: { alt: "Brijesh holding an ice cream cone", interests: "Interests", interestsBody: "I love building tech projects and doing research. Geospatial tech is one of my favorite things; I think it's super cool.", hobbies: "Hobbies", hobbiesBody: "Basketball and volleyball, whenever I have free time.", treat: "Favorite dessert", treatBody: "A Boot Daddy from Andy's." },
-  es: { alt: "Brijesh con un cono de helado", interests: "Intereses", interestsBody: "Me encanta crear proyectos de tecnología e investigar. La tecnología geoespacial es de lo que más me gusta; me parece genial.", hobbies: "Pasatiempos", hobbiesBody: "Baloncesto y voleibol en mi tiempo libre.", treat: "Postre favorito", treatBody: "Un Boot Daddy de Andy's." },
-  fr: { alt: "Brijesh tenant un cornet de glace", interests: "Centres d'intérêt", interestsBody: "J'adore créer des projets tech et faire de la recherche. La technologie géospatiale est l'un de mes sujets préférés ; je la trouve géniale.", hobbies: "Loisirs", hobbiesBody: "Basket et volley pendant mon temps libre.", treat: "Dessert préféré", treatBody: "Un Boot Daddy d'Andy's." },
-  de: { alt: "Brijesh mit einer Eiswaffel", interests: "Interessen", interestsBody: "Ich baue gern Tech-Projekte und forsche. Geodaten-Technologie gehört zu meinen Lieblingsthemen; ich finde sie richtig cool.", hobbies: "Hobbys", hobbiesBody: "Basketball und Volleyball in meiner Freizeit.", treat: "Lieblingsdessert", treatBody: "Ein Boot Daddy von Andy's." },
-  pt: { alt: "Brijesh segurando uma casquinha de sorvete", interests: "Interesses", interestsBody: "Adoro criar projetos de tecnologia e fazer pesquisa. A tecnologia geoespacial é uma das minhas coisas favoritas; acho muito legal.", hobbies: "Hobbies", hobbiesBody: "Basquete e vôlei no meu tempo livre.", treat: "Sobremesa favorita", treatBody: "Um Boot Daddy da Andy's." },
-  hi: { alt: "आइसक्रीम कोन पकड़े हुए ब्रिजेश", interests: "रुचियाँ", interestsBody: "मुझे टेक प्रोजेक्ट बनाना और रिसर्च करना पसंद है। जियोस्पेशियल टेक मेरी पसंदीदा चीज़ों में से एक है; मुझे यह बहुत कमाल लगती है।", hobbies: "शौक", hobbiesBody: "खाली समय में बास्केटबॉल और वॉलीबॉल खेलना।", treat: "पसंदीदा मिठाई", treatBody: "Andy's का Boot Daddy।" },
-  ta: { alt: "ஐஸ்கிரீம் கோன் பிடித்திருக்கும் பிரிஜேஷ்", interests: "ஆர்வங்கள்", interestsBody: "தொழில்நுட்ப திட்டங்கள் உருவாக்குவதும் ஆராய்ச்சி செய்வதும் எனக்குப் பிடிக்கும். புவிசார் தொழில்நுட்பம் எனக்கு மிகவும் பிடித்தது; அது அருமை என்று நினைக்கிறேன்.", hobbies: "பொழுதுபோக்குகள்", hobbiesBody: "ஓய்வு நேரத்தில் கூடைப்பந்தும் கைப்பந்தும் விளையாடுவேன்.", treat: "பிடித்த இனிப்பு", treatBody: "Andy's இன் Boot Daddy." },
-  zh: { alt: "手拿冰淇淋的 Brijesh", interests: "兴趣", interestsBody: "我喜欢做科技项目和做研究。地理空间技术是我最喜欢的东西之一，我觉得它超酷。", hobbies: "爱好", hobbiesBody: "空闲时打篮球和排球。", treat: "最爱的甜点", treatBody: "Andy's 的 Boot Daddy。" },
-  ja: { alt: "アイスクリームを持つBrijesh", interests: "興味", interestsBody: "テックのプロジェクトづくりと研究が好きです。地理空間テクノロジーは特にお気に入りで、とてもかっこいいと思います。", hobbies: "趣味", hobbiesBody: "空き時間にバスケットボールとバレーボールをします。", treat: "好きなデザート", treatBody: "Andy's の Boot Daddy。" },
-  ko: { alt: "아이스크림을 든 Brijesh", interests: "관심사", interestsBody: "기술 프로젝트를 만들고 연구하는 것을 좋아합니다. 지리공간 기술은 제가 가장 좋아하는 분야 중 하나로, 정말 멋지다고 생각해요.", hobbies: "취미", hobbiesBody: "여가 시간에 농구와 배구를 합니다.", treat: "좋아하는 디저트", treatBody: "Andy's의 Boot Daddy." },
+  en: { alt: "Brijesh holding an ice cream cone", interests: "What fires me up", interestsBody: "I live where code, AI and maps collide. I build tech projects for fun, teach myself whatever the problem demands, and chase research questions just because they're interesting. Geospatial tech is my obsession: turning the real world into data you can explore. If it's technical, curious and a little ambitious, count me in.", hobbies: "Hobbies", hobbiesBody: "Basketball and volleyball, whenever I have free time.", treat: "Favorite dessert", treatBody: "A Boot Daddy from Andy's." },
+  es: { alt: "Brijesh con un cono de helado", interests: "Lo que me enciende", interestsBody: "Vivo donde chocan el código, la IA y los mapas. Creo proyectos de tecnología por diversión, aprendo lo que haga falta y persigo preguntas de investigación solo porque son fascinantes. Mi obsesión es la tecnología geoespacial: convertir el mundo real en datos que se pueden explorar. Si es técnico, curioso y un poco ambicioso, cuenta conmigo.", hobbies: "Pasatiempos", hobbiesBody: "Baloncesto y voleibol en mi tiempo libre.", treat: "Postre favorito", treatBody: "Un Boot Daddy de Andy's." },
+  fr: { alt: "Brijesh tenant un cornet de glace", interests: "Ce qui m'enflamme", interestsBody: "Je vis là où le code, l'IA et les cartes se rencontrent. Je crée des projets tech pour le plaisir, j'apprends ce qu'il faut et je poursuis des questions de recherche simplement parce qu'elles sont passionnantes. Ma grande obsession : la technologie géospatiale, transformer le monde réel en données à explorer. Si c'est technique, curieux et un peu ambitieux, je suis partant.", hobbies: "Loisirs", hobbiesBody: "Basket et volley pendant mon temps libre.", treat: "Dessert préféré", treatBody: "Un Boot Daddy d'Andy's." },
+  de: { alt: "Brijesh mit einer Eiswaffel", interests: "Was mich antreibt", interestsBody: "Ich lebe dort, wo Code, KI und Karten aufeinandertreffen. Ich baue aus Spaß Tech-Projekte, bringe mir bei, was ein Problem verlangt, und jage Forschungsfragen, nur weil sie spannend sind. Meine Besessenheit ist Geodaten-Technologie: die reale Welt in Daten verwandeln, die man erkunden kann. Wenn es technisch, neugierig und ein bisschen ehrgeizig ist, bin ich dabei.", hobbies: "Hobbys", hobbiesBody: "Basketball und Volleyball in meiner Freizeit.", treat: "Lieblingsdessert", treatBody: "Ein Boot Daddy von Andy's." },
+  pt: { alt: "Brijesh segurando uma casquinha de sorvete", interests: "O que me move", interestsBody: "Vivo onde código, IA e mapas se encontram. Crio projetos de tecnologia por diversão, aprendo o que o problema exigir e persigo perguntas de pesquisa só porque são fascinantes. Minha obsessão é a tecnologia geoespacial: transformar o mundo real em dados que dá para explorar. Se é técnico, curioso e um pouco ambicioso, pode contar comigo.", hobbies: "Hobbies", hobbiesBody: "Basquete e vôlei no meu tempo livre.", treat: "Sobremesa favorita", treatBody: "Um Boot Daddy da Andy's." },
+  hi: { alt: "आइसक्रीम कोन पकड़े हुए ब्रिजेश", interests: "मुझे क्या उत्साहित करता है", interestsBody: "मैं वहाँ रहता हूँ जहाँ कोड, AI और नक्शे मिलते हैं। मैं मज़े के लिए टेक प्रोजेक्ट बनाता हूँ, जो ज़रूरी हो वो खुद सीखता हूँ, और रिसर्च के सवालों के पीछे सिर्फ़ इसलिए भागता हूँ क्योंकि वे दिलचस्प हैं। जियोस्पेशियल टेक मेरा जुनून है: असली दुनिया को ऐसे डेटा में बदलना जिसे खोजा जा सके। अगर कुछ टेक्निकल, जिज्ञासु और थोड़ा महत्वाकांक्षी है, तो मैं तैयार हूँ।", hobbies: "शौक", hobbiesBody: "खाली समय में बास्केटबॉल और वॉलीबॉल खेलना।", treat: "पसंदीदा मिठाई", treatBody: "Andy's का Boot Daddy।" },
+  ta: { alt: "ஐஸ்கிரீம் கோன் பிடித்திருக்கும் பிரிஜேஷ்", interests: "என்னை உற்சாகப்படுத்துவது", interestsBody: "கோடு, AI, வரைபடங்கள் சந்திக்கும் இடத்தில் நான் வாழ்கிறேன். மகிழ்ச்சிக்காக தொழில்நுட்ப திட்டங்கள் உருவாக்குவேன், தேவையானதை நானே கற்றுக்கொள்வேன், சுவாரஸ்யமாக இருப்பதாலேயே ஆராய்ச்சி கேள்விகளைத் தேடிச் செல்வேன். புவிசார் தொழில்நுட்பம் என் தீராத ஆர்வம்: நிஜ உலகை ஆராயக்கூடிய தரவாக மாற்றுவது. தொழில்நுட்பமும் ஆர்வமும் சற்று லட்சியமும் இருந்தால், நான் தயார்.", hobbies: "பொழுதுபோக்குகள்", hobbiesBody: "ஓய்வு நேரத்தில் கூடைப்பந்தும் கைப்பந்தும் விளையாடுவேன்.", treat: "பிடித்த இனிப்பு", treatBody: "Andy's இன் Boot Daddy." },
+  zh: { alt: "手拿冰淇淋的 Brijesh", interests: "让我热血沸腾的事", interestsBody: "我生活在代码、AI 和地图交汇的地方。我为了乐趣做科技项目，问题需要什么就自学什么，也会仅仅因为有趣就去追着研究问题跑。地理空间技术是我的执念：把真实世界变成可以探索的数据。只要是技术的、好奇的、带点野心的，算我一个。", hobbies: "爱好", hobbiesBody: "空闲时打篮球和排球。", treat: "最爱的甜点", treatBody: "Andy's 的 Boot Daddy。" },
+  ja: { alt: "アイスクリームを持つBrijesh", interests: "心が燃えること", interestsBody: "コード、AI、地図が交わる場所に生きています。楽しみでテックのプロジェクトを作り、必要なことは自分で学び、おもしろいというだけで研究の問いを追いかけます。地理空間テクノロジーは私の夢中なもの。現実の世界を探索できるデータに変えることです。技術的で、好奇心があって、少し野心的なことなら、ぜひ参加したいです。", hobbies: "趣味", hobbiesBody: "空き時間にバスケットボールとバレーボールをします。", treat: "好きなデザート", treatBody: "Andy's の Boot Daddy。" },
+  ko: { alt: "아이스크림을 든 Brijesh", interests: "나를 뛰게 하는 것", interestsBody: "저는 코드, AI, 지도가 만나는 곳에 삽니다. 재미로 기술 프로젝트를 만들고, 문제가 요구하는 것은 스스로 배우며, 흥미롭다는 이유만으로 연구 질문을 파고듭니다. 지리공간 기술은 저의 집착입니다. 현실 세계를 탐험할 수 있는 데이터로 바꾸는 일이니까요. 기술적이고, 호기심 넘치고, 조금 야심 찬 일이라면 저도 함께합니다.", hobbies: "취미", hobbiesBody: "여가 시간에 농구와 배구를 합니다.", treat: "좋아하는 디저트", treatBody: "Andy's의 Boot Daddy." },
+};
+
+const socialIcons = {
+  LinkedIn: <path fill="#0A66C2" d="M20.447 20.452h-3.554v-5.569c0-1.328-.027-3.037-1.852-3.037-1.853 0-2.136 1.445-2.136 2.939v5.667H9.351V9h3.414v1.561h.046c.477-.9 1.637-1.85 3.37-1.85 3.601 0 4.267 2.37 4.267 5.455v6.286zM5.337 7.433c-1.144 0-2.063-.926-2.063-2.065 0-1.138.92-2.063 2.063-2.063 1.14 0 2.064.925 2.064 2.063 0 1.139-.925 2.065-2.064 2.065zm1.782 13.019H3.555V9h3.564v11.452zM22.225 0H1.771C.792 0 0 .774 0 1.729v20.542C0 23.227.792 24 1.771 24h20.451C23.2 24 24 23.227 24 22.271V1.729C24 .774 23.2 0 22.222 0h.003z" />,
+  GitHub: <path fill="#1d1b16" d="M12 .297c-6.63 0-12 5.373-12 12 0 5.303 3.438 9.8 8.205 11.385.6.113.82-.258.82-.577 0-.285-.01-1.04-.015-2.04-3.338.724-4.042-1.61-4.042-1.61C4.422 18.07 3.633 17.7 3.633 17.7c-1.087-.744.084-.729.084-.729 1.205.084 1.838 1.236 1.838 1.236 1.07 1.835 2.809 1.305 3.495.998.108-.776.417-1.305.76-1.605-2.665-.3-5.466-1.332-5.466-5.93 0-1.31.465-2.38 1.235-3.22-.135-.303-.54-1.523.105-3.176 0 0 1.005-.322 3.3 1.23.96-.267 1.98-.399 3-.405 1.02.006 2.04.138 3 .405 2.28-1.552 3.285-1.23 3.285-1.23.645 1.653.24 2.873.12 3.176.765.84 1.23 1.91 1.23 3.22 0 4.61-2.805 5.625-5.475 5.92.42.36.81 1.096.81 2.22 0 1.606-.015 2.896-.015 3.286 0 .315.21.69.825.57C20.565 22.092 24 17.592 24 12.297c0-6.627-5.373-12-12-12" />,
+  "Google Scholar": (
+    <>
+      <path d="M12 2 1 10l11 8 11-8z" fill="#4285F4" />
+      <path d="M5 14.6a7 7 0 0 0 14 0V12l-7 5-7-5z" fill="#356AC3" />
+      <circle cx="12" cy="16" r="3.4" fill="#fff" fillOpacity=".9" />
+    </>
+  ),
 };
 
 function Blank({ text, tall = false }: { text: string; tall?: boolean }) {
@@ -522,6 +548,15 @@ export default function World() {
   const [youAt, setYouAt] = useState(START);
 
   const t = dict[lang];
+  const socials = (
+    [
+      { name: "LinkedIn", href: about.linkedin },
+      { name: "GitHub", href: about.github },
+      { name: "Google Scholar", href: about.scholar },
+    ] as const
+  )
+    .filter((l) => l.href)
+    .map((l) => ({ ...l, icon: socialIcons[l.name] }));
   const placeName = (n: number) => (n === 4 ? "DECA" : `${t.place} ${n}`);
 
   useEffect(() => {
@@ -896,7 +931,7 @@ export default function World() {
                 <Tape className="-top-1.5 left-1/2 h-2.5 w-7 -translate-x-1/2 rotate-[-4deg]" />
                 {placeName(s.n)}
               </span>
-              <span className={`mt-1 block font-mono text-[10px] uppercase tracking-[0.14em] text-ink transition-opacity ${isActive ? "opacity-100" : "opacity-0"}`}>
+              <span className={`mt-1 block text-base leading-none text-ink transition-opacity ${isActive ? "opacity-100" : "opacity-0"}`}>
                 {t.pressE}
               </span>
             </button>
@@ -942,14 +977,22 @@ export default function World() {
               <span className="hidden xl:inline">{placeName(sp.n)}</span>
             </button>
           ))}
-          <a
-            href={about.linkedin}
-            target="_blank"
-            rel="noopener noreferrer"
-            className="ml-1 shrink-0 rounded-lg border-2 border-ink bg-brand px-3 py-0.5 text-base font-bold text-white transition-opacity hover:opacity-90"
-          >
-            {t.linkedin} ↗
-          </a>
+          {socials.map((l) => (
+            <a
+              key={l.name}
+              href={l.href}
+              target="_blank"
+              rel="noopener noreferrer"
+              aria-label={l.name === "LinkedIn" ? t.linkedin : l.name}
+              title={l.name}
+              className="group ml-1 flex shrink-0 items-center gap-1.5 rounded-lg border-2 border-ink bg-white px-2 py-0.5 text-base font-bold text-ink transition-colors hover:bg-paper-deep"
+            >
+              <svg viewBox="0 0 24 24" className="h-6 w-6 transition-transform duration-300 group-hover:-rotate-6 group-hover:scale-125" aria-hidden="true">
+                {l.icon}
+              </svg>
+              <span className="hidden xl:inline">{l.name === "LinkedIn" ? t.linkedin : l.name}</span>
+            </a>
+          ))}
         </nav>
       </header>
 
