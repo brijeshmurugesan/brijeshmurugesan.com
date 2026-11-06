@@ -2,7 +2,7 @@
 
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { about, hero } from "@/lib/content";
-import { dict, langs, type LangCode } from "@/lib/i18n";
+import { dict, langs, type Dict, type LangCode } from "@/lib/i18n";
 
 type SpotId = "p1" | "p2" | "p3" | "p4" | "p5" | "p6" | "p7";
 
@@ -16,10 +16,10 @@ const PIN_H = 56;
 
 // scattered on purpose: different distances, different directions
 const spots: { id: SpotId; n: number; x: number; y: number; color: string }[] = [
-  { id: "p1", n: 1, x: 480, y: 420, color: "#3b82f6" },
+  { id: "p1", n: 1, x: 480, y: 420, color: "#ef4444" },
   { id: "p2", n: 2, x: 1300, y: 1100, color: "#7c4dff" },
   { id: "p3", n: 3, x: 2050, y: 380, color: "#f59e0b" },
-  { id: "p4", n: 4, x: 2350, y: 1010, color: "#ef4444" },
+  { id: "p4", n: 4, x: 2350, y: 1010, color: "#3b82f6" },
   { id: "p5", n: 5, x: 3450, y: 650, color: "#22a06b" },
   { id: "p6", n: 6, x: 880, y: 1980, color: "#0f6b4f" },
   { id: "p7", n: 7, x: 3100, y: 2000, color: "#64748b" },
@@ -363,6 +363,93 @@ const box =
   "border-[2.5px] border-ink bg-white shadow-[3px_3px_0_#1d1b16] transition-transform active:translate-x-[2px] active:translate-y-[2px] active:shadow-[1px_1px_0_#1d1b16]";
 const still = "active:translate-x-0 active:translate-y-0 active:shadow-[3px_3px_0_#1d1b16]";
 
+const decaPhotos = [
+  { n: "01", w: 480, h: 640, alt: "On stage with a medal and the North Carolina DECA trophy" },
+  { n: "05", w: 480, h: 640, alt: "Close-up of the 2026 2nd place Finance Operations Research trophy" },
+  { n: "06", w: 480, h: 640, alt: "Seated at the conference with the medal and trophy" },
+  { n: "02", w: 640, h: 427, alt: "With a teammate holding plaques in front of the DECA backdrop" },
+  { n: "03", w: 480, h: 640, alt: "Holding the award plaques in the audience" },
+  { n: "04", w: 360, h: 640, alt: "The conference screen calling the Finance Operations Research competitors" },
+  { n: "08", w: 486, h: 640, alt: "Conference lanyards covered in collectible pins" },
+  { n: "09", w: 640, h: 465, alt: "The arena before the conference session" },
+];
+
+function Medal({ color }: { color: string }) {
+  return (
+    <svg viewBox="0 0 24 24" className="h-7 w-7 shrink-0" aria-hidden="true">
+      <path d="M7 2 L12 10 L17 2" fill="none" stroke="#1d1b16" strokeWidth="2.2" strokeLinejoin="round" />
+      <circle cx="12" cy="15.5" r="6.2" fill={color} stroke="#1d1b16" strokeWidth="2.2" />
+      <path d="M12 12.6 L13 14.7 L15.3 15 L13.6 16.6 L14 18.9 L12 17.8 L10 18.9 L10.4 16.6 L8.7 15 L11 14.7 Z" fill="#fff" />
+    </svg>
+  );
+}
+
+function DecaPanel({ t, onPhoto }: { t: Dict; onPhoto: (i: number) => void }) {
+  const awards = [
+    { title: t.award1Title, body: t.award1Body, color: "#c0c7d1" },
+    { title: t.award2Title, body: t.award2Body, color: "#f6c94a" },
+    { title: t.award3Title, body: t.award3Body, color: "#3b82f6" },
+  ];
+  return (
+    <div className="mt-5 space-y-7">
+      <section aria-labelledby="deca-awards">
+        <h3 id="deca-awards" className="font-mono text-[11px] uppercase tracking-[0.14em] text-ink-soft">{t.awards}</h3>
+        <ul className="mt-3 grid gap-3">
+          {awards.map((a) => (
+            <li key={a.title} className="flex gap-3 rounded-xl border-2 border-ink bg-white p-3.5 shadow-[3px_3px_0_#1d1b16]">
+              <Medal color={a.color} />
+              <div>
+                <p className="font-display text-lg font-extrabold leading-snug tracking-tight">{a.title}</p>
+                <p className="mt-0.5 text-lg leading-snug text-ink/80">{a.body}</p>
+              </div>
+            </li>
+          ))}
+        </ul>
+      </section>
+
+      <section aria-labelledby="deca-report">
+        <h3 id="deca-report" className="font-mono text-[11px] uppercase tracking-[0.14em] text-ink-soft">{t.report}</h3>
+        <a
+          href="/deca/finance-operations-research-report.pdf"
+          target="_blank"
+          rel="noopener noreferrer"
+          className="mt-3 flex items-center gap-4 rounded-xl border-2 border-ink bg-[#f6c94a] p-3.5 shadow-[3px_3px_0_#1d1b16] transition-transform hover:-translate-y-0.5"
+        >
+          <svg viewBox="0 0 32 40" className="h-12 w-10 shrink-0" aria-hidden="true">
+            <path d="M3 2 H21 L29 10 V38 H3 Z" fill="#fff" stroke="#1d1b16" strokeWidth="2.2" strokeLinejoin="round" />
+            <path d="M21 2 V10 H29" fill="none" stroke="#1d1b16" strokeWidth="2.2" strokeLinejoin="round" />
+            <path d="M8 18 H24 M8 23 H24 M8 28 H18" stroke="#1d1b16" strokeWidth="2" strokeLinecap="round" />
+          </svg>
+          <span className="min-w-0">
+            <span className="block font-display text-lg font-extrabold leading-snug tracking-tight">{t.reportTitle}</span>
+            <span className="block text-lg leading-snug text-ink/80">{t.reportBody}</span>
+            <span className="mt-1 inline-block rounded-lg border-2 border-ink bg-white px-2.5 py-0.5 text-base font-bold">{t.openReport} ↗</span>
+          </span>
+        </a>
+      </section>
+
+      <section aria-labelledby="deca-photos">
+        <h3 id="deca-photos" className="font-mono text-[11px] uppercase tracking-[0.14em] text-ink-soft">{t.photos}</h3>
+        <ul className="mt-3 columns-2 gap-3 sm:columns-3">
+          {decaPhotos.map((ph, i) => (
+            <li key={ph.n} className="mb-3 break-inside-avoid">
+              <button
+                type="button"
+                onClick={() => onPhoto(i)}
+                aria-label={ph.alt}
+                className="block w-full overflow-hidden rounded-lg border-2 border-ink bg-white shadow-[2px_2px_0_#1d1b16] transition-transform hover:-translate-y-0.5"
+              >
+                {/* eslint-disable-next-line @next/next/no-img-element */}
+                <img src={`/deca/photo-${ph.n}-thumb.jpg`} width={ph.w} height={ph.h} alt={ph.alt} loading="lazy" className="block h-auto w-full" />
+              </button>
+            </li>
+          ))}
+        </ul>
+      </section>
+    </div>
+  );
+}
+
 function Tape({ className = "" }: { className?: string }) {
   return <span className={`absolute bg-[#d9453a]/90 ${className}`} aria-hidden="true" />;
 }
@@ -393,6 +480,7 @@ export default function World() {
   const lastActive = useRef(0);
   const viewRef = useRef("front");
   const busyRef = useRef(false);
+  const photoRef = useRef<number | null>(null);
   const holeKey = useRef(0);
 
   const [active, setActive] = useState<SpotId | null>(null);
@@ -403,12 +491,17 @@ export default function World() {
   const [mapOpen, setMapOpen] = useState(false);
   const [aboutOpen, setAboutOpen] = useState(false);
   const [langOpen, setLangOpen] = useState(false);
+  const [photoIdx, setPhotoIdx] = useState<number | null>(null);
   const [lang, setLang] = useState<LangCode>("en"); // always starts in English
   const [isFull, setIsFull] = useState(false);
   const [youAt, setYouAt] = useState(START);
 
   const t = dict[lang];
-  const placeName = (n: number) => `${t.place} ${n}`;
+  const placeName = (n: number) => (n === 4 ? "DECA" : `${t.place} ${n}`);
+
+  useEffect(() => {
+    photoRef.current = photoIdx;
+  }, [photoIdx]);
 
   useEffect(() => {
     document.documentElement.lang = lang;
@@ -509,6 +602,7 @@ export default function World() {
 
   const closeAll = useCallback(() => {
     openSpot(null);
+    setPhotoIdx(null);
     setMapOpen(false);
     setAboutOpen(false);
     setLangOpen(false);
@@ -532,6 +626,12 @@ export default function World() {
     function onKeyDown(e: KeyboardEvent) {
       if (e.metaKey || e.ctrlKey || e.altKey) return;
       const k = e.key.toLowerCase();
+      if (photoRef.current !== null) {
+        if (k === "escape") { setPhotoIdx(null); return; }
+        if (k === "arrowright") { setPhotoIdx((i) => (i === null ? i : (i + 1) % decaPhotos.length)); return; }
+        if (k === "arrowleft") { setPhotoIdx((i) => (i === null ? i : (i + decaPhotos.length - 1) % decaPhotos.length)); return; }
+        return;
+      }
       if (k === "escape") { closeAll(); return; }
       if (lockRef.current) return;
       if (k === "0") {
@@ -969,14 +1069,14 @@ export default function World() {
             role="dialog"
             aria-modal="true"
             aria-label={placeName(current.n)}
-            className="relative max-h-full w-full max-w-lg overflow-auto rounded-2xl border-[2.5px] border-ink bg-paper p-6 shadow-[6px_6px_0_#1d1b16] sm:p-8"
+            className={`relative max-h-full w-full ${current.id === "p4" ? "max-w-3xl" : "max-w-lg"} overflow-auto rounded-2xl border-[2.5px] border-ink bg-paper p-6 shadow-[6px_6px_0_#1d1b16] sm:p-8`}
           >
             <Tape className="-top-3 left-8 h-5 w-14 rotate-[-3deg]" />
             <div className="flex items-center gap-3">
               <span className="flex h-9 w-9 items-center justify-center rounded-lg border-2 border-ink text-base font-bold text-white" style={{ background: current.color }}>{current.n}</span>
               <h2 className="font-display text-3xl font-extrabold tracking-tight">{placeName(current.n)}</h2>
             </div>
-            <div className="mt-5"><Blank text={t.blank} /></div>
+            {current.id === "p4" ? <DecaPanel t={t} onPhoto={setPhotoIdx} /> : <div className="mt-5"><Blank text={t.blank} /></div>}
             <button type="button" autoFocus onClick={() => openSpot(null)} className={`mt-7 rounded-lg px-4 py-1.5 text-lg font-bold ${box}`}>
               {t.back}
             </button>
@@ -1005,6 +1105,29 @@ export default function World() {
             <button type="button" autoFocus onClick={() => setAboutOpen(false)} className={`mt-7 rounded-lg px-4 py-1.5 text-lg font-bold ${box}`}>
               {t.back}
             </button>
+          </div>
+        </div>
+      )}
+
+      {/* photo viewer */}
+      {photoIdx !== null && (
+        <div
+          className="absolute inset-0 z-40 flex items-center justify-center bg-ink/85 p-4"
+          onPointerDown={(e) => { e.stopPropagation(); if (e.target === e.currentTarget) setPhotoIdx(null); }}
+        >
+          <div role="dialog" aria-modal="true" aria-label={decaPhotos[photoIdx].alt} className="relative flex max-h-full max-w-full flex-col items-center gap-3">
+            {/* eslint-disable-next-line @next/next/no-img-element */}
+            <img
+              src={`/deca/photo-${decaPhotos[photoIdx].n}.jpg`}
+              alt={decaPhotos[photoIdx].alt}
+              className="max-h-[78vh] max-w-full rounded-lg border-[3px] border-white object-contain shadow-[6px_6px_0_rgba(0,0,0,.35)]"
+            />
+            <p className="max-w-xl text-center text-lg text-white">{decaPhotos[photoIdx].alt}</p>
+            <div className="flex gap-2.5">
+              <button type="button" aria-label={t.prevPhoto} onClick={() => setPhotoIdx((i) => (i === null ? i : (i + decaPhotos.length - 1) % decaPhotos.length))} className={`flex h-11 w-11 items-center justify-center rounded-lg text-xl font-bold ${box}`}>←</button>
+              <button type="button" autoFocus onClick={() => setPhotoIdx(null)} className={`h-11 rounded-lg px-4 text-lg font-bold ${box}`}>{t.closePhoto}</button>
+              <button type="button" aria-label={t.nextPhoto} onClick={() => setPhotoIdx((i) => (i === null ? i : (i + 1) % decaPhotos.length))} className={`flex h-11 w-11 items-center justify-center rounded-lg text-xl font-bold ${box}`}>→</button>
+            </div>
           </div>
         </div>
       )}
