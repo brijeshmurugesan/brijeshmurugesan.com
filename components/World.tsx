@@ -691,7 +691,7 @@ const logos = {
 type LogoKey = keyof typeof logos;
 
 const proExperience: { org: string; role: string; year: number; month: number; present?: boolean; remote?: boolean; logo: LogoKey }[] = [
-  { org: "Seaflux", role: "Software Engineer", year: 2026, month: 7, present: true, remote: true, logo: "seaflux" },
+  { org: "Seaflux Technologies", role: "Software Engineer", year: 2026, month: 7, present: true, remote: true, logo: "seaflux" },
   { org: "The Johns Hopkins University", role: "Undergraduate Researcher", year: 2026, month: 7, present: true, remote: true, logo: "jhu" },
   { org: "Greenridge Capital Partners", role: "Investment Analyst Intern", year: 2026, month: 8, present: true, remote: true, logo: "greenridge" },
   { org: "North Carolina State University", role: "Research Assistant", year: 2026, month: 5, present: true, logo: "ncstate" },
