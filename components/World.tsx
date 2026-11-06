@@ -188,11 +188,6 @@ const P = "#1d1b16";
 const PAPER = "#fffdf6";
 const ln = { stroke: P, strokeWidth: 2, strokeLinecap: "round" as const, strokeLinejoin: "round" as const, fill: "none" };
 
-/** Little hand-drawn tufts on top of the head. */
-function Tufts({ x = 24, y = 4.6 }: { x?: number; y?: number }) {
-  return <path d={`M${x - 2} ${y} q-.6 -3.2 -3.4 -3.8 M${x + 1.6} ${y - .4} q.4 -3.2 3.2 -3.6`} {...ln} strokeWidth="1.5" />;
-}
-
 /** Hand-drawn stick figure: outlined head with a face that changes expression. */
 function Front() {
   return (
@@ -205,13 +200,12 @@ function Front() {
         <rect x="16" y="26" width="16" height="26" rx="1.8" fill={PAPER} stroke={P} strokeWidth="2" strokeLinejoin="round" />
         <g className="head">
           <circle cx="24" cy="15.5" r="10.5" fill={PAPER} stroke={P} strokeWidth="2" />
-          <Tufts />
           <g className="face">
-            <ellipse className="eye" cx="19.8" cy="14.6" rx="1.5" ry="2" fill={P} />
-            <ellipse className="eye" cx="28.2" cy="14.6" rx="1.5" ry="2" fill={P} />
-            <path className="m-smile" d="M19.6 20.4 Q24 24 28.4 20.4" {...ln} strokeWidth="1.7" />
-            <ellipse className="m-o" cx="24" cy="21.2" rx="2" ry="2.4" fill={P} />
-            <path className="m-wide" d="M19.4 19.6 Q24 19.2 28.6 19.6 Q27.6 25.6 24 25.6 Q20.4 25.6 19.4 19.6 Z" fill={P} stroke={P} strokeWidth="1.2" strokeLinejoin="round" />
+            <ellipse className="eye" cx="20.6" cy="15" rx="1.3" ry="1.8" fill={P} />
+            <ellipse className="eye" cx="27.4" cy="15" rx="1.3" ry="1.8" fill={P} />
+            <path className="m-smile" d="M21.4 20.6 Q24 22.6 26.6 20.6" {...ln} strokeWidth="1.7" />
+            <ellipse className="m-o" cx="24" cy="21.2" rx="1.5" ry="2" fill={P} />
+            <path className="m-wide" d="M21 19.8 Q24 19.4 27 19.8 Q26.4 24.8 24 24.8 Q21.6 24.8 21 19.8 Z" fill={P} stroke={P} strokeWidth="1.2" strokeLinejoin="round" />
           </g>
         </g>
       </g>
@@ -230,7 +224,6 @@ function Back() {
         <rect x="16" y="26" width="16" height="26" rx="1.8" fill={PAPER} stroke={P} strokeWidth="2" strokeLinejoin="round" />
         <g className="head">
           <circle cx="24" cy="15.5" r="10.5" fill={PAPER} stroke={P} strokeWidth="2" />
-          <Tufts />
         </g>
       </g>
     </g>
@@ -253,16 +246,15 @@ function Side({ closed = false }: { closed?: boolean }) {
         <rect x="18" y="26" width="12" height="26" rx="1.8" fill={PAPER} stroke={P} strokeWidth="2" strokeLinejoin="round" />
         <g className="head">
           <circle cx="25" cy="15.5" r="10.5" fill={PAPER} stroke={P} strokeWidth="2" />
-          <Tufts x={23} />
           <g className="face">
             {closed ? (
-              <path d="M28.6 14.8 q1.6 1.6 3.2 0" {...ln} strokeWidth="1.5" />
+              <path d="M29 15 q1.5 1.5 3 0" {...ln} strokeWidth="1.5" />
             ) : (
-              <ellipse className="eye" cx="30.2" cy="14.6" rx="1.4" ry="2" fill={P} />
+              <ellipse className="eye" cx="30.4" cy="15" rx="1.3" ry="1.8" fill={P} />
             )}
-            <path className="m-smile" d="M28.6 20.4 Q31.6 22.8 33.8 20.2" {...ln} strokeWidth="1.7" />
-            <ellipse className="m-o" cx="32.6" cy="21" rx="1.7" ry="2.2" fill={P} />
-            <path className="m-wide" d="M28.8 19.8 Q31.6 19.4 34 19.8 Q33.2 25.2 31 25.2 Q29 25 28.8 19.8 Z" fill={P} stroke={P} strokeWidth="1.2" strokeLinejoin="round" />
+            <path className="m-smile" d="M29.4 20.6 Q31.6 22.4 33.4 20.4" {...ln} strokeWidth="1.7" />
+            <ellipse className="m-o" cx="32" cy="21.2" rx="1.4" ry="1.9" fill={P} />
+            <path className="m-wide" d="M29.6 19.8 Q31.6 19.4 33.4 19.8 Q33 24.6 31.4 24.6 Q30 24.4 29.6 19.8 Z" fill={P} stroke={P} strokeWidth="1.2" strokeLinejoin="round" />
           </g>
         </g>
       </g>
@@ -295,8 +287,7 @@ function Walker() {
           </g>
           <g className="sl-head">
             <circle cx="53" cy="68.5" r="10.5" fill={PAPER} stroke={P} strokeWidth="2" />
-            <path d="M54 58.4 q3 -3.4 6.2 -2.8 M58 59.6 q3.6 -1.6 6 .6" {...ln} strokeWidth="1.5" />
-            <path d="M47.6 66.4 q1.7 1.7 3.4 0 M55 66.4 q1.7 1.7 3.4 0" {...ln} strokeWidth="1.5" />
+            <path d="M49 66.6 q1.6 1.6 3.2 0 M54 66.6 q1.6 1.6 3.2 0" {...ln} strokeWidth="1.5" />
             <ellipse className="snore" cx="53.2" cy="73" rx="1.8" ry="1.5" fill={P} />
             <circle className="bubble" cx="59" cy="72.4" r="4.2" fill="#bcd3f5" fillOpacity=".55" stroke={P} strokeWidth="1.3" />
           </g>
@@ -1136,8 +1127,10 @@ export default function World() {
           <div
             role="dialog"
             aria-modal="true"
+            tabIndex={-1}
+            autoFocus
             aria-label={placeName(current.n)}
-            className={`relative max-h-full w-full ${current.id === "p4" ? "max-w-3xl" : "max-w-lg"} overflow-auto rounded-2xl border-[2.5px] border-ink bg-paper p-6 shadow-[6px_6px_0_#1d1b16] sm:p-8`}
+            className={`relative max-h-full w-full outline-none ${current.id === "p4" ? "max-w-3xl" : "max-w-lg"} overflow-auto rounded-2xl border-[2.5px] border-ink bg-paper p-6 shadow-[6px_6px_0_#1d1b16] sm:p-8`}
           >
             <Tape className="-top-3 left-8 h-5 w-14 rotate-[-3deg]" />
             <div className="flex items-center gap-3">
@@ -1145,7 +1138,7 @@ export default function World() {
               <h2 className="font-display text-3xl font-extrabold tracking-tight">{placeName(current.n)}</h2>
             </div>
             {current.id === "p4" ? <DecaPanel t={t} onPhoto={setPhotoIdx} /> : <div className="mt-5"><Blank text={t.blank} /></div>}
-            <button type="button" autoFocus onClick={() => openSpot(null)} className={`mt-7 rounded-lg px-4 py-1.5 text-lg font-bold ${box}`}>
+            <button type="button" onClick={() => openSpot(null)} className={`mt-7 rounded-lg px-4 py-1.5 text-lg font-bold ${box}`}>
               {t.back}
             </button>
           </div>
@@ -1161,8 +1154,10 @@ export default function World() {
           <div
             role="dialog"
             aria-modal="true"
+            tabIndex={-1}
+            autoFocus
             aria-label={t.about}
-            className="relative max-h-full w-full max-w-lg overflow-auto rounded-2xl border-[2.5px] border-ink bg-paper p-6 shadow-[6px_6px_0_#1d1b16] sm:p-8"
+            className="relative max-h-full w-full max-w-lg overflow-auto outline-none rounded-2xl border-[2.5px] border-ink bg-paper p-6 shadow-[6px_6px_0_#1d1b16] sm:p-8"
           >
             <Tape className="-top-3 left-8 h-5 w-14 rotate-[-3deg]" />
             <h2 className="font-display text-3xl font-extrabold tracking-tight">{t.about}</h2>
@@ -1176,7 +1171,7 @@ export default function World() {
                 </section>
               ))}
             </div>
-            <button type="button" autoFocus onClick={() => setAboutOpen(false)} className={`mt-7 rounded-lg px-4 py-1.5 text-lg font-bold ${box}`}>
+            <button type="button" onClick={() => setAboutOpen(false)} className={`mt-7 rounded-lg px-4 py-1.5 text-lg font-bold ${box}`}>
               {t.back}
             </button>
           </div>
