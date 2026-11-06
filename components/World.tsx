@@ -442,7 +442,7 @@ function Intro({ onPlay }: { onPlay: () => void }) {
         <span className="h-0.5 w-12 bg-ink-soft" />
       </div>
 
-      <div className="mt-12 flex h-20 w-full max-w-xs flex-col items-center justify-start">
+      <div className="mt-12 flex h-20 w-full max-w-xs flex-col items-center justify-start max-sm:mt-8">
         {!ready ? (
           <>
             <div className="h-6 w-full overflow-hidden rounded-full border-[2.5px] border-ink bg-white shadow-[3px_3px_0_#1d1b16]" role="progressbar" aria-valuenow={pct} aria-valuemin={0} aria-valuemax={100} aria-label="Loading">
@@ -825,6 +825,56 @@ function Tape({ className = "" }: { className?: string }) {
   return <span className={`absolute bg-[#d9453a]/90 ${className}`} aria-hidden="true" />;
 }
 
+/** On-screen thumbstick for touch screens. Writes a direction (-1..1) into `joy`. */
+function Joystick({ joy, onStart, label }: { joy: { current: { x: number; y: number } }; onStart: () => void; label: string }) {
+  const knob = useRef<HTMLDivElement>(null);
+  const down = useRef(false);
+  const R = 42;
+  function set(e: React.PointerEvent<HTMLDivElement>) {
+    const r = e.currentTarget.getBoundingClientRect();
+    let dx = e.clientX - (r.left + r.width / 2);
+    let dy = e.clientY - (r.top + r.height / 2);
+    const d = Math.hypot(dx, dy);
+    if (d > R) { dx = (dx / d) * R; dy = (dy / d) * R; }
+    if (knob.current) knob.current.style.transform = `translate(${dx}px, ${dy}px)`;
+    joy.current = d / R < 0.22 ? { x: 0, y: 0 } : { x: dx / R, y: dy / R };
+  }
+  function end() {
+    joy.current = { x: 0, y: 0 };
+    if (knob.current) knob.current.style.transform = "translate(0px, 0px)";
+  }
+  return (
+    <div
+      role="presentation"
+      aria-label={label}
+      onPointerDown={(e) => {
+        e.stopPropagation();
+        try { e.currentTarget.setPointerCapture(e.pointerId); } catch { /* pointer already gone */ }
+        down.current = true;
+        onStart();
+        set(e);
+      }}
+      onPointerMove={(e) => { if (down.current) set(e); }}
+      onPointerUp={() => { down.current = false; end(); }}
+      onPointerCancel={() => { down.current = false; end(); }}
+      className="relative h-[116px] w-[116px] touch-none select-none rounded-full border-[3px] border-ink bg-white/75 shadow-[3px_3px_0_#1d1b16] backdrop-blur-sm"
+    >
+      <svg viewBox="0 0 116 116" className="pointer-events-none absolute inset-0 h-full w-full" aria-hidden="true">
+        <g fill="none" stroke="#1d1b16" strokeWidth="3" strokeLinecap="round" strokeLinejoin="round" opacity=".45">
+          <path d="M58 12 L52 20 M58 12 L64 20" />
+          <path d="M58 104 L52 96 M58 104 L64 96" />
+          <path d="M12 58 L20 52 M12 58 L20 64" />
+          <path d="M104 58 L96 52 M104 58 L96 64" />
+        </g>
+      </svg>
+      <div
+        ref={knob}
+        className="pointer-events-none absolute left-1/2 top-1/2 -ml-[25px] -mt-[25px] h-[50px] w-[50px] rounded-full border-[3px] border-ink bg-[#f6c94a] shadow-[2px_2px_0_#1d1b16]"
+      />
+    </div>
+  );
+}
+
 export default function World() {
   const areaRef = useRef<HTMLDivElement>(null);
   const worldRef = useRef<HTMLDivElement>(null);
@@ -854,6 +904,7 @@ export default function World() {
   const photoRef = useRef<number | null>(null);
   const resumeRef = useRef(false);
   const holeKey = useRef(0);
+  const joy = useRef({ x: 0, y: 0 });
 
   const [active, setActive] = useState<SpotId | null>(null);
   const [open, setOpen] = useState<SpotId | null>(null);
@@ -872,6 +923,17 @@ export default function World() {
   const [isFull, setIsFull] = useState(false);
   const [youAt, setYouAt] = useState(START);
   const [started, setStarted] = useState(false);
+  const [touch, setTouch] = useState(false); // phones and tablets: no keyboard, no hover
+  const [moved, setMoved] = useState(false);
+  const [hintOpen, setHintOpen] = useState(false); // the controls note: shows on start, fades after ~15s, "?" brings it back
+  useEffect(() => {
+    if (started) setHintOpen(true);
+  }, [started]);
+  useEffect(() => {
+    if (!hintOpen) return;
+    const id = window.setTimeout(() => setHintOpen(false), 15000);
+    return () => window.clearTimeout(id);
+  }, [hintOpen]);
 
   const t = dict[lang];
   const socials = (
@@ -900,6 +962,14 @@ export default function World() {
   useEffect(() => {
     document.documentElement.lang = lang;
   }, [lang]);
+
+  useEffect(() => {
+    const mq = window.matchMedia("(pointer: coarse)");
+    const f = () => setTouch(mq.matches);
+    f();
+    mq.addEventListener("change", f);
+    return () => mq.removeEventListener("change", f);
+  }, []);
 
   useEffect(() => {
     lockRef.current = !started || !!open || mapOpen || aboutOpen;
@@ -1083,6 +1153,11 @@ export default function World() {
           const d = dirKeys[k];
           if (d) { dx += d[0]; dy += d[1]; }
         });
+        if (dx === 0 && dy === 0 && (joy.current.x !== 0 || joy.current.y !== 0)) {
+          dx = joy.current.x;
+          dy = joy.current.y;
+          target.current = null;
+        }
         if (dx === 0 && dy === 0 && followRef.current && mouse.current) {
           target.current = {
             x: mouse.current.x / z0 + cam.current.x,
@@ -1194,17 +1269,9 @@ export default function World() {
     };
   }, [openSpot, closeAll, toggleFollow]);
 
-  // Touch screens have no keyboard or hover, so a tap still walks there.
   function onPointerDown(e: React.PointerEvent<HTMLDivElement>) {
     // close the language list when pressing the map, but not when pressing inside the UI
     if (!(e.target as HTMLElement).closest("[data-ui]")) setLangOpen(false);
-    if (e.pointerType === "mouse" || lockRef.current) return;
-    if ((e.target as HTMLElement).closest("button, a, [data-ui]")) return;
-    const rect = areaRef.current!.getBoundingClientRect();
-    target.current = {
-      x: (e.clientX - rect.left) / zoom.current + cam.current.x,
-      y: (e.clientY - rect.top) / zoom.current + cam.current.y,
-    };
   }
 
   const current = open ? spots.find((s) => s.id === open) : null;
@@ -1216,7 +1283,7 @@ export default function World() {
     <div
       ref={areaRef}
       onPointerDown={onPointerDown}
-      className="fixed inset-0 overflow-hidden bg-paper font-body"
+      className="fixed inset-0 touch-none overflow-hidden bg-paper font-body"
     >
       <div
         ref={worldRef}
@@ -1295,8 +1362,8 @@ export default function World() {
         data-ui
         className={`absolute left-3 right-3 top-3 z-10 flex h-12 items-center justify-between gap-3 rounded-xl px-3 sm:left-4 sm:right-4 sm:top-4 sm:px-4 ${box} ${still}`}
       >
-        <span className="shrink-0 truncate font-display text-lg font-extrabold tracking-tight">{hero.first} {hero.last}</span>
-        <nav aria-label="Places" className="flex min-w-0 items-center gap-1.5 overflow-x-auto py-1 pr-1">
+        <span className="shrink-0 truncate font-display text-lg font-extrabold tracking-tight max-sm:hidden">{hero.first} {hero.last}</span>
+        <nav aria-label="Places" className="flex min-w-0 items-center gap-1.5 overflow-x-auto py-1 pr-1 max-sm:w-full">
           {spots.map((sp) => (
             <button
               key={sp.id}
@@ -1305,7 +1372,7 @@ export default function World() {
               onDoubleClick={() => teleport(sp.id)}
               title={t.topic}
               aria-pressed={route === sp.id}
-              className={`flex shrink-0 items-center gap-1.5 rounded-lg px-1.5 py-1 text-base transition-colors hover:bg-paper-deep ${route === sp.id ? "bg-paper-deep" : ""}`}
+              className={`flex shrink-0 items-center gap-1.5 rounded-lg px-1.5 py-1 text-base max-sm:min-h-9 transition-colors hover:bg-paper-deep ${route === sp.id ? "bg-paper-deep" : ""}`}
             >
               <span className="flex h-6 w-6 items-center justify-center rounded-md border-2 border-ink text-xs font-bold text-white" style={{ background: sp.color }}>{sp.n}</span>
               {sp.n === 1 || sp.n === 2 || sp.n === 4 ? <span>{placeName(sp.n)}</span> : null}
@@ -1319,7 +1386,7 @@ export default function World() {
               rel="noopener noreferrer"
               aria-label={l.name === "LinkedIn" ? t.linkedin : l.name}
               title={l.name}
-              className={`group ml-1 flex shrink-0 items-center gap-1.5 rounded-lg border-2 border-ink px-2 py-0.5 text-base font-bold transition-colors ${l.name === "LinkedIn" ? "bg-[#0A66C2] text-white hover:bg-[#004182]" : "bg-white text-ink hover:bg-paper-deep"}`}
+              className={`group ml-1 flex shrink-0 items-center gap-1.5 rounded-lg border-2 max-sm:hidden border-ink px-2 py-0.5 text-base font-bold transition-colors ${l.name === "LinkedIn" ? "bg-[#0A66C2] text-white hover:bg-[#004182]" : "bg-white text-ink hover:bg-paper-deep"}`}
             >
               <svg viewBox="0 0 24 24" className="h-6 w-6 transition-transform duration-300 group-hover:-rotate-6 group-hover:scale-125" aria-hidden="true">
                 {l.icon}
@@ -1334,22 +1401,22 @@ export default function World() {
       {routeSpot && (
         <div
           data-ui
-          className="absolute inset-x-0 mx-auto top-[4.5rem] z-10 flex w-max max-w-[calc(100vw-1.5rem)] items-center gap-3 bg-[#f6c94a] py-2.5 pl-3 pr-2 shadow-[2px_6px_14px_rgba(29,27,22,.3)] sm:top-[5.5rem]"
+          className="absolute inset-x-0 mx-auto top-[4.5rem] z-10 flex w-max max-w-[calc(100vw-1.5rem)] items-center gap-3 bg-[#f6c94a] py-2.5 pl-3 pr-2 shadow-[2px_6px_14px_rgba(29,27,22,.3)] max-sm:mx-3 max-sm:w-auto max-sm:max-w-none max-sm:gap-2 sm:top-[5.5rem]"
         >
           <Tape className="-top-2 left-1/2 h-3 w-10 -translate-x-1/2 rotate-[3deg]" />
           <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-md border-2 border-ink text-sm font-bold text-white" style={{ background: routeSpot.color }}>{routeSpot.n}</span>
           <span ref={routeArrowRef} className="inline-block text-xl font-bold leading-none" aria-hidden="true">↑</span>
           <div className="leading-tight">
             <div className="text-lg font-bold">{placeName(routeSpot.n)} · <span ref={routeDistRef} /> {t.steps}</div>
-            <div className="text-base text-ink">{t.dirHint}</div>
+            {!touch && <div className="text-base text-ink">{t.dirHint}</div>}
           </div>
-          <button type="button" onClick={() => teleport(routeSpot.id)} className="rounded-lg border-2 border-ink bg-white px-3 py-1 text-sm font-bold hover:bg-ink hover:text-white">{t.teleport}</button>
-          <button type="button" onClick={() => showRoute(null)} aria-label={t.close} className="flex h-7 w-7 items-center justify-center rounded-lg font-bold hover:bg-black/10">✕</button>
+          <button type="button" onClick={() => teleport(routeSpot.id)} className="rounded-lg border-2 border-ink bg-white px-3 py-1 text-sm font-bold hover:bg-ink hover:text-white max-sm:ml-auto max-sm:h-10 max-sm:text-base">{t.teleport}</button>
+          <button type="button" onClick={() => showRoute(null)} aria-label={t.close} className="flex h-7 w-7 items-center justify-center rounded-lg font-bold hover:bg-black/10 max-sm:h-10 max-sm:w-10">✕</button>
         </div>
       )}
 
       {/* zoom controls */}
-      <div data-ui className="absolute left-3 top-[4.5rem] z-10 flex flex-col gap-2.5 sm:left-4 sm:top-[5.5rem]">
+      <div data-ui className={`absolute left-3 top-[4.5rem] z-10 flex-col gap-2.5 sm:left-4 sm:top-[5.5rem] ${touch ? "hidden" : "flex"}`}>
         <button type="button" onClick={() => zoomBy(1.3)} aria-label={t.zoomIn} className={`flex h-11 w-11 items-center justify-center rounded-lg ${box}`}>
           <svg viewBox="0 0 24 24" className="h-6 w-6" aria-hidden="true"><path d="M12 4 V20 M4 12 H20" stroke="#1d1b16" strokeWidth="4" strokeLinecap="round" /></svg>
         </button>
@@ -1365,6 +1432,19 @@ export default function World() {
             {t.home}
           </span>
         </div>
+        <button
+          type="button"
+          onClick={() => setHintOpen((v) => !v)}
+          aria-label={t.hint}
+          aria-pressed={hintOpen}
+          title={t.hint}
+          className={`flex h-11 w-11 items-center justify-center rounded-lg ${box} ${hintOpen ? "!bg-[#f6c94a]" : ""}`}
+        >
+          <svg viewBox="0 0 24 24" className="h-6 w-6" aria-hidden="true">
+            <path d="M8.5 9 C8.5 6.8 10 5.5 12 5.5 C14 5.5 15.5 6.8 15.5 8.6 C15.5 10.6 13.6 11.1 12.7 12.3 C12.2 12.9 12 13.4 12 14.5" fill="none" stroke="#1d1b16" strokeWidth="2.8" strokeLinecap="round" strokeLinejoin="round" />
+            <circle cx="12" cy="18.8" r="1.7" fill="#1d1b16" />
+          </svg>
+        </button>
       </div>
 
       {/* minimap */}
@@ -1379,19 +1459,47 @@ export default function World() {
           setMapOpen(true);
         }}
         onKeyDown={(e) => { if (e.key === "Enter") { setYouAt({ ...pos.current }); setMapOpen(true); } }}
-        className={`absolute bottom-[4.5rem] left-3 z-10 cursor-pointer overflow-hidden rounded-xl sm:bottom-16 sm:left-4 ${box} ${still}`}
+        className={`absolute bottom-[4.5rem] left-3 z-10 cursor-pointer overflow-hidden rounded-xl sm:bottom-16 sm:left-4 ${touch ? "hidden" : ""} ${box} ${still}`}
         style={{ width: MINI_W + 5, height: MINI_H + 5 }}
       >
         <MapSvg dotRef={miniDotRef} viewRef={miniViewRef} />
       </div>
 
       {/* hint */}
-      <p className="pointer-events-none absolute bottom-4 left-4 hidden max-w-[calc(100%-31rem)] font-mono text-[11px] uppercase leading-relaxed tracking-[0.12em] text-ink-soft lg:block">
-        {t.hint}
-      </p>
+      {!touch && hintOpen && (
+        <p className={`hint-in pointer-events-none absolute right-4 z-[9] hidden transition-[top] duration-300 ${routeSpot ? "top-[9.5rem]" : "top-[5.5rem]"} max-w-[16rem] bg-[#f6c94a] px-3.5 py-2.5 text-lg leading-snug text-ink shadow-[2px_6px_14px_rgba(29,27,22,.3)] sm:block`}>
+          <Tape className="-top-2 left-1/2 h-3 w-10 -translate-x-1/2 rotate-[3deg]" />
+          {t.hint}
+        </p>
+      )}
 
       {/* bottom-right buttons */}
-      <div data-ui className="absolute bottom-3 right-3 z-10 flex flex-wrap items-end justify-end gap-2.5 sm:bottom-4 sm:right-4">
+      {/* touch: thumbstick + one big action button */}
+      {touch && started && (
+        <>
+          <div data-ui className="absolute bottom-5 left-4 z-10 flex flex-col items-start gap-3">
+            {!moved && !open && (
+              <p className="relative max-w-[13rem] bg-[#f6c94a] px-3 py-2 text-lg leading-snug text-ink shadow-[1px_4px_8px_rgba(29,27,22,.3)]">
+                <Tape className="-top-1.5 left-4 h-2.5 w-7 rotate-[-4deg]" />
+                {t.touchHint}
+              </p>
+            )}
+            <Joystick joy={joy} onStart={() => setMoved(true)} label="Joystick" />
+          </div>
+        </>
+      )}
+
+      <div data-ui className={`absolute bottom-3 right-3 z-10 flex items-end gap-2.5 sm:bottom-4 sm:right-4 ${touch ? "flex-col" : "flex-wrap justify-end"}`}>
+        {touch && active && !open && !mapOpen && !aboutOpen && started && (
+          <button
+            type="button"
+            onClick={() => openSpot(active)}
+            className="ping-soft flex h-14 items-center gap-2 rounded-xl border-[3px] border-ink bg-[#f6c94a] px-5 font-display text-xl font-extrabold shadow-[4px_4px_0_#1d1b16] active:translate-x-0.5 active:translate-y-0.5 active:shadow-[2px_2px_0_#1d1b16]"
+          >
+            {t.open} · {placeName(spots.find((q) => q.id === active)?.n ?? 0)}
+          </button>
+        )}
+        {!touch && (
         <button
           type="button"
           onClick={toggleFollow}
@@ -1402,6 +1510,8 @@ export default function World() {
           <span className="hidden md:inline">{t.follow}</span>
           <span className="md:hidden">0</span>
         </button>
+        )}
+        {!touch && (
         <button
           type="button"
           onClick={toggleFullscreen}
@@ -1417,6 +1527,7 @@ export default function World() {
             )}
           </svg>
         </button>
+        )}
         <button
           type="button"
           onClick={() => { setYouAt({ ...pos.current }); setMapOpen(true); }}
@@ -1465,7 +1576,7 @@ export default function World() {
       {/* place panel */}
       {current && (
         <div
-          className="absolute inset-0 z-20 flex items-center justify-center bg-ink/30 p-4 backdrop-blur-[2px]"
+          className="absolute inset-0 z-20 flex items-center justify-center bg-ink/30 p-4 backdrop-blur-[2px] max-sm:p-0"
           onPointerDown={(e) => { e.stopPropagation(); if (e.target === e.currentTarget) openSpot(null); }}
         >
           <div
@@ -1474,9 +1585,10 @@ export default function World() {
             tabIndex={-1}
             autoFocus
             aria-label={placeName(current.n)}
-            className={`relative max-h-full w-full select-text outline-none ${current.id === "p4" || current.id === "p2" || current.id === "p1" ? "max-w-3xl" : "max-w-lg"} overflow-auto rounded-2xl border-[2.5px] border-ink bg-paper p-6 shadow-[6px_6px_0_#1d1b16] sm:p-8`}
+            className={`relative max-h-full w-full select-text outline-none ${current.id === "p4" || current.id === "p2" || current.id === "p1" ? "max-w-3xl" : "max-w-lg"} overflow-auto rounded-2xl border-[2.5px] border-ink bg-paper p-6 shadow-[6px_6px_0_#1d1b16] sm:p-8 max-sm:h-full max-sm:max-w-none max-sm:rounded-none max-sm:border-0 max-sm:p-4 max-sm:shadow-none`}
           >
-            <Tape className="-top-3 left-8 h-5 w-14 rotate-[-3deg]" />
+            <button type="button" onClick={() => openSpot(null)} className={`sticky top-0 z-10 mb-3 ml-auto flex h-11 w-fit items-center rounded-lg px-4 text-lg font-bold sm:hidden ${box}`}>✕ {t.close}</button>
+            <Tape className="-top-3 left-8 h-5 w-14 rotate-[-3deg] max-sm:hidden" />
             <div className="flex items-center gap-3">
               <span className="flex h-9 w-9 items-center justify-center rounded-lg border-2 border-ink text-base font-bold text-white" style={{ background: current.color }}>{current.n}</span>
               <h2 className="font-display text-3xl font-extrabold tracking-tight">{placeName(current.n)}</h2>
@@ -1492,7 +1604,7 @@ export default function World() {
       {/* about me */}
       {aboutOpen && (
         <div
-          className="absolute inset-0 z-20 flex items-center justify-center bg-ink/30 p-4 backdrop-blur-[2px]"
+          className="absolute inset-0 z-20 flex items-center justify-center bg-ink/30 p-4 backdrop-blur-[2px] max-sm:p-0"
           onPointerDown={(e) => { e.stopPropagation(); if (e.target === e.currentTarget) setAboutOpen(false); }}
         >
           <div
@@ -1501,9 +1613,10 @@ export default function World() {
             tabIndex={-1}
             autoFocus
             aria-label={t.about}
-            className="relative max-h-full w-full max-w-lg select-text overflow-auto outline-none rounded-2xl border-[2.5px] border-ink bg-paper p-6 shadow-[6px_6px_0_#1d1b16] sm:p-8"
+            className="relative max-h-full w-full max-w-lg select-text overflow-auto outline-none rounded-2xl border-[2.5px] border-ink bg-paper p-6 shadow-[6px_6px_0_#1d1b16] sm:p-8 max-sm:h-full max-sm:max-w-none max-sm:rounded-none max-sm:border-0 max-sm:p-4 max-sm:shadow-none"
           >
-            <Tape className="-top-3 left-8 h-5 w-14 rotate-[-3deg]" />
+            <button type="button" onClick={() => setAboutOpen(false)} className={`sticky top-0 z-10 mb-3 ml-auto flex h-11 w-fit items-center rounded-lg px-4 text-lg font-bold sm:hidden ${box}`}>✕ {t.close}</button>
+            <Tape className="-top-3 left-8 h-5 w-14 rotate-[-3deg] max-sm:hidden" />
             <h2 className="font-display text-3xl font-extrabold tracking-tight">{t.about}</h2>
             <div className="mt-5 space-y-4">
               {/* eslint-disable-next-line @next/next/no-img-element */}
@@ -1513,6 +1626,20 @@ export default function World() {
                   <h3 className="font-display text-xl font-extrabold">{aboutCopy[lang][h]}</h3>
                   <p className="mt-1 text-xl leading-snug text-ink-soft">{aboutCopy[lang][b]}</p>
                 </section>
+              ))}
+            </div>
+            <div className="mt-6 flex flex-wrap gap-2.5 sm:hidden">
+              {socials.map((l) => (
+                <a
+                  key={l.name}
+                  href={l.href}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className={`flex h-11 items-center gap-2 rounded-lg border-2 border-ink px-3 text-lg font-bold ${l.name === "LinkedIn" ? "bg-[#0A66C2] text-white" : "bg-white text-ink"}`}
+                >
+                  <svg viewBox="0 0 24 24" className="h-6 w-6" aria-hidden="true">{l.icon}</svg>
+                  {l.name === "LinkedIn" ? t.linkedin : l.name}
+                </a>
               ))}
             </div>
             <button type="button" onClick={() => setAboutOpen(false)} className={`mt-7 rounded-lg px-4 py-1.5 text-lg font-bold ${box}`}>
@@ -1572,17 +1699,18 @@ export default function World() {
       {/* big map */}
       {mapOpen && (
         <div
-          className="absolute inset-0 z-20 flex items-center justify-center bg-ink/30 p-4 backdrop-blur-[2px]"
+          className="absolute inset-0 z-20 flex items-center justify-center bg-ink/30 p-4 backdrop-blur-[2px] max-sm:p-0"
           onPointerDown={(e) => { e.stopPropagation(); if (e.target === e.currentTarget) setMapOpen(false); }}
         >
           <div
             role="dialog"
             aria-modal="true"
             aria-label={t.map}
-            className="relative flex max-h-full w-full max-w-4xl flex-col gap-3 overflow-auto rounded-2xl border-[2.5px] border-ink bg-paper p-4 shadow-[6px_6px_0_#1d1b16] sm:p-6"
+            className="relative flex max-h-full w-full max-w-4xl flex-col gap-3 overflow-auto rounded-2xl border-[2.5px] border-ink bg-paper p-4 shadow-[6px_6px_0_#1d1b16] sm:p-6 max-sm:h-full max-sm:max-w-none max-sm:rounded-none max-sm:border-0 max-sm:p-4 max-sm:shadow-none"
           >
-            <Tape className="-top-3 left-8 h-5 w-14 rotate-[-3deg]" />
-            <div className="flex items-center justify-between gap-3">
+            <button type="button" onClick={() => setMapOpen(false)} className={`sticky top-0 z-10 ml-auto self-end flex h-11 w-fit items-center rounded-lg px-4 text-lg font-bold sm:hidden ${box}`}>✕ {t.close}</button>
+            <Tape className="-top-3 left-8 h-5 w-14 rotate-[-3deg] max-sm:hidden" />
+            <div className="flex flex-wrap items-center justify-between gap-x-3 gap-y-1">
               <h2 className="font-display text-3xl font-extrabold tracking-tight">{t.map}</h2>
               <p className="text-lg text-ink">{t.mapHint}</p>
             </div>

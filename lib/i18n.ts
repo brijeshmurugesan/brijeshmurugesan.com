@@ -18,6 +18,8 @@ export const langs: { code: LangCode; name: string }[] = [
 const en = {
   place: "Place",
   pressE: "Press E",
+  open: "Open",
+  touchHint: "Drag the stick to walk. Tap Open when you reach a place.",
   blank: "Blank for now",
   photo: "Photo goes here",
   back: "Back to the map (Esc)",
@@ -63,6 +65,8 @@ export const dict: Record<LangCode, Dict> = {
   es: {
     place: "Lugar",
     pressE: "Pulsa E",
+    open: "Abrir",
+    touchHint: "Arrastra el joystick para caminar. Toca Abrir al llegar a un lugar.",
     blank: "En blanco por ahora",
     photo: "Aquí va una foto",
     back: "Volver al mapa (Esc)",
@@ -103,6 +107,8 @@ export const dict: Record<LangCode, Dict> = {
   fr: {
     place: "Lieu",
     pressE: "Appuyez sur E",
+    open: "Ouvrir",
+    touchHint: "Faites glisser le joystick pour marcher. Touchez Ouvrir une fois arrivé.",
     blank: "Vide pour l'instant",
     photo: "Photo ici",
     back: "Retour à la carte (Échap)",
@@ -143,6 +149,8 @@ export const dict: Record<LangCode, Dict> = {
   de: {
     place: "Ort",
     pressE: "E drücken",
+    open: "Öffnen",
+    touchHint: "Zieh den Joystick zum Laufen. Tippe auf Öffnen, wenn du an einem Ort bist.",
     blank: "Vorerst leer",
     photo: "Hier kommt ein Foto hin",
     back: "Zurück zur Karte (Esc)",
@@ -183,6 +191,8 @@ export const dict: Record<LangCode, Dict> = {
   pt: {
     place: "Lugar",
     pressE: "Pressione E",
+    open: "Abrir",
+    touchHint: "Arraste o joystick para andar. Toque em Abrir ao chegar a um lugar.",
     blank: "Em branco por enquanto",
     photo: "A foto vai aqui",
     back: "Voltar ao mapa (Esc)",
@@ -223,6 +233,8 @@ export const dict: Record<LangCode, Dict> = {
   hi: {
     place: "स्थान",
     pressE: "E दबाएँ",
+    open: "खोलें",
+    touchHint: "चलने के लिए जॉयस्टिक खींचें। किसी जगह पहुँचकर खोलें दबाएँ।",
     blank: "अभी खाली है",
     photo: "यहाँ फ़ोटो आएगी",
     back: "नक्शे पर वापस (Esc)",
@@ -263,6 +275,8 @@ export const dict: Record<LangCode, Dict> = {
   ta: {
     place: "இடம்",
     pressE: "E அழுத்தவும்",
+    open: "திற",
+    touchHint: "நடக்க ஜாய்ஸ்டிக்கை இழுக்கவும். இடத்தை அடைந்ததும் திற என்பதைத் தொடவும்.",
     blank: "இப்போதைக்கு காலி",
     photo: "புகைப்படம் இங்கே",
     back: "வரைபடத்துக்குத் திரும்ப (Esc)",
@@ -303,6 +317,8 @@ export const dict: Record<LangCode, Dict> = {
   zh: {
     place: "地点",
     pressE: "按 E",
+    open: "打开",
+    touchHint: "拖动摇杆行走，走到地点后点击“打开”。",
     blank: "暂时留空",
     photo: "照片放这里",
     back: "返回地图 (Esc)",
@@ -343,6 +359,8 @@ export const dict: Record<LangCode, Dict> = {
   ja: {
     place: "場所",
     pressE: "E キーを押す",
+    open: "開く",
+    touchHint: "スティックをドラッグして歩き、場所に着いたら「開く」をタップ。",
     blank: "いまは空白です",
     photo: "ここに写真",
     back: "地図に戻る (Esc)",
@@ -383,6 +401,8 @@ export const dict: Record<LangCode, Dict> = {
   ko: {
     place: "장소",
     pressE: "E 키를 누르세요",
+    open: "열기",
+    touchHint: "스틱을 드래그해 걷고, 장소에 도착하면 '열기'를 누르세요.",
     blank: "지금은 비어 있음",
     photo: "사진이 들어갈 자리",
     back: "지도로 돌아가기 (Esc)",
