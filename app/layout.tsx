@@ -1,6 +1,7 @@
 import type { Metadata, Viewport } from "next";
 import { Bricolage_Grotesque, Patrick_Hand, IBM_Plex_Mono } from "next/font/google";
 import "./globals.css";
+import { SITE_DESCRIPTION, SITE_NAME, SITE_URL } from "@/lib/site";
 
 const bricolage = Bricolage_Grotesque({
   subsets: ["latin"],
@@ -24,8 +25,23 @@ const plex = IBM_Plex_Mono({
 });
 
 export const metadata: Metadata = {
-  title: "Brijesh Murugesan",
-  description: "Brijesh Murugesan: an interactive map of who I am and what I do.",
+  metadataBase: new URL(SITE_URL),
+  title: { default: "Brijesh Murugesan | Portfolio", template: "%s | Brijesh Murugesan" },
+  description: SITE_DESCRIPTION,
+  applicationName: SITE_NAME,
+  authors: [{ name: SITE_NAME, url: SITE_URL }],
+  creator: SITE_NAME,
+  alternates: { canonical: "/" },
+  robots: { index: true, follow: true },
+  openGraph: {
+    type: "website",
+    url: SITE_URL,
+    siteName: SITE_NAME,
+    title: "Brijesh Murugesan | Portfolio",
+    description: SITE_DESCRIPTION,
+    locale: "en_US",
+  },
+  twitter: { card: "summary", title: "Brijesh Murugesan | Portfolio", description: SITE_DESCRIPTION },
 };
 
 export const viewport: Viewport = { themeColor: "#efe8d2" };
