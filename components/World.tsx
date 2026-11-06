@@ -504,26 +504,26 @@ const decaPhotos: { n: string; alt: string; land?: boolean; pos?: string }[] = [
 ];
 
 const homePhotos: { n: string; alt: string; wide?: boolean; pos?: string }[] = [
-  { n: "07", alt: "The city skyline from above", wide: true, pos: "50% 60%" },
+  { n: "03", alt: "Looking out over the city from the hilltop", wide: true, pos: "50% 64%" },
   { n: "01", alt: "A road bus at the foot of green hills" },
   { n: "02", alt: "A winding road through the hills" },
-  { n: "03", alt: "Looking out over the city from the hilltop" },
+  { n: "07", alt: "The city skyline from above", pos: "50% 60%" },
   { n: "04", alt: "A temple at the foot of the hills at dusk" },
   { n: "05", alt: "The Adiyogi statue under a soft sky" },
   { n: "06", alt: "The Adiyogi statue glowing blue against the night sky", pos: "50% 22%" },
 ];
 
-const homeCopy: Record<LangCode, { title: string; intro: string; homeLabel: string; homeValue: string; actorLabel: string }> = {
-  en: { title: "Where I'm from", intro: "I'm from Coimbatore, in Tamil Nadu, India: a city of green hills, temples and big skies, and a huge part of who I am.", homeLabel: "Home", homeValue: "Coimbatore, Tamil Nadu, India", actorLabel: "Favorite actor" },
-  es: { title: "De dónde soy", intro: "Soy de Coimbatore, en Tamil Nadu, India: una ciudad de colinas verdes, templos y cielos enormes, y una parte enorme de quien soy.", homeLabel: "Hogar", homeValue: "Coimbatore, Tamil Nadu, India", actorLabel: "Actor favorito" },
-  fr: { title: "D'où je viens", intro: "Je viens de Coimbatore, au Tamil Nadu, en Inde : une ville de collines vertes, de temples et de grands ciels, qui fait pleinement partie de ce que je suis.", homeLabel: "Chez moi", homeValue: "Coimbatore, Tamil Nadu, Inde", actorLabel: "Acteur préféré" },
-  de: { title: "Woher ich komme", intro: "Ich komme aus Coimbatore in Tamil Nadu, Indien: eine Stadt mit grünen Hügeln, Tempeln und weitem Himmel, und ein großer Teil von dem, was mich ausmacht.", homeLabel: "Heimat", homeValue: "Coimbatore, Tamil Nadu, Indien", actorLabel: "Lieblingsschauspieler" },
-  pt: { title: "De onde eu venho", intro: "Sou de Coimbatore, em Tâmil Nadu, na Índia: uma cidade de colinas verdes, templos e céus enormes, e uma parte enorme de quem eu sou.", homeLabel: "Lar", homeValue: "Coimbatore, Tâmil Nadu, Índia", actorLabel: "Ator favorito" },
-  hi: { title: "मैं कहाँ से हूँ", intro: "मैं भारत के तमिलनाडु के कोयंबटूर से हूँ: हरी पहाड़ियों, मंदिरों और खुले आसमान का शहर, और मेरी पहचान का बहुत बड़ा हिस्सा।", homeLabel: "घर", homeValue: "कोयंबटूर, तमिलनाडु, भारत", actorLabel: "पसंदीदा अभिनेता" },
-  ta: { title: "நான் எங்கிருந்து வந்தேன்", intro: "நான் இந்தியாவின் தமிழ்நாட்டில் உள்ள கோயம்புத்தூரைச் சேர்ந்தவன்: பச்சை மலைகள், கோயில்கள், பரந்த வானம் கொண்ட நகரம்; என் அடையாளத்தின் பெரும் பகுதி.", homeLabel: "சொந்த ஊர்", homeValue: "கோயம்புத்தூர், தமிழ்நாடு, இந்தியா", actorLabel: "பிடித்த நடிகர்" },
-  zh: { title: "我来自哪里", intro: "我来自印度泰米尔纳德邦的哥印拜陀：一座有青山、寺庙和辽阔天空的城市，也是我身份的重要部分。", homeLabel: "家乡", homeValue: "印度泰米尔纳德邦哥印拜陀", actorLabel: "最喜欢的演员" },
-  ja: { title: "私の出身地", intro: "私はインド・タミル・ナードゥ州のコインバトール出身です。緑の丘、寺院、広い空のある街で、私という人間の大きな一部です。", homeLabel: "故郷", homeValue: "インド、タミル・ナードゥ州コインバトール", actorLabel: "好きな俳優" },
-  ko: { title: "내가 온 곳", intro: "저는 인도 타밀나두주의 코임바토르 출신입니다. 푸른 언덕과 사원, 넓은 하늘이 있는 도시이고, 저라는 사람의 큰 부분입니다.", homeLabel: "고향", homeValue: "인도 타밀나두주 코임바토르", actorLabel: "좋아하는 배우" },
+const homeCopy: Record<LangCode, { title: string; intro: string; bornL: string; bornV: string; grewL: string; grewV: string; visitL: string; visitV: string; actorL: string }> = {
+  en: { title: "Where I'm from", intro: "I was born in Coimbatore, a city in Tamil Nadu, India, ringed by green hills, temples and wide-open skies. I didn't stay long. I grew up in America, moving from state to state, so \"home\" has always been a moving target. India is still where my roots are, and in the last ten years I've made it back exactly once, three years ago. Every photo below is a small piece of a place I carry with me.", bornL: "Born in", bornV: "Coimbatore, Tamil Nadu, India", grewL: "Grew up", grewV: "Across America, state to state", visitL: "Last visit to India", visitV: "Three years ago", actorL: "Favorite actor" },
+  es: { title: "De dónde soy", intro: "Nací en Coimbatore, una ciudad de Tamil Nadu, India, rodeada de colinas verdes, templos y cielos enormes. No me quedé mucho tiempo: crecí en Estados Unidos, mudándome de estado en estado, así que el \"hogar\" siempre ha sido un blanco móvil. India sigue siendo donde están mis raíces, y en los últimos diez años solo he vuelto una vez, hace tres años. Cada foto de abajo es un pedacito de un lugar que llevo conmigo.", bornL: "Nací en", bornV: "Coimbatore, Tamil Nadu, India", grewL: "Crecí", grewV: "Por todo Estados Unidos, de estado en estado", visitL: "Última visita a India", visitV: "Hace tres años", actorL: "Actor favorito" },
+  fr: { title: "D'où je viens", intro: "Je suis né à Coimbatore, une ville du Tamil Nadu, en Inde, entourée de collines vertes, de temples et de grands ciels. Je n'y suis pas resté longtemps : j'ai grandi aux États-Unis, en déménageant d'un État à l'autre, si bien que « chez moi » a toujours été une cible mouvante. L'Inde reste là où sont mes racines, et ces dix dernières années, je n'y suis retourné qu'une seule fois, il y a trois ans. Chaque photo ci-dessous est un petit morceau d'un lieu que je porte en moi.", bornL: "Né à", bornV: "Coimbatore, Tamil Nadu, Inde", grewL: "J'ai grandi", grewV: "Partout aux États-Unis, d'État en État", visitL: "Dernière visite en Inde", visitV: "Il y a trois ans", actorL: "Acteur préféré" },
+  de: { title: "Woher ich komme", intro: "Ich wurde in Coimbatore geboren, einer Stadt in Tamil Nadu, Indien, umgeben von grünen Hügeln, Tempeln und weitem Himmel. Lange geblieben bin ich nicht: Ich bin in Amerika aufgewachsen und von Bundesstaat zu Bundesstaat gezogen, deshalb war „Zuhause“ immer ein bewegliches Ziel. Indien ist trotzdem der Ort meiner Wurzeln, und in den letzten zehn Jahren war ich genau einmal dort, vor drei Jahren. Jedes Foto unten ist ein kleines Stück eines Ortes, den ich in mir trage.", bornL: "Geboren in", bornV: "Coimbatore, Tamil Nadu, Indien", grewL: "Aufgewachsen", grewV: "Quer durch Amerika, von Staat zu Staat", visitL: "Letzter Besuch in Indien", visitV: "Vor drei Jahren", actorL: "Lieblingsschauspieler" },
+  pt: { title: "De onde eu venho", intro: "Nasci em Coimbatore, uma cidade de Tâmil Nadu, na Índia, cercada por colinas verdes, templos e céus enormes. Não fiquei muito tempo: cresci nos Estados Unidos, mudando de estado em estado, então \"lar\" sempre foi um alvo em movimento. A Índia continua sendo onde estão minhas raízes, e nos últimos dez anos voltei exatamente uma vez, há três anos. Cada foto abaixo é um pedacinho de um lugar que carrego comigo.", bornL: "Nasci em", bornV: "Coimbatore, Tâmil Nadu, Índia", grewL: "Cresci", grewV: "Pelos Estados Unidos, de estado em estado", visitL: "Última visita à Índia", visitV: "Há três anos", actorL: "Ator favorito" },
+  hi: { title: "मैं कहाँ से हूँ", intro: "मेरा जन्म भारत के तमिलनाडु के कोयंबटूर में हुआ, जो हरी पहाड़ियों, मंदिरों और खुले आसमान से घिरा शहर है। मैं वहाँ ज़्यादा समय नहीं रहा। मैं अमेरिका में बड़ा हुआ, एक राज्य से दूसरे राज्य जाते हुए, इसलिए \"घर\" हमेशा बदलता रहा। फिर भी भारत ही मेरी जड़ें हैं, और पिछले दस सालों में मैं सिर्फ़ एक बार वापस गया, तीन साल पहले। नीचे की हर तस्वीर उस जगह का एक छोटा टुकड़ा है जिसे मैं अपने साथ रखता हूँ।", bornL: "जन्म", bornV: "कोयंबटूर, तमिलनाडु, भारत", grewL: "पला-बढ़ा", grewV: "पूरे अमेरिका में, राज्य दर राज्य", visitL: "भारत की आखिरी यात्रा", visitV: "तीन साल पहले", actorL: "पसंदीदा अभिनेता" },
+  ta: { title: "நான் எங்கிருந்து வந்தேன்", intro: "நான் இந்தியாவின் தமிழ்நாட்டில் உள்ள கோயம்புத்தூரில் பிறந்தேன்; பச்சை மலைகள், கோயில்கள், பரந்த வானம் சூழ்ந்த நகரம். அங்கே நீண்ட காலம் இருக்கவில்லை. அமெரிக்காவில் ஒரு மாநிலத்திலிருந்து இன்னொரு மாநிலத்திற்கு மாறிக்கொண்டே வளர்ந்தேன், அதனால் \"வீடு\" எப்போதும் மாறிக்கொண்டே இருந்தது. இருந்தாலும் இந்தியாவே என் வேர்கள்; கடந்த பத்து ஆண்டுகளில் ஒரே ஒரு முறை, மூன்று ஆண்டுகளுக்கு முன்பு, திரும்பிச் சென்றேன். கீழே உள்ள ஒவ்வொரு புகைப்படமும் நான் என்னுடன் சுமக்கும் ஓர் இடத்தின் சிறு துண்டு.", bornL: "பிறந்த இடம்", bornV: "கோயம்புத்தூர், தமிழ்நாடு, இந்தியா", grewL: "வளர்ந்தது", grewV: "அமெரிக்கா முழுவதும், மாநிலம் மாநிலமாக", visitL: "இந்தியாவுக்கு கடைசி பயணம்", visitV: "மூன்று ஆண்டுகளுக்கு முன்", actorL: "பிடித்த நடிகர்" },
+  zh: { title: "我来自哪里", intro: "我出生在印度泰米尔纳德邦的哥印拜陀，一座被青山、寺庙和辽阔天空环绕的城市。我没有待很久：我在美国长大，一个州接一个州地搬家，所以“家”一直在变。印度依然是我的根，过去十年我只回去过一次，就是三年前。下面的每张照片，都是我带在身边的那个地方的一小块碎片。", bornL: "出生地", bornV: "印度泰米尔纳德邦哥印拜陀", grewL: "成长", grewV: "在美国各州之间辗转", visitL: "上次回印度", visitV: "三年前", actorL: "最喜欢的演员" },
+  ja: { title: "私の出身地", intro: "私はインド・タミル・ナードゥ州のコインバトールで生まれました。緑の丘、寺院、広い空に囲まれた街です。長くはいませんでした。アメリカで育ち、州から州へ引っ越しを重ねたので、「故郷」はいつも動いていました。それでもインドは私のルーツで、この10年で帰ったのはちょうど1回、3年前です。下の写真は、私が心に持ち続けている場所の小さなかけらです。", bornL: "出生地", bornV: "インド、タミル・ナードゥ州コインバトール", grewL: "育った場所", grewV: "アメリカ各地、州から州へ", visitL: "最後のインド訪問", visitV: "3年前", actorL: "好きな俳優" },
+  ko: { title: "내가 온 곳", intro: "저는 인도 타밀나두주의 코임바토르에서 태어났습니다. 푸른 언덕과 사원, 넓은 하늘에 둘러싸인 도시입니다. 오래 머물지는 못했어요. 미국에서 주에서 주로 이사를 다니며 자랐기 때문에 \"고향\"은 늘 움직이는 목표였습니다. 그래도 인도는 제 뿌리이고, 지난 10년 동안 딱 한 번, 3년 전에 다녀왔습니다. 아래의 모든 사진은 제가 마음에 품고 있는 곳의 작은 조각입니다.", bornL: "출생지", bornV: "인도 타밀나두주 코임바토르", grewL: "자란 곳", grewV: "미국 전역, 주에서 주로", visitL: "마지막 인도 방문", visitV: "3년 전", actorL: "좋아하는 배우" },
 };
 
 function Medal({ color }: { color: string }) {
@@ -614,14 +614,17 @@ function HomePanel({ t, lang, onPhoto }: { t: Dict; lang: LangCode; onPhoto: (i:
     <div className="mt-5 space-y-6">
       <p className="text-xl leading-snug text-ink">{c.intro}</p>
       <ul className="grid gap-3 sm:grid-cols-2">
-        <li className="rounded-xl border-2 border-ink bg-white p-3.5 shadow-[3px_3px_0_#1d1b16]">
-          <p className="font-display text-sm font-extrabold uppercase tracking-[0.14em] text-ink">{c.homeLabel}</p>
-          <p className="mt-1 font-display text-lg font-extrabold leading-snug tracking-tight">{c.homeValue}</p>
-        </li>
-        <li className="rounded-xl border-2 border-ink bg-[#f6c94a] p-3.5 shadow-[3px_3px_0_#1d1b16]">
-          <p className="font-display text-sm font-extrabold uppercase tracking-[0.14em] text-ink">{c.actorLabel}</p>
-          <p className="mt-1 font-display text-lg font-extrabold leading-snug tracking-tight">Thalapathy Vijay</p>
-        </li>
+        {([
+          [c.bornL, c.bornV, "bg-white"],
+          [c.grewL, c.grewV, "bg-white"],
+          [c.visitL, c.visitV, "bg-white"],
+          [c.actorL, "Thalapathy Vijay", "bg-[#f6c94a]"],
+        ] as const).map(([l, v, bg]) => (
+          <li key={l} className={`rounded-xl border-2 border-ink p-3.5 shadow-[3px_3px_0_#1d1b16] ${bg}`}>
+            <p className="font-display text-sm font-extrabold uppercase tracking-[0.14em] text-ink">{l}</p>
+            <p className="mt-1 font-display text-lg font-extrabold leading-snug tracking-tight">{v}</p>
+          </li>
+        ))}
       </ul>
       <section aria-labelledby="home-photos">
         <h3 id="home-photos" className="font-display text-sm font-extrabold uppercase tracking-[0.14em] text-ink">{t.photos}</h3>
@@ -1297,7 +1300,7 @@ export default function World() {
             tabIndex={-1}
             autoFocus
             aria-label={placeName(current.n)}
-            className={`relative max-h-full w-full outline-none ${current.id === "p4" || current.id === "p2" ? "max-w-3xl" : "max-w-lg"} overflow-auto rounded-2xl border-[2.5px] border-ink bg-paper p-6 shadow-[6px_6px_0_#1d1b16] sm:p-8`}
+            className={`relative max-h-full w-full select-text outline-none ${current.id === "p4" || current.id === "p2" ? "max-w-3xl" : "max-w-lg"} overflow-auto rounded-2xl border-[2.5px] border-ink bg-paper p-6 shadow-[6px_6px_0_#1d1b16] sm:p-8`}
           >
             <Tape className="-top-3 left-8 h-5 w-14 rotate-[-3deg]" />
             <div className="flex items-center gap-3">
@@ -1324,7 +1327,7 @@ export default function World() {
             tabIndex={-1}
             autoFocus
             aria-label={t.about}
-            className="relative max-h-full w-full max-w-lg overflow-auto outline-none rounded-2xl border-[2.5px] border-ink bg-paper p-6 shadow-[6px_6px_0_#1d1b16] sm:p-8"
+            className="relative max-h-full w-full max-w-lg select-text overflow-auto outline-none rounded-2xl border-[2.5px] border-ink bg-paper p-6 shadow-[6px_6px_0_#1d1b16] sm:p-8"
           >
             <Tape className="-top-3 left-8 h-5 w-14 rotate-[-3deg]" />
             <h2 className="font-display text-3xl font-extrabold tracking-tight">{t.about}</h2>
