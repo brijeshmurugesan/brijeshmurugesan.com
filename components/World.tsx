@@ -667,10 +667,25 @@ const proCopy: Record<LangCode, { intro: string; expH: string; researchTag: stri
   ko: { intro: "여기는 일과 관련된 이야기입니다. 지난 몇 달 동안 해 온 일과 제가 쓴 연구 논문을 모았어요.", expH: "경력", researchTag: "연구", papersH: "연구 논문", viewPaper: "논문 보기", allPapers: "Google Scholar의 모든 논문" },
 };
 
-const proExperience: { org: string; research?: boolean }[] = [
-  { org: "Greenridge Capital Partners" },
-  { org: "Johns Hopkins Medical Imaging AI Research", research: true },
-  { org: "NC State SAR and Remote Sensing Research", research: true },
+const proExtra: Record<LangCode, { present: string; remote: string; desc: string[] }> = {
+  en: { present: "Present", remote: "Remote", desc: ["Private equity deal sourcing and investment research.", "Representing students as a senator in the Student Government Association.", "Remote research on AI for medical imaging.", "Building AI software.", "Analyzing synthetic aperture radar (SAR) data."] },
+  es: { present: "Actualidad", remote: "Remoto", desc: ["Búsqueda de operaciones de capital privado e investigación de inversiones.", "Represento a los estudiantes como senador en la Asociación de Gobierno Estudiantil.", "Investigación remota sobre IA para imágenes médicas.", "Desarrollo de software de IA.", "Análisis de datos de radar de apertura sintética (SAR)."] },
+  fr: { present: "Aujourd'hui", remote: "À distance", desc: ["Recherche d'opérations de capital-investissement et analyse d'investissements.", "Je représente les étudiants comme sénateur de l'Association du gouvernement étudiant.", "Recherche à distance sur l'IA pour l'imagerie médicale.", "Développement de logiciels d'IA.", "Analyse de données radar à synthèse d'ouverture (SAR)."] },
+  de: { present: "Heute", remote: "Remote", desc: ["Beschaffung von Private-Equity-Deals und Investment-Recherche.", "Ich vertrete Studierende als Senator in der Studierendenvertretung.", "Remote-Forschung zu KI für die medizinische Bildgebung.", "Entwicklung von KI-Software.", "Analyse von Synthetic-Aperture-Radar-Daten (SAR)."] },
+  pt: { present: "Atual", remote: "Remoto", desc: ["Prospecção de negócios de private equity e pesquisa de investimentos.", "Represento os alunos como senador na Associação de Governo Estudantil.", "Pesquisa remota sobre IA para imagens médicas.", "Desenvolvimento de software de IA.", "Análise de dados de radar de abertura sintética (SAR)."] },
+  hi: { present: "वर्तमान", remote: "रिमोट", desc: ["प्राइवेट इक्विटी डील सोर्सिंग और निवेश रिसर्च।", "स्टूडेंट गवर्नमेंट एसोसिएशन में सीनेटर के रूप में छात्रों का प्रतिनिधित्व।", "मेडिकल इमेजिंग के लिए AI पर रिमोट रिसर्च।", "AI सॉफ़्टवेयर बनाना।", "सिंथेटिक एपर्चर रडार (SAR) डेटा का विश्लेषण।"] },
+  ta: { present: "தற்போது", remote: "தொலைவழி", desc: ["தனியார் பங்கு ஒப்பந்தங்களைத் தேடுதல் மற்றும் முதலீட்டு ஆராய்ச்சி.", "மாணவர் அரசு சங்கத்தில் செனட்டராக மாணவர்களைப் பிரதிநிதித்துவப்படுத்துதல்.", "மருத்துவ இமேஜிங்கிற்கான AI பற்றிய தொலைவழி ஆராய்ச்சி.", "AI மென்பொருள் உருவாக்கம்.", "சிந்தெடிக் அபெர்ச்சர் ரேடார் (SAR) தரவு பகுப்பாய்வு."] },
+  zh: { present: "至今", remote: "远程", desc: ["私募股权项目寻源与投资研究。", "在学生会担任参议员，代表同学发声。", "面向医学影像的 AI 远程研究。", "开发 AI 软件。", "合成孔径雷达（SAR）数据分析。"] },
+  ja: { present: "現在", remote: "リモート", desc: ["プライベート・エクイティ案件の発掘と投資リサーチ。", "学生自治会の上院議員として学生を代表しています。", "医用画像AIのリモート研究。", "AIソフトウェアの開発。", "合成開口レーダー（SAR）データの解析。"] },
+  ko: { present: "현재", remote: "원격", desc: ["사모펀드 딜 소싱과 투자 리서치.", "학생자치회 상원의원으로서 학생들을 대표합니다.", "의료 영상 AI 원격 연구.", "AI 소프트웨어 개발.", "합성개구레이더(SAR) 데이터 분석."] },
+};
+
+const proExperience: { org: string; role: string; month: number; present?: boolean; remote?: boolean; mono: string; color: string }[] = [
+  { org: "Greenridge Capital Partners", role: "Investment Analyst Intern", month: 8, present: true, mono: "G", color: "#2f8f4e" },
+  { org: "Student Government Association", role: "SGA Senator", month: 8, mono: "S", color: "#7c4dff" },
+  { org: "The Johns Hopkins University", role: "Undergraduate Researcher", month: 7, present: true, remote: true, mono: "J", color: "#3b82f6" },
+  { org: "Seaflux", role: "Software Engineer", month: 7, present: true, mono: "Sf", color: "#0f6b4f" },
+  { org: "North Carolina State University", role: "Research Assistant", month: 5, present: true, mono: "NC", color: "#d9453a" },
 ];
 
 const proPapers = [
@@ -690,6 +705,7 @@ const proPapers = [
 
 function ProPanel({ lang }: { lang: LangCode }) {
   const c = proCopy[lang];
+  const x = proExtra[lang];
   const h = "font-display text-sm font-extrabold uppercase tracking-[0.14em] text-ink";
   return (
     <div className="mt-5 space-y-7">
@@ -697,14 +713,34 @@ function ProPanel({ lang }: { lang: LangCode }) {
 
       <section aria-labelledby="pro-exp">
         <h3 id="pro-exp" className={h}>{c.expH}</h3>
-        <ul className="mt-3 grid gap-3 sm:grid-cols-2">
-          {proExperience.map((e) => (
-            <li key={e.org} className="rounded-xl border-2 border-ink bg-white p-3.5 shadow-[3px_3px_0_#1d1b16]">
-              {e.research && <p className="font-display text-sm font-extrabold uppercase tracking-[0.14em] text-ink-soft">{c.researchTag}</p>}
-              <p className="font-display text-lg font-extrabold leading-snug tracking-tight">{e.org}</p>
-            </li>
-          ))}
-        </ul>
+        <ol className="relative mt-4 ml-2 border-l-[3px] border-ink">
+          {proExperience.map((e, i) => {
+            const when = new Date(2026, e.month, 1).toLocaleDateString(lang, { month: "short", year: "numeric" });
+            return (
+              <li key={e.role} className="relative pb-5 pl-6 last:pb-0">
+                <span className="absolute -left-[9px] top-2 h-[15px] w-[15px] rounded-full border-[3px] border-ink bg-[#f6c94a]" aria-hidden="true" />
+                <div className="flex gap-3 rounded-xl border-2 border-ink bg-white p-3.5 shadow-[3px_3px_0_#1d1b16]">
+                  <span
+                    className="flex h-12 w-12 shrink-0 items-center justify-center rounded-lg border-2 border-ink font-display text-lg font-extrabold text-white"
+                    style={{ background: e.color }}
+                    aria-hidden="true"
+                  >
+                    {e.mono}
+                  </span>
+                  <div className="min-w-0">
+                    <p className="font-display text-lg font-extrabold leading-snug tracking-tight">{e.role}</p>
+                    <p className="text-lg leading-snug text-ink">{e.org}</p>
+                    <p className="mt-0.5 flex flex-wrap items-center gap-x-2 text-base text-ink-soft">
+                      <span className="rounded bg-ink px-1.5 text-white">{when}{e.present ? ` – ${x.present}` : ""}</span>
+                      {e.remote && <span>{x.remote}</span>}
+                    </p>
+                    <p className="mt-1.5 text-lg leading-snug text-ink">{x.desc[i]}</p>
+                  </div>
+                </div>
+              </li>
+            );
+          })}
+        </ol>
       </section>
 
       <section aria-labelledby="pro-papers">
