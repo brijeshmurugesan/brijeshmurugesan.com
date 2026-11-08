@@ -82,19 +82,35 @@ function Terrain() {
         r: r1(7 + rnd() * 9),
       }))
     );
-    return { buildings, hy, vx, trees };
+    // Collapse thousands of tiny elements into a few paths: far less to style, lay out and paint every frame.
+    const bp = ["", "", ""];
+    for (const b of buildings) {
+      const cx = b.x + b.w / 2;
+      const cy = b.y + b.h / 2;
+      const ang = (b.a * Math.PI) / 180;
+      const c = Math.cos(ang);
+      const sn = Math.sin(ang);
+      const pts = (
+        [[-b.w / 2, -b.h / 2], [b.w / 2, -b.h / 2], [b.w / 2, b.h / 2], [-b.w / 2, b.h / 2]] as const
+      ).map(([px, py]) => `${r1(cx + px * c - py * sn)} ${r1(cy + px * sn + py * c)}`);
+      bp[b.k] += `M${pts[0]}L${pts[1]}L${pts[2]}L${pts[3]}Z`;
+    }
+    const hLine = (v: number) => `M-1500 ${v}H5300`;
+    const vLine = (v: number) => `M${v} -1200V3600`;
+    const roadBig = hy.filter((r) => r.big).map((r) => hLine(r.v)).join("") + vx.filter((r) => r.big).map((r) => vLine(r.v)).join("");
+    const hSmall = hy.filter((r) => !r.big).map((r) => hLine(r.v)).join("");
+    const vSmall = vx.filter((r) => !r.big).map((r) => vLine(r.v)).join("");
+    const treePath = trees.map((t) => `M${r1(t.cx - t.r)} ${t.cy}a${t.r} ${t.r} 0 1 0 ${r1(2 * t.r)} 0a${t.r} ${t.r} 0 1 0 ${r1(-2 * t.r)} 0Z`).join("");
+    return { bp, roadBig, hSmall, vSmall, treePath };
   }, []);
 
   const fill = ["#e4dcbd", "#e8e1c6", "#ddd4b3"];
 
   const roads = (
     <>
-      {data.hy.map((r) => (
-        <line key={`h${r.v}`} x1={-1500} y1={r.v} x2={5300} y2={r.v} strokeWidth={r.big ? 22 : 12} />
-      ))}
-      {data.vx.map((r) => (
-        <line key={`v${r.v}`} x1={r.v} y1={-1200} x2={r.v} y2={3600} strokeWidth={r.big ? 22 : 11} />
-      ))}
+      <path d={data.roadBig} strokeWidth={22} />
+      <path d={data.hSmall} strokeWidth={12} />
+      <path d={data.vSmall} strokeWidth={11} />
     </>
   );
 
@@ -109,12 +125,12 @@ function Terrain() {
       <rect width={WORLD_W} height={WORLD_H} fill="#efe8d2" />
       <g>
         <g transform={TILT}>
-          {data.buildings.map((b, i) => (
-            <rect key={i} x={b.x} y={b.y} width={b.w} height={b.h} rx="3" fill={fill[b.k]} stroke="#cfc6a2" strokeWidth="1" transform={`rotate(${b.a} ${b.x + b.w / 2} ${b.y + b.h / 2})`} />
+          {data.bp.map((d, k) => (
+            <path key={k} d={d} fill={fill[k]} stroke="#cfc6a2" strokeWidth="1" strokeLinejoin="round" />
           ))}
 
-          <g stroke="#d6cdac">{roads}</g>
-          <g stroke="#faf6e8">{roads}</g>
+          <g stroke="#d6cdac" fill="none">{roads}</g>
+          <g stroke="#faf6e8" fill="none">{roads}</g>
 
           {/* main road */}
           {MAIN_ROADS.map(([x1, y1, x2, y2], i) => (
@@ -128,9 +144,7 @@ function Terrain() {
           {parks.map((pk) => (
             <rect key={pk.x + "-" + pk.y} x={pk.x} y={pk.y} width={pk.w} height={pk.h} rx="40" fill="#cfe2b8" stroke="#a9c78f" strokeWidth="2.5" />
           ))}
-          {data.trees.map((t) => (
-            <circle key={t.key} cx={t.cx} cy={t.cy} r={t.r} fill="#b4d19b" stroke="#95b97c" strokeWidth="1.5" />
-          ))}
+          <path d={data.treePath} fill="#b4d19b" stroke="#95b97c" strokeWidth="1.5" />
 
           {/* river */}
           <path d={RIVER_D} fill="none" stroke="#6fa6dc" strokeWidth="66" strokeLinecap="round" />
@@ -1214,6 +1228,9 @@ export default function World() {
 
     let last = performance.now();
     let frame = 0;
+    let lastWorldT = "";
+    let lastWalkerT = "";
+    let lastMini = "";
 
     function camAxis(player: number, view: number, size: number) {
       if (view >= size) return (size - view) / 2;
@@ -1278,8 +1295,10 @@ export default function World() {
       cam.current.x += (camAxis(p.x, vw, WORLD_W) - cam.current.x) * ease;
       cam.current.y += (camAxis(p.y, vh, WORLD_H) - cam.current.y) * ease;
 
-      world!.style.transform = `scale(${z}) translate(${-cam.current.x}px, ${-cam.current.y}px)`;
-      walker!.style.transform = `translate(${p.x}px, ${p.y}px)`;
+      const wt = `scale(${z}) translate3d(${-cam.current.x}px, ${-cam.current.y}px, 0)`;
+      if (wt !== lastWorldT) { world!.style.transform = wt; lastWorldT = wt; }
+      const pt = `translate3d(${p.x}px, ${p.y}px, 0)`;
+      if (pt !== lastWalkerT) { walker!.style.transform = pt; lastWalkerT = pt; }
       if (moving || busyRef.current) lastActive.current = now;
       const idle = now - lastActive.current;
       let pose = viewRef.current;
@@ -1320,14 +1339,18 @@ export default function World() {
       }
 
       // minimap
-      const dot = miniDotRef.current;
-      if (dot) { dot.setAttribute("cx", String(p.x)); dot.setAttribute("cy", String(p.y)); }
-      const view = miniViewRef.current;
-      if (view) {
-        view.setAttribute("x", String(cam.current.x));
-        view.setAttribute("y", String(cam.current.y));
-        view.setAttribute("width", String(Math.min(vw, WORLD_W)));
-        view.setAttribute("height", String(Math.min(vh, WORLD_H)));
+      const mk = `${Math.round(p.x)}|${Math.round(p.y)}|${Math.round(cam.current.x)}|${Math.round(cam.current.y)}|${Math.round(vw)}|${Math.round(vh)}`;
+      if (mk !== lastMini) {
+        lastMini = mk;
+        const dot = miniDotRef.current;
+        if (dot) { dot.setAttribute("cx", String(Math.round(p.x))); dot.setAttribute("cy", String(Math.round(p.y))); }
+        const view = miniViewRef.current;
+        if (view) {
+          view.setAttribute("x", String(Math.round(cam.current.x)));
+          view.setAttribute("y", String(Math.round(cam.current.y)));
+          view.setAttribute("width", String(Math.round(Math.min(vw, WORLD_W))));
+          view.setAttribute("height", String(Math.round(Math.min(vh, WORLD_H))));
+        }
       }
 
       let near: SpotId | null = null;
