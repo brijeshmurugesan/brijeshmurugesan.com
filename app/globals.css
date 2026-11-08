@@ -310,3 +310,6 @@ body {
 @keyframes wakeLegB { 0%, 30% { transform: rotate(0); } 52% { transform: rotate(20deg); } 78% { transform: rotate(-4deg); } 100% { transform: rotate(0); } }
 .walker[data-view="wake"] .m-smile, .walker[data-view="wake"] .m-o { display: none; }
 .walker[data-view="wake"] .m-wide { display: inline; }
+
+.walker .lamp-glow { animation: lampGlow 3.2s ease-in-out infinite; }
+@keyframes lampGlow { 0%, 100% { opacity: .22; } 50% { opacity: .4; } }

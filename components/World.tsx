@@ -304,25 +304,47 @@ function Side({ closed = false }: { closed?: boolean }) {
 
 const WOOD = "#c8a67f";
 
-/** A small wooden bed: rounded headboard and footboard, rail, mattress, puffy pillow. */
+/** A cosy wooden bed: carved headboard and footboard, turned feet, quilted mattress, two pillows, a nightstand with a glowing lamp, and a rug. */
 function Bed({ cls }: { cls: string }) {
   const sw = { stroke: P, strokeWidth: 2, strokeLinejoin: "round" as const, strokeLinecap: "round" as const };
   return (
     <g className={cls}>
-      <ellipse cx="27" cy="81" rx="47" ry="3.4" fill={INK} opacity=".16" />
-      {/* footboard */}
-      <path d="M-18 80.5 V66 Q-18 61 -14.5 61 Q-11 61 -11 66 V80.5 Z" fill={WOOD} {...sw} />
-      {/* headboard with planks and a knob */}
-      <path d="M64 80.5 V51 Q64 44 68.5 44 Q73 44 73 51 V80.5 Z" fill={WOOD} {...sw} />
-      <path d="M64.5 55 H72.5 M64.5 63 H72.5 M64.5 71 H72.5" stroke={P} strokeWidth="1.2" opacity=".45" strokeLinecap="round" />
-      <circle cx="68.5" cy="42.5" r="2.4" fill="#e2b83f" {...sw} strokeWidth="1.6" />
-      {/* side rail and mattress */}
-      <rect x="-11" y="75.5" width="75" height="5" rx="1.5" fill="#b78d5f" {...sw} />
-      <rect x="-10" y="69" width="73" height="8" rx="3.5" fill="#fbf6e6" {...sw} />
-      <path d="M-4 73 H57" stroke={P} strokeWidth="1.1" strokeDasharray="2.2 3" opacity=".4" strokeLinecap="round" />
-      {/* pillow */}
-      <rect x="42" y="60.5" width="22" height="11" rx="5.5" fill="#ffffff" {...sw} />
-      <path d="M47 66 Q53 63.8 59 66" fill="none" stroke={P} strokeWidth="1.2" opacity=".4" strokeLinecap="round" />
+      {/* rug and soft shadow */}
+      <ellipse cx="30" cy="82.5" rx="62" ry="5" fill="#d98a7a" stroke={P} strokeWidth="1.6" />
+      <ellipse cx="30" cy="82.5" rx="55" ry="3.4" fill="none" stroke="#fbe3d4" strokeWidth="1.2" strokeDasharray="3 3" opacity=".8" />
+      <ellipse cx="27" cy="81" rx="48" ry="3" fill={INK} opacity=".18" />
+      {/* nightstand + lamp */}
+      <rect x="78" y="62" width="19" height="19" rx="2.5" fill={WOOD} {...sw} />
+      <path d="M79 70 H96" stroke={P} strokeWidth="1.4" opacity=".55" />
+      <circle cx="87.5" cy="66" r="1.3" fill="#e2b83f" stroke={P} strokeWidth="1" />
+      <circle cx="87.5" cy="75.5" r="1.3" fill="#e2b83f" stroke={P} strokeWidth="1" />
+      <path d="M81 81 V84 M94 81 V84" stroke={P} strokeWidth="2" strokeLinecap="round" />
+      <circle className="lamp-glow" cx="87.5" cy="48" r="17" fill="#ffd978" opacity=".3" />
+      <path d="M87.5 61.5 V55" stroke={P} strokeWidth="2" strokeLinecap="round" />
+      <path d="M80.5 55 H94.5" stroke={P} strokeWidth="2.4" strokeLinecap="round" />
+      <path d="M81.5 54 L84.5 42 H90.5 L93.5 54 Z" fill="#fde7a1" {...sw} />
+      <path d="M84.2 46 H90.8" stroke={P} strokeWidth="1" opacity=".35" />
+      {/* footboard with turned finial */}
+      <path d="M-19 80.5 V64 Q-19 58.5 -15 58.5 Q-11 58.5 -11 64 V80.5 Z" fill={WOOD} {...sw} />
+      <path d="M-18 66 H-12 M-18 73 H-12" stroke={P} strokeWidth="1.1" opacity=".45" strokeLinecap="round" />
+      <circle cx="-15" cy="56.6" r="2.3" fill="#e2b83f" {...sw} strokeWidth="1.5" />
+      {/* tall arched headboard with inset panels */}
+      <path d="M62 80.5 V47 Q62 36 70 36 Q78 36 78 47 V80.5 Z" fill={WOOD} {...sw} />
+      <path d="M65 78 V48 Q65 41 70 41 Q75 41 75 48 V78 Z" fill="#d8b98f" stroke={P} strokeWidth="1.2" opacity=".9" />
+      <path d="M65.5 56 H74.5 M65.5 64 H74.5 M65.5 72 H74.5" stroke={P} strokeWidth="1" opacity=".4" strokeLinecap="round" />
+      <circle cx="70" cy="34.2" r="2.6" fill="#e2b83f" {...sw} strokeWidth="1.5" />
+      {/* side rail, turned feet */}
+      <rect x="-11" y="75.5" width="74" height="5.5" rx="1.8" fill="#b78d5f" {...sw} />
+      <path d="M-4 81 V84 M56 81 V84" stroke={P} strokeWidth="2.4" strokeLinecap="round" />
+      {/* quilted mattress with piped edge */}
+      <rect x="-10" y="68" width="73" height="9" rx="4" fill="#fbf6e6" {...sw} />
+      <path d="M-5 72.8 H58" stroke="#e7a99a" strokeWidth="1.3" strokeDasharray="2.4 2.4" opacity=".9" strokeLinecap="round" />
+      {/* two pillows */}
+      <rect x="36" y="63" width="21" height="9" rx="4.5" fill="#f3e9ff" {...sw} />
+      <path d="M40 67.6 Q46.5 65.6 53 67.6" fill="none" stroke={P} strokeWidth="1.1" opacity=".4" strokeLinecap="round" />
+      <rect x="43" y="59" width="21" height="12.5" rx="6" fill="#ffffff" {...sw} />
+      <path d="M48 65.5 Q53.5 63 59 65.5" fill="none" stroke={P} strokeWidth="1.2" opacity=".4" strokeLinecap="round" />
+      <circle cx="53.5" cy="68.3" r="1" fill="#e7a99a" />
     </g>
   );
 }
@@ -335,6 +357,7 @@ function Walker() {
       <g data-v="back"><Back /></g>
       <g data-v="side"><Side /></g>
       <g data-v="sleep">
+        <g transform="translate(30 82) scale(1.28) translate(-30 -82)">
         <Bed cls="bed bed-in" />
         <g transform="translate(0 -8)">
           <g className="lie">
@@ -355,6 +378,7 @@ function Walker() {
             </g>
           </g>
         </g>
+        </g>
         <g fill={INK} style={{ fontFamily: "var(--font-bricolage), sans-serif" }} fontWeight="800">
           <text className="zz" x="62" y="40" fontSize="13">z</text>
           <text className="zz zz2" x="68" y="32" fontSize="16">z</text>
@@ -362,7 +386,7 @@ function Walker() {
         </g>
       </g>
       <g data-v="wake">
-        <Bed cls="bed bed-out" />
+        <g transform="translate(30 82) scale(1.28) translate(-30 -82)"><Bed cls="bed bed-out" /></g>
         <g className="wake-fig"><Front /></g>
       </g>
     </svg>
@@ -1219,8 +1243,14 @@ export default function World() {
 
     const wake = () => { lastActive.current = performance.now(); };
     lastActive.current = performance.now();
-    const wakeEvents = ["keydown", "pointermove", "pointerdown", "touchstart", "wheel"] as const;
-    wakeEvents.forEach((ev) => window.addEventListener(ev, wake, { passive: true }));
+    // only real input counts as activity: a key press, or pressing a button / link / field.
+    // Merely moving the mouse or scrolling does not keep the character awake.
+    const onPress = (e: Event) => {
+      const t = e.target as Element | null;
+      if (t && t.closest && t.closest("button, a, input, select, textarea, summary, [role='button'], [data-joystick]")) wake();
+    };
+    window.addEventListener("keydown", wake, { passive: true });
+    window.addEventListener("pointerdown", onPress, { passive: true });
 
     window.addEventListener("keydown", onKeyDown);
     window.addEventListener("keyup", onKeyUp);
@@ -1383,7 +1413,8 @@ export default function World() {
       window.removeEventListener("pagehide", onBlur);
       window.removeEventListener("contextmenu", onBlur);
       window.removeEventListener("pointermove", onMove);
-      wakeEvents.forEach((ev) => window.removeEventListener(ev, wake));
+      window.removeEventListener("keydown", wake);
+      window.removeEventListener("pointerdown", onPress);
       document.documentElement.removeEventListener("mouseleave", onLeave);
     };
   }, [openSpot, closeAll, toggleFollow]);
