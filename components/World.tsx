@@ -16,6 +16,15 @@ const MINI_W = 196;
 const MINI_H = Math.round((MINI_W * WORLD_H) / WORLD_W);
 const PIN_H = 56;
 
+// The terrain is drawn rotated; the minimap and big map reuse the exact same geometry so they line up.
+const TILT = "rotate(-18 1900 1200)";
+const RIVER_D = "M-900 1750 C 400 1100, 1300 2350, 2200 1700 S 3700 1100, 5000 1550";
+const MAIN_ROADS: [number, number, number, number][] = [
+  [-400, 2900, 4200, -200],
+  [600, 3400, 2900, -600],
+];
+const POND = { cx: 1500, cy: 520, rx: 120, ry: 80 };
+
 // scattered on purpose: different distances, different directions
 const spots: { id: SpotId; n: number; x: number; y: number; color: string }[] = [
   { id: "p1", n: 1, x: 480, y: 420, color: "#ef4444" },
@@ -99,7 +108,7 @@ function Terrain() {
     <svg width={WORLD_W} height={WORLD_H} viewBox={`0 0 ${WORLD_W} ${WORLD_H}`} className="absolute left-0 top-0" aria-hidden="true">
       <rect width={WORLD_W} height={WORLD_H} fill="#efe8d2" />
       <g>
-        <g transform="rotate(-18 1900 1200)">
+        <g transform={TILT}>
           {data.buildings.map((b, i) => (
             <rect key={i} x={b.x} y={b.y} width={b.w} height={b.h} rx="3" fill={fill[b.k]} stroke="#cfc6a2" strokeWidth="1" transform={`rotate(${b.a} ${b.x + b.w / 2} ${b.y + b.h / 2})`} />
           ))}
@@ -108,10 +117,12 @@ function Terrain() {
           <g stroke="#faf6e8">{roads}</g>
 
           {/* main road */}
-          <line x1={-400} y1={2900} x2={4200} y2={-200} stroke="#e2b83f" strokeWidth={40} />
-          <line x1={-400} y1={2900} x2={4200} y2={-200} stroke="#f5d56b" strokeWidth={31} />
-          <line x1={600} y1={3400} x2={2900} y2={-600} stroke="#e2b83f" strokeWidth={24} />
-          <line x1={600} y1={3400} x2={2900} y2={-600} stroke="#f8e29a" strokeWidth={16} />
+          {MAIN_ROADS.map(([x1, y1, x2, y2], i) => (
+            <g key={i}>
+              <line x1={x1} y1={y1} x2={x2} y2={y2} stroke="#e2b83f" strokeWidth={i === 0 ? 40 : 24} />
+              <line x1={x1} y1={y1} x2={x2} y2={y2} stroke={i === 0 ? "#f5d56b" : "#f8e29a"} strokeWidth={i === 0 ? 31 : 16} />
+            </g>
+          ))}
 
           {/* parks + trees */}
           {parks.map((pk) => (
@@ -122,10 +133,10 @@ function Terrain() {
           ))}
 
           {/* river */}
-          <path d="M-900 1750 C 400 1100, 1300 2350, 2200 1700 S 3700 1100, 5000 1550" fill="none" stroke="#6fa6dc" strokeWidth="66" strokeLinecap="round" />
-          <path d="M-900 1750 C 400 1100, 1300 2350, 2200 1700 S 3700 1100, 5000 1550" fill="none" stroke="#8dbdea" strokeWidth="54" strokeLinecap="round" />
-          <path d="M-900 1750 C 400 1100, 1300 2350, 2200 1700 S 3700 1100, 5000 1550" fill="none" stroke="#c9e1f6" strokeWidth="46" strokeLinecap="round" strokeDasharray="3 11" />
-          <ellipse cx="1500" cy="520" rx="120" ry="80" fill="#8dbdea" stroke="#6fa6dc" strokeWidth="3" />
+          <path d={RIVER_D} fill="none" stroke="#6fa6dc" strokeWidth="66" strokeLinecap="round" />
+          <path d={RIVER_D} fill="none" stroke="#8dbdea" strokeWidth="54" strokeLinecap="round" />
+          <path d={RIVER_D} fill="none" stroke="#c9e1f6" strokeWidth="46" strokeLinecap="round" strokeDasharray="3 11" />
+          <ellipse cx={POND.cx} cy={POND.cy} rx={POND.rx} ry={POND.ry} fill="#8dbdea" stroke="#6fa6dc" strokeWidth="3" />
 
           {label(200, 305, "MAIN ST")}
           {label(2100, 780, "CAMPUS DR")}
@@ -157,11 +168,16 @@ function MapSvg({
   return (
     <svg viewBox={`0 0 ${WORLD_W} ${WORLD_H}`} className="block h-full w-full" preserveAspectRatio={big ? "xMidYMid meet" : "none"} aria-hidden={big ? undefined : true}>
       <rect width={WORLD_W} height={WORLD_H} fill="#efe8d2" />
-      {parks.map((pk) => (
-        <rect key={pk.x + "-" + pk.y} x={pk.x} y={pk.y} width={pk.w} height={pk.h} rx="50" fill="#cfe2b8" />
-      ))}
-      <path d="M-100 1500 C 700 1100, 1500 1900, 2200 1500 S 3200 1200, 3900 1400" fill="none" stroke="#8dbdea" strokeWidth="130" />
-      <path d="M0 2400 L3800 200" stroke="#f5d56b" strokeWidth="90" />
+      <g transform={TILT}>
+        {parks.map((pk) => (
+          <rect key={pk.x + "-" + pk.y} x={pk.x} y={pk.y} width={pk.w} height={pk.h} rx="40" fill="#cfe2b8" />
+        ))}
+        {MAIN_ROADS.map(([x1, y1, x2, y2], i) => (
+          <line key={i} x1={x1} y1={y1} x2={x2} y2={y2} stroke="#f5d56b" strokeWidth={i === 0 ? 62 : 44} />
+        ))}
+        <path d={RIVER_D} fill="none" stroke="#8dbdea" strokeWidth="96" strokeLinecap="round" />
+        <ellipse cx={POND.cx} cy={POND.cy} rx={POND.rx} ry={POND.ry} fill="#8dbdea" />
+      </g>
       {viewRef && <rect ref={viewRef} fill="rgba(255,255,255,.35)" stroke="#1d1b16" strokeWidth="1.5" vectorEffect="non-scaling-stroke" />}
       {spots.map((s) => (
         <g
@@ -274,14 +290,25 @@ function Side({ closed = false }: { closed?: boolean }) {
 
 const WOOD = "#c8a67f";
 
-/** A small bed: footboard, headboard, mattress and pillow. Drawn to fit the lying figure. */
+/** A small wooden bed: rounded headboard and footboard, rail, mattress, puffy pillow. */
 function Bed({ cls }: { cls: string }) {
+  const sw = { stroke: P, strokeWidth: 2, strokeLinejoin: "round" as const, strokeLinecap: "round" as const };
   return (
     <g className={cls}>
-      <path d="M-17 61 H-11 V80 H-17 Z" fill={WOOD} stroke={P} strokeWidth="2" strokeLinejoin="round" />
-      <path d="M66 45 H73 V80 H66 Z" fill={WOOD} stroke={P} strokeWidth="2" strokeLinejoin="round" />
-      <rect x="-11" y="70" width="77" height="9.5" rx="2" fill="#e9e1c6" stroke={P} strokeWidth="2" strokeLinejoin="round" />
-      <rect x="43" y="62.5" width="22" height="9" rx="4.5" fill="#ffffff" stroke={P} strokeWidth="2" />
+      <ellipse cx="27" cy="81" rx="47" ry="3.4" fill={INK} opacity=".16" />
+      {/* footboard */}
+      <path d="M-18 80.5 V66 Q-18 61 -14.5 61 Q-11 61 -11 66 V80.5 Z" fill={WOOD} {...sw} />
+      {/* headboard with planks and a knob */}
+      <path d="M64 80.5 V51 Q64 44 68.5 44 Q73 44 73 51 V80.5 Z" fill={WOOD} {...sw} />
+      <path d="M64.5 55 H72.5 M64.5 63 H72.5 M64.5 71 H72.5" stroke={P} strokeWidth="1.2" opacity=".45" strokeLinecap="round" />
+      <circle cx="68.5" cy="42.5" r="2.4" fill="#e2b83f" {...sw} strokeWidth="1.6" />
+      {/* side rail and mattress */}
+      <rect x="-11" y="75.5" width="75" height="5" rx="1.5" fill="#b78d5f" {...sw} />
+      <rect x="-10" y="69" width="73" height="8" rx="3.5" fill="#fbf6e6" {...sw} />
+      <path d="M-4 73 H57" stroke={P} strokeWidth="1.1" strokeDasharray="2.2 3" opacity=".4" strokeLinecap="round" />
+      {/* pillow */}
+      <rect x="42" y="60.5" width="22" height="11" rx="5.5" fill="#ffffff" {...sw} />
+      <path d="M47 66 Q53 63.8 59 66" fill="none" stroke={P} strokeWidth="1.2" opacity=".4" strokeLinecap="round" />
     </g>
   );
 }
@@ -301,8 +328,10 @@ function Walker() {
             <g className="sl-leg2"><path d="M16 76.2 H-8 M-8 76.2 V72.4" {...ln} /></g>
             <g className="breath">
               <rect x="15" y="66.5" width="27" height="12.5" rx="2" fill={PAPER} stroke={P} strokeWidth="2" strokeLinejoin="round" />
-              <rect x="3" y="63.5" width="42" height="16" rx="6" fill="#bcd3f5" stroke={P} strokeWidth="2" strokeLinejoin="round" />
-              <path d="M9 64.5 V78.5 M16 64.5 V78.5 M23 64.5 V78.5" {...ln} strokeWidth="1.2" opacity=".45" />
+              <rect x="2" y="62.5" width="43" height="17" rx="6" fill="#bcd3f5" stroke={P} strokeWidth="2" strokeLinejoin="round" />
+              <rect x="2" y="62.5" width="9" height="17" rx="4" fill="#ffffff" stroke={P} strokeWidth="2" strokeLinejoin="round" />
+              <path d="M16 63.5 V78.5 M23 63.5 V78.5 M30 63.5 V78.5 M37 63.5 V78.5" {...ln} strokeWidth="1.1" opacity=".35" />
+              <path d="M20 69 l1 2.2 2.2 .6 -2.2 .8 -1 2.2 -1 -2.2 -2.2 -.8 2.2 -.6 Z M32 72.5 l.8 1.8 1.8 .5 -1.8 .6 -.8 1.8 -.8 -1.8 -1.8 -.6 1.8 -.5 Z" fill="#f6c94a" stroke={P} strokeWidth=".9" strokeLinejoin="round" />
             </g>
             <g className="sl-head">
               <circle cx="53" cy="68.5" r="10.5" fill={PAPER} stroke={P} strokeWidth="2" />
