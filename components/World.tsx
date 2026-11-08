@@ -9,6 +9,8 @@ type SpotId = "p1" | "p2" | "p3" | "p4" | "p5" | "p6" | "p7";
 const WORLD_W = 3800;
 const WORLD_H = 2400;
 const SPEED = 430; // world px per second
+const SLEEP_MS = 10000; // idle time before the character goes to bed
+const WAKE_MS = 900; // the jump out of bed
 const START = { x: 700, y: 760 }; // spawn right by place 1, the professional section
 const MINI_W = 196;
 const MINI_H = Math.round((MINI_W * WORLD_H) / WORLD_W);
@@ -270,6 +272,20 @@ function Side({ closed = false }: { closed?: boolean }) {
   );
 }
 
+const WOOD = "#c8a67f";
+
+/** A small bed: footboard, headboard, mattress and pillow. Drawn to fit the lying figure. */
+function Bed({ cls }: { cls: string }) {
+  return (
+    <g className={cls}>
+      <path d="M-17 61 H-11 V80 H-17 Z" fill={WOOD} stroke={P} strokeWidth="2" strokeLinejoin="round" />
+      <path d="M66 45 H73 V80 H66 Z" fill={WOOD} stroke={P} strokeWidth="2" strokeLinejoin="round" />
+      <rect x="-11" y="70" width="77" height="9.5" rx="2" fill="#e9e1c6" stroke={P} strokeWidth="2" strokeLinejoin="round" />
+      <rect x="43" y="62.5" width="22" height="9" rx="4.5" fill="#ffffff" stroke={P} strokeWidth="2" />
+    </g>
+  );
+}
+
 function Walker() {
   return (
     <svg viewBox="0 0 48 84" className="h-full w-full overflow-visible" aria-hidden="true">
@@ -278,25 +294,33 @@ function Walker() {
       <g data-v="back"><Back /></g>
       <g data-v="side"><Side /></g>
       <g data-v="sleep">
-        <g className="lie">
-          <g className="sl-leg"><path d="M16 73.6 L1 72 L-6 75.6 M-6 75.6 H-2" {...ln} /></g>
-          <g className="sl-leg2"><path d="M16 76.2 H-8 M-8 76.2 V72.4" {...ln} /></g>
-          <g className="breath">
-            <rect x="15" y="66.5" width="27" height="12.5" rx="2" fill={PAPER} stroke={P} strokeWidth="2" strokeLinejoin="round" />
-            <path d="M36 68.5 Q29 76 21 71.5" {...ln} />
-          </g>
-          <g className="sl-head">
-            <circle cx="53" cy="68.5" r="10.5" fill={PAPER} stroke={P} strokeWidth="2" />
-            <path d="M49 66.6 q1.6 1.6 3.2 0 M54 66.6 q1.6 1.6 3.2 0" {...ln} strokeWidth="1.5" />
-            <ellipse className="snore" cx="53.2" cy="73" rx="1.8" ry="1.5" fill={P} />
-            <circle className="bubble" cx="59" cy="72.4" r="4.2" fill="#bcd3f5" fillOpacity=".55" stroke={P} strokeWidth="1.3" />
+        <Bed cls="bed bed-in" />
+        <g transform="translate(0 -8)">
+          <g className="lie">
+            <g className="sl-leg"><path d="M16 73.6 L1 72 L-6 75.6 M-6 75.6 H-2" {...ln} /></g>
+            <g className="sl-leg2"><path d="M16 76.2 H-8 M-8 76.2 V72.4" {...ln} /></g>
+            <g className="breath">
+              <rect x="15" y="66.5" width="27" height="12.5" rx="2" fill={PAPER} stroke={P} strokeWidth="2" strokeLinejoin="round" />
+              <rect x="3" y="63.5" width="42" height="16" rx="6" fill="#bcd3f5" stroke={P} strokeWidth="2" strokeLinejoin="round" />
+              <path d="M9 64.5 V78.5 M16 64.5 V78.5 M23 64.5 V78.5" {...ln} strokeWidth="1.2" opacity=".45" />
+            </g>
+            <g className="sl-head">
+              <circle cx="53" cy="68.5" r="10.5" fill={PAPER} stroke={P} strokeWidth="2" />
+              <path d="M49 66.6 q1.6 1.6 3.2 0 M54 66.6 q1.6 1.6 3.2 0" {...ln} strokeWidth="1.5" />
+              <ellipse className="snore" cx="53.2" cy="73" rx="1.8" ry="1.5" fill={P} />
+              <circle className="bubble" cx="59" cy="72.4" r="4.2" fill="#bcd3f5" fillOpacity=".55" stroke={P} strokeWidth="1.3" />
+            </g>
           </g>
         </g>
         <g fill={INK} style={{ fontFamily: "var(--font-bricolage), sans-serif" }} fontWeight="800">
-          <text className="zz" x="62" y="52" fontSize="13">z</text>
-          <text className="zz zz2" x="68" y="44" fontSize="16">z</text>
-          <text className="zz zz3" x="75" y="35" fontSize="19">Z</text>
+          <text className="zz" x="62" y="40" fontSize="13">z</text>
+          <text className="zz zz2" x="68" y="32" fontSize="16">z</text>
+          <text className="zz zz3" x="75" y="23" fontSize="19">Z</text>
         </g>
+      </g>
+      <g data-v="wake">
+        <Bed cls="bed bed-out" />
+        <g className="wake-fig"><Front /></g>
       </g>
     </svg>
   );
@@ -923,6 +947,7 @@ export default function World() {
   const photoRef = useRef<number | null>(null);
   const resumeRef = useRef(false);
   const holeKey = useRef(0);
+  const wakeUntil = useRef(0);
   const joy = useRef({ x: 0, y: 0 });
 
   const [active, setActive] = useState<SpotId | null>(null);
@@ -1174,9 +1199,13 @@ export default function World() {
       const p = pos.current;
       const z0 = zoom.current;
 
+      // activity while asleep: hop out of bed first, then move
+      if (viewRef.current === "sleep" && now - lastActive.current < SLEEP_MS) wakeUntil.current = now + WAKE_MS;
+      const waking = now < wakeUntil.current;
+
       let dx = 0;
       let dy = 0;
-      if (!lockRef.current && !busyRef.current) {
+      if (!lockRef.current && !busyRef.current && !waking) {
         keys.current.forEach((k) => {
           const d = dirKeys[k];
           if (d) { dx += d[0]; dy += d[1]; }
@@ -1226,15 +1255,16 @@ export default function World() {
       const idle = now - lastActive.current;
       let pose = viewRef.current;
       if (busyRef.current) pose = "front";
+      else if (waking) pose = "wake";
       else if (moving) pose = Math.abs(dy) > Math.abs(dx) ? (dy > 0 ? "front" : "back") : "side";
-      else if (idle > 30000) pose = "sleep";
-      else if (pose === "sleep" || idle > 2500) pose = "front";
+      else if (idle > SLEEP_MS) pose = "sleep";
+      else if (pose === "sleep" || pose === "wake" || idle > 2500) pose = "front";
       if (pose !== viewRef.current) {
         viewRef.current = pose;
         walker!.dataset.view = pose;
       }
       walker!.dataset.walking = moving ? "true" : "false";
-      const sx = pose === "side" || pose === "sleep" ? facing.current : 1;
+      const sx = pose === "side" || pose === "sleep" || pose === "wake" ? facing.current : 1;
       (walker!.firstElementChild as HTMLElement).style.transform = `translate(-50%, -100%) scaleX(${sx})`;
 
       // directions line

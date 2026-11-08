@@ -39,8 +39,8 @@ body {
 }
 
 /* walking character */
-@keyframes step { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-3px); } }
-@keyframes liftA { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-7px) scaleY(.9); } }
+@keyframes step { 0%, 100% { transform: translateY(0); animation-timing-function: cubic-bezier(.2, .7, .4, 1); } 50% { transform: translateY(-6px); animation-timing-function: cubic-bezier(.6, 0, .8, .4); } }
+@keyframes liftA { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-11px) scaleY(.78); } }
 @keyframes swingA { 0%, 100% { transform: rotate(28deg); } 50% { transform: rotate(-28deg); } }
 @keyframes swingB { 0%, 100% { transform: rotate(-24deg); } 50% { transform: rotate(24deg); } }
 @keyframes ping { 0% { transform: scale(.6); opacity: .7; } 100% { transform: scale(1.9); opacity: 0; } }
@@ -105,24 +105,29 @@ body {
 .walker[data-tele="down"] .m-o, .walker[data-tele="up"] .m-o { display: none; }
 .walker[data-tele="down"] .m-wide, .walker[data-tele="up"] .m-wide { display: inline; }
 
-@keyframes thigh { 0%, 100% { transform: rotate(-46deg); } 50% { transform: rotate(34deg); } }
-@keyframes shinK { 0% { transform: rotate(8deg); } 25% { transform: rotate(4deg); } 50% { transform: rotate(38deg); } 75% { transform: rotate(92deg); } 100% { transform: rotate(8deg); } }
-@keyframes upperArm { 0%, 100% { transform: rotate(-48deg); } 50% { transform: rotate(46deg); } }
-@keyframes foreArm { 0%, 100% { transform: rotate(-78deg); } 50% { transform: rotate(-30deg); } }
-@keyframes leanRun { 0%, 100% { transform: rotate(13deg); } 25%, 75% { transform: rotate(16deg); } 50% { transform: rotate(13deg); } }
-@keyframes headRun { 0%, 100% { transform: rotate(-4deg) translateY(0); } 50% { transform: rotate(-4deg) translateY(-1.2px); } }
+@keyframes thigh { 0%, 100% { transform: rotate(-50deg); } 50% { transform: rotate(38deg); } }
+@keyframes shinK { 0% { transform: rotate(12deg); } 22% { transform: rotate(4deg); } 46% { transform: rotate(28deg); } 68% { transform: rotate(114deg); } 86% { transform: rotate(66deg); } 100% { transform: rotate(12deg); } }
+@keyframes upperArm { 0%, 100% { transform: rotate(-58deg); } 50% { transform: rotate(52deg); } }
+@keyframes foreArm { 0%, 100% { transform: rotate(-108deg); } 50% { transform: rotate(-44deg); } }
+@keyframes leanRun { 0%, 100% { transform: rotate(17deg); } 50% { transform: rotate(20deg); } }
+@keyframes headRun { 0%, 100% { transform: rotate(-13deg) translateY(0); } 50% { transform: rotate(-13deg) translateY(-1.4px); } }
 
 .walker[data-walking="true"][data-view="side"] .leg-a { animation: thigh .52s linear infinite; }
 .walker[data-walking="true"][data-view="side"] .leg-b { animation: thigh .52s linear infinite -.26s; }
 .walker[data-walking="true"][data-view="side"] .leg-a .shin { animation: shinK .52s linear infinite; }
 .walker[data-walking="true"][data-view="side"] .leg-b .shin { animation: shinK .52s linear infinite -.26s; }
-.walker[data-walking="true"][data-view="side"] .arm-a { animation: upperArm .52s ease-in-out infinite; }
-.walker[data-walking="true"][data-view="side"] .arm-b { animation: upperArm .52s ease-in-out infinite -.26s; }
-.walker[data-walking="true"][data-view="side"] .arm-a .fore { animation: foreArm .52s ease-in-out infinite; }
-.walker[data-walking="true"][data-view="side"] .arm-b .fore { animation: foreArm .52s ease-in-out infinite -.26s; }
+.walker[data-walking="true"][data-view="side"] .arm-a { animation: upperArm .52s ease-in-out infinite -.26s; }
+.walker[data-walking="true"][data-view="side"] .arm-b { animation: upperArm .52s ease-in-out infinite; }
+.walker[data-walking="true"][data-view="side"] .arm-a .fore { animation: foreArm .52s ease-in-out infinite -.26s; }
+.walker[data-walking="true"][data-view="side"] .arm-b .fore { animation: foreArm .52s ease-in-out infinite; }
 .walker[data-walking="true"][data-view="side"] .torso { animation: leanRun .26s ease-in-out infinite; }
 .walker[data-walking="true"][data-view="side"] .head { animation: headRun .26s ease-in-out infinite; }
 .walker[data-walking="true"][data-view="side"] .bob { animation: step .26s ease-in-out infinite; }
+
+.walker .sh { transform-box: fill-box; transform-origin: center; }
+.walker[data-walking="true"] .sh { animation: shRun .36s linear infinite; }
+.walker[data-walking="true"][data-view="side"] .sh { animation-duration: .26s; }
+@keyframes shRun { 0%, 100% { transform: scale(1); opacity: .22; } 50% { transform: scale(.74); opacity: .1; } }
 
 .ping { animation: ping 1.6s ease-out infinite; }
 
@@ -205,7 +210,8 @@ body {
 .walker[data-view="front"] [data-v="front"],
 .walker[data-view="back"] [data-v="back"],
 .walker[data-view="side"] [data-v="side"],
-.walker[data-view="sleep"] [data-v="sleep"] { display: inline; }
+.walker[data-view="sleep"] [data-v="sleep"],
+.walker[data-view="wake"] [data-v="wake"] { display: inline; }
 
 @keyframes zz {
   0% { opacity: 0; transform: translate(0, 4px) scale(.6); }
@@ -262,3 +268,31 @@ body {
 
 @keyframes hintIn { from { opacity: 0; transform: translateY(-6px); } to { opacity: 1; transform: none; } }
 .hint-in { animation: hintIn .3s ease-out; }
+
+/* ---- bed: it pops up, the figure flops in; waking up it springs out and the bed folds away ---- */
+.walker .bed { transform-box: fill-box; transform-origin: 50% 100%; }
+.walker .bed-in { animation: bedPop .45s cubic-bezier(.3, 1.5, .5, 1) both; }
+.walker .bed-out { animation: bedAway .45s ease-in .45s both; }
+@keyframes bedPop { from { transform: scale(.1) translateY(14px); opacity: 0; } to { transform: none; opacity: 1; } }
+@keyframes bedAway { to { transform: scale(.1) translateY(-4px) rotate(-6deg); opacity: 0; } }
+
+.walker .wake-fig { transform-box: view-box; transform-origin: 24px 79px; }
+.walker[data-view="wake"] .wake-fig { animation: wakeUp .9s both; }
+@keyframes wakeUp {
+  0%   { transform: translate(-26px, -8px) rotate(86deg); animation-timing-function: ease-in-out; }
+  30%  { transform: translate(-22px, -10px) rotate(52deg); animation-timing-function: cubic-bezier(.2, .7, .4, 1); }
+  52%  { transform: translate(-9px, -36px) rotate(12deg) scale(.96, 1.12); animation-timing-function: cubic-bezier(.6, 0, .8, .4); }
+  78%  { transform: translate(0, 0) rotate(0) scale(1.14, .86); animation-timing-function: ease-out; }
+  90%  { transform: scale(.98, 1.04); animation-timing-function: ease-in-out; }
+  100% { transform: none; }
+}
+.walker[data-view="wake"] .arm-a { animation: wakeArmA .9s both; }
+.walker[data-view="wake"] .arm-b { animation: wakeArmB .9s both; }
+.walker[data-view="wake"] .leg-a { animation: wakeLegA .9s both; }
+.walker[data-view="wake"] .leg-b { animation: wakeLegB .9s both; }
+@keyframes wakeArmA { 0% { transform: rotate(-8deg); } 30% { transform: rotate(-70deg); } 52% { transform: rotate(-170deg); } 78% { transform: rotate(-24deg); } 100% { transform: rotate(0); } }
+@keyframes wakeArmB { 0% { transform: rotate(8deg); } 30% { transform: rotate(70deg); } 52% { transform: rotate(170deg); } 78% { transform: rotate(24deg); } 100% { transform: rotate(0); } }
+@keyframes wakeLegA { 0%, 30% { transform: rotate(0); } 52% { transform: rotate(-22deg); } 78% { transform: rotate(4deg); } 100% { transform: rotate(0); } }
+@keyframes wakeLegB { 0%, 30% { transform: rotate(0); } 52% { transform: rotate(20deg); } 78% { transform: rotate(-4deg); } 100% { transform: rotate(0); } }
+.walker[data-view="wake"] .m-smile, .walker[data-view="wake"] .m-o { display: none; }
+.walker[data-view="wake"] .m-wide { display: inline; }
