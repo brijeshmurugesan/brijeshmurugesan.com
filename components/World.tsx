@@ -1183,7 +1183,7 @@ export default function World() {
         if (k === "arrowleft") { setPhotoIdx((i) => (i === null ? i : (i + (galRef.current === "deca" ? decaPhotos : homePhotos).length - 1) % (galRef.current === "deca" ? decaPhotos : homePhotos).length)); return; }
         return;
       }
-      if (k === "escape") { closeAll(); return; }
+      if (k === "escape") { keys.current.clear(); closeAll(); return; }
       if (lockRef.current) return;
       if (k === "0") {
         toggleFollow();
@@ -1191,6 +1191,11 @@ export default function World() {
       }
       if (k in dirKeys) {
         e.preventDefault();
+        const d = dirKeys[k];
+        keys.current.forEach((o) => {
+          const od = dirKeys[o];
+          if (od && ((d[0] !== 0 && od[0] === -d[0]) || (d[1] !== 0 && od[1] === -d[1]))) keys.current.delete(o);
+        });
         keys.current.add(k);
         target.current = null;
       } else if ((k === "e" || k === "enter" || k === " ") && activeRef.current) {
@@ -1210,7 +1215,7 @@ export default function World() {
     function onMove(e: PointerEvent) {
       if (e.pointerType === "mouse") mouse.current = { x: e.clientX, y: e.clientY };
     }
-    function onLeave() { mouse.current = null; }
+    function onLeave() { mouse.current = null; if (followRef.current) target.current = null; }
 
     const wake = () => { lastActive.current = performance.now(); };
     lastActive.current = performance.now();
@@ -1244,6 +1249,7 @@ export default function World() {
       const h = area!.clientHeight;
       const p = pos.current;
       const z0 = zoom.current;
+      if (keys.current.size > 0 && !document.hasFocus()) keys.current.clear();
 
       // activity while asleep: hop out of bed first, then move
       if (viewRef.current === "sleep" && now - lastActive.current < SLEEP_MS) wakeUntil.current = now + WAKE_MS;
