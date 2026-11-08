@@ -363,16 +363,16 @@ function HoleArt({ dest }: { dest: boolean }) {
 }
 
 const aboutCopy: Record<LangCode, { alt: string; interests: string; interestsBody: string; hobbies: string; hobbiesBody: string; treat: string; treatBody: string }> = {
-  en: { alt: "Brijesh holding an ice cream cone", interests: "What fires me up", interestsBody: "I live where code, AI and maps collide. I build tech projects for fun, teach myself whatever the problem demands, and chase research questions just because they're interesting. Geospatial tech is my obsession: turning the real world into data you can explore. If it's technical, curious and a little ambitious, count me in.", hobbies: "Hobbies", hobbiesBody: "Basketball and volleyball, whenever I have free time.", treat: "Favorite dessert", treatBody: "A Boot Daddy from Andy's." },
-  es: { alt: "Brijesh con un cono de helado", interests: "Lo que me enciende", interestsBody: "Vivo donde chocan el código, la IA y los mapas. Creo proyectos de tecnología por diversión, aprendo lo que haga falta y persigo preguntas de investigación solo porque son fascinantes. Mi obsesión es la tecnología geoespacial: convertir el mundo real en datos que se pueden explorar. Si es técnico, curioso y un poco ambicioso, cuenta conmigo.", hobbies: "Pasatiempos", hobbiesBody: "Baloncesto y voleibol en mi tiempo libre.", treat: "Postre favorito", treatBody: "Un Boot Daddy de Andy's." },
-  fr: { alt: "Brijesh tenant un cornet de glace", interests: "Ce qui m'enflamme", interestsBody: "Je vis là où le code, l'IA et les cartes se rencontrent. Je crée des projets tech pour le plaisir, j'apprends ce qu'il faut et je poursuis des questions de recherche simplement parce qu'elles sont passionnantes. Ma grande obsession : la technologie géospatiale, transformer le monde réel en données à explorer. Si c'est technique, curieux et un peu ambitieux, je suis partant.", hobbies: "Loisirs", hobbiesBody: "Basket et volley pendant mon temps libre.", treat: "Dessert préféré", treatBody: "Un Boot Daddy d'Andy's." },
-  de: { alt: "Brijesh mit einer Eiswaffel", interests: "Was mich antreibt", interestsBody: "Ich lebe dort, wo Code, KI und Karten aufeinandertreffen. Ich baue aus Spaß Tech-Projekte, bringe mir bei, was ein Problem verlangt, und jage Forschungsfragen, nur weil sie spannend sind. Meine Besessenheit ist Geodaten-Technologie: die reale Welt in Daten verwandeln, die man erkunden kann. Wenn es technisch, neugierig und ein bisschen ehrgeizig ist, bin ich dabei.", hobbies: "Hobbys", hobbiesBody: "Basketball und Volleyball in meiner Freizeit.", treat: "Lieblingsdessert", treatBody: "Ein Boot Daddy von Andy's." },
-  pt: { alt: "Brijesh segurando uma casquinha de sorvete", interests: "O que me move", interestsBody: "Vivo onde código, IA e mapas se encontram. Crio projetos de tecnologia por diversão, aprendo o que o problema exigir e persigo perguntas de pesquisa só porque são fascinantes. Minha obsessão é a tecnologia geoespacial: transformar o mundo real em dados que dá para explorar. Se é técnico, curioso e um pouco ambicioso, pode contar comigo.", hobbies: "Hobbies", hobbiesBody: "Basquete e vôlei no meu tempo livre.", treat: "Sobremesa favorita", treatBody: "Um Boot Daddy da Andy's." },
-  hi: { alt: "आइसक्रीम कोन पकड़े हुए ब्रिजेश", interests: "मुझे क्या उत्साहित करता है", interestsBody: "मैं वहाँ रहता हूँ जहाँ कोड, AI और नक्शे मिलते हैं। मैं मज़े के लिए टेक प्रोजेक्ट बनाता हूँ, जो ज़रूरी हो वो खुद सीखता हूँ, और रिसर्च के सवालों के पीछे सिर्फ़ इसलिए भागता हूँ क्योंकि वे दिलचस्प हैं। जियोस्पेशियल टेक मेरा जुनून है: असली दुनिया को ऐसे डेटा में बदलना जिसे खोजा जा सके। अगर कुछ टेक्निकल, जिज्ञासु और थोड़ा महत्वाकांक्षी है, तो मैं तैयार हूँ।", hobbies: "शौक", hobbiesBody: "खाली समय में बास्केटबॉल और वॉलीबॉल खेलना।", treat: "पसंदीदा मिठाई", treatBody: "Andy's का Boot Daddy।" },
-  ta: { alt: "ஐஸ்கிரீம் கோன் பிடித்திருக்கும் பிரிஜேஷ்", interests: "என்னை உற்சாகப்படுத்துவது", interestsBody: "கோடு, AI, வரைபடங்கள் சந்திக்கும் இடத்தில் நான் வாழ்கிறேன். மகிழ்ச்சிக்காக தொழில்நுட்ப திட்டங்கள் உருவாக்குவேன், தேவையானதை நானே கற்றுக்கொள்வேன், சுவாரஸ்யமாக இருப்பதாலேயே ஆராய்ச்சி கேள்விகளைத் தேடிச் செல்வேன். புவிசார் தொழில்நுட்பம் என் தீராத ஆர்வம்: நிஜ உலகை ஆராயக்கூடிய தரவாக மாற்றுவது. தொழில்நுட்பமும் ஆர்வமும் சற்று லட்சியமும் இருந்தால், நான் தயார்.", hobbies: "பொழுதுபோக்குகள்", hobbiesBody: "ஓய்வு நேரத்தில் கூடைப்பந்தும் கைப்பந்தும் விளையாடுவேன்.", treat: "பிடித்த இனிப்பு", treatBody: "Andy's இன் Boot Daddy." },
-  zh: { alt: "手拿冰淇淋的 Brijesh", interests: "让我热血沸腾的事", interestsBody: "我生活在代码、AI 和地图交汇的地方。我为了乐趣做科技项目，问题需要什么就自学什么，也会仅仅因为有趣就去追着研究问题跑。地理空间技术是我的执念：把真实世界变成可以探索的数据。只要是技术的、好奇的、带点野心的，算我一个。", hobbies: "爱好", hobbiesBody: "空闲时打篮球和排球。", treat: "最爱的甜点", treatBody: "Andy's 的 Boot Daddy。" },
-  ja: { alt: "アイスクリームを持つBrijesh", interests: "心が燃えること", interestsBody: "コード、AI、地図が交わる場所に生きています。楽しみでテックのプロジェクトを作り、必要なことは自分で学び、おもしろいというだけで研究の問いを追いかけます。地理空間テクノロジーは私の夢中なもの。現実の世界を探索できるデータに変えることです。技術的で、好奇心があって、少し野心的なことなら、ぜひ参加したいです。", hobbies: "趣味", hobbiesBody: "空き時間にバスケットボールとバレーボールをします。", treat: "好きなデザート", treatBody: "Andy's の Boot Daddy。" },
-  ko: { alt: "아이스크림을 든 Brijesh", interests: "나를 뛰게 하는 것", interestsBody: "저는 코드, AI, 지도가 만나는 곳에 삽니다. 재미로 기술 프로젝트를 만들고, 문제가 요구하는 것은 스스로 배우며, 흥미롭다는 이유만으로 연구 질문을 파고듭니다. 지리공간 기술은 저의 집착입니다. 현실 세계를 탐험할 수 있는 데이터로 바꾸는 일이니까요. 기술적이고, 호기심 넘치고, 조금 야심 찬 일이라면 저도 함께합니다.", hobbies: "취미", hobbiesBody: "여가 시간에 농구와 배구를 합니다.", treat: "좋아하는 디저트", treatBody: "Andy's의 Boot Daddy." },
+  en: { alt: "Brijesh holding an ice cream cone", interests: "A bit about me", interestsBody: "I love creating technical projects, especially ones related to geospatial tech. Outside of that obsession, I do research, simply because I like doing research.", hobbies: "Hobbies", hobbiesBody: "Basketball and volleyball, whenever I have free time.", treat: "Favorite dessert", treatBody: "A Boot Daddy from Andy's." },
+  es: { alt: "Brijesh con un cono de helado", interests: "Un poco sobre mí", interestsBody: "Me encanta crear proyectos técnicos, sobre todo relacionados con la tecnología geoespacial. Fuera de esa obsesión, hago investigación simplemente porque me gusta investigar.", hobbies: "Pasatiempos", hobbiesBody: "Baloncesto y voleibol en mi tiempo libre.", treat: "Postre favorito", treatBody: "Un Boot Daddy de Andy's." },
+  fr: { alt: "Brijesh tenant un cornet de glace", interests: "Un peu sur moi", interestsBody: "J'adore créer des projets techniques, surtout autour de la technologie géospatiale. En dehors de cette obsession, je fais de la recherche, tout simplement parce que j'aime ça.", hobbies: "Loisirs", hobbiesBody: "Basket et volley pendant mon temps libre.", treat: "Dessert préféré", treatBody: "Un Boot Daddy d'Andy's." },
+  de: { alt: "Brijesh mit einer Eiswaffel", interests: "Ein bisschen über mich", interestsBody: "Ich liebe es, technische Projekte zu bauen, vor allem rund um Geodaten-Technologie. Abseits dieser Leidenschaft forsche ich, einfach weil ich Forschung mag.", hobbies: "Hobbys", hobbiesBody: "Basketball und Volleyball in meiner Freizeit.", treat: "Lieblingsdessert", treatBody: "Ein Boot Daddy von Andy's." },
+  pt: { alt: "Brijesh segurando uma casquinha de sorvete", interests: "Um pouco sobre mim", interestsBody: "Adoro criar projetos técnicos, principalmente relacionados à tecnologia geoespacial. Fora dessa obsessão, faço pesquisa simplesmente porque gosto de pesquisar.", hobbies: "Hobbies", hobbiesBody: "Basquete e vôlei no meu tempo livre.", treat: "Sobremesa favorita", treatBody: "Um Boot Daddy da Andy's." },
+  hi: { alt: "आइसक्रीम कोन पकड़े हुए ब्रिजेश", interests: "मेरे बारे में थोड़ा", interestsBody: "मुझे तकनीकी प्रोजेक्ट बनाना बहुत पसंद है, खासकर जियोस्पेशियल टेक्नोलॉजी से जुड़े प्रोजेक्ट। इस जुनून के अलावा रिसर्च भी मेरा शौक है, क्योंकि मुझे रिसर्च करना पसंद है।", hobbies: "शौक", hobbiesBody: "खाली समय में बास्केटबॉल और वॉलीबॉल खेलना।", treat: "पसंदीदा मिठाई", treatBody: "Andy's का Boot Daddy।" },
+  ta: { alt: "ஐஸ்கிரீம் கோன் பிடித்திருக்கும் பிரிஜேஷ்", interests: "என்னைப் பற்றி சிறிது", interestsBody: "தொழில்நுட்பத் திட்டங்களை உருவாக்குவது எனக்கு மிகவும் பிடிக்கும், குறிப்பாக புவிசார் தொழில்நுட்பம் தொடர்பானவை. இந்த ஆர்வத்தைத் தாண்டி, ஆராய்ச்சி செய்வதும் எனக்குப் பிடிக்கும், அதனால் ஆராய்ச்சி செய்கிறேன்.", hobbies: "பொழுதுபோக்குகள்", hobbiesBody: "ஓய்வு நேரத்தில் கூடைப்பந்தும் கைப்பந்தும் விளையாடுவேன்.", treat: "பிடித்த இனிப்பு", treatBody: "Andy's இன் Boot Daddy." },
+  zh: { alt: "手拿冰淇淋的 Brijesh", interests: "关于我", interestsBody: "我热爱做技术项目，尤其是和地理空间技术相关的。除了这份痴迷，我也做研究，因为我喜欢研究。", hobbies: "爱好", hobbiesBody: "空闲时打篮球和排球。", treat: "最爱的甜点", treatBody: "Andy's 的 Boot Daddy。" },
+  ja: { alt: "アイスクリームを持つBrijesh", interests: "ちょっと自己紹介", interestsBody: "技術的なプロジェクトを作るのが大好きで、特に地理空間技術に関するものが好きです。それ以外にも、研究が好きなので研究をしています。", hobbies: "趣味", hobbiesBody: "空き時間にバスケットボールとバレーボールをします。", treat: "好きなデザート", treatBody: "Andy's の Boot Daddy。" },
+  ko: { alt: "아이스크림을 든 Brijesh", interests: "나에 대해", interestsBody: "기술 프로젝트를 만드는 걸 정말 좋아하고, 특히 지리공간 기술과 관련된 것을 좋아해요. 이 열정 외에도 연구 자체가 좋아서 연구를 합니다.", hobbies: "취미", hobbiesBody: "여가 시간에 농구와 배구를 합니다.", treat: "좋아하는 디저트", treatBody: "Andy's의 Boot Daddy." },
 };
 
 const socialIcons = {
@@ -828,7 +828,7 @@ function Tape({ className = "" }: { className?: string }) {
 /** On-screen thumbstick for touch screens. Writes a direction (-1..1) into `joy`. */
 function Joystick({ joy, onStart, label }: { joy: { current: { x: number; y: number } }; onStart: () => void; label: string }) {
   const knob = useRef<HTMLDivElement>(null);
-  const down = useRef(false);
+  const down = useRef<number | null>(null);
   const R = 42;
   function set(e: React.PointerEvent<HTMLDivElement>) {
     const r = e.currentTarget.getBoundingClientRect();
@@ -840,9 +840,26 @@ function Joystick({ joy, onStart, label }: { joy: { current: { x: number; y: num
     joy.current = d / R < 0.22 ? { x: 0, y: 0 } : { x: dx / R, y: dy / R };
   }
   function end() {
+    down.current = null;
     joy.current = { x: 0, y: 0 };
     if (knob.current) knob.current.style.transform = "translate(0px, 0px)";
   }
+  // a finger that slides off, a gesture the browser takes over, or a lost pointer-up must never leave the stick pushed
+  useEffect(() => {
+    const stop = () => { if (down.current !== null) end(); };
+    window.addEventListener("pointerup", stop);
+    window.addEventListener("pointercancel", stop);
+    window.addEventListener("blur", stop);
+    document.addEventListener("visibilitychange", stop);
+    return () => {
+      window.removeEventListener("pointerup", stop);
+      window.removeEventListener("pointercancel", stop);
+      window.removeEventListener("blur", stop);
+      document.removeEventListener("visibilitychange", stop);
+      joy.current = { x: 0, y: 0 };
+    };
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
   return (
     <div
       role="presentation"
@@ -850,13 +867,15 @@ function Joystick({ joy, onStart, label }: { joy: { current: { x: number; y: num
       onPointerDown={(e) => {
         e.stopPropagation();
         try { e.currentTarget.setPointerCapture(e.pointerId); } catch { /* pointer already gone */ }
-        down.current = true;
+        if (down.current !== null) return;
+        down.current = e.pointerId;
         onStart();
         set(e);
       }}
-      onPointerMove={(e) => { if (down.current) set(e); }}
-      onPointerUp={() => { down.current = false; end(); }}
-      onPointerCancel={() => { down.current = false; end(); }}
+      onPointerMove={(e) => { if (down.current === e.pointerId) set(e); }}
+      onPointerUp={(e) => { if (down.current === e.pointerId) end(); }}
+      onPointerCancel={(e) => { if (down.current === e.pointerId) end(); }}
+      onLostPointerCapture={(e) => { if (down.current === e.pointerId) end(); }}
       className="relative h-[116px] w-[116px] touch-none select-none rounded-full border-[3px] border-ink bg-white/75 shadow-[3px_3px_0_#1d1b16] backdrop-blur-sm"
     >
       <svg viewBox="0 0 116 116" className="pointer-events-none absolute inset-0 h-full w-full" aria-hidden="true">
@@ -973,7 +992,7 @@ export default function World() {
 
   useEffect(() => {
     lockRef.current = !started || !!open || mapOpen || aboutOpen;
-    if (lockRef.current) keys.current.clear();
+    if (lockRef.current) { keys.current.clear(); joy.current = { x: 0, y: 0 }; }
   }, [started, open, mapOpen, aboutOpen]);
 
   useEffect(() => {
@@ -1084,7 +1103,7 @@ export default function World() {
     };
 
     function onKeyDown(e: KeyboardEvent) {
-      if (e.metaKey || e.ctrlKey || e.altKey) return;
+      if (e.metaKey || e.ctrlKey || e.altKey) { keys.current.clear(); return; } // the OS can swallow the key-up behind a shortcut
       const k = e.key.toLowerCase();
       if (resumeRef.current) {
         if (k === "escape") setResumeOpen(false);
@@ -1112,8 +1131,14 @@ export default function World() {
         openSpot(activeRef.current);
       }
     }
-    function onKeyUp(e: KeyboardEvent) { keys.current.delete(e.key.toLowerCase()); }
+    function onKeyUp(e: KeyboardEvent) {
+      const k = e.key.toLowerCase();
+      // a modifier going up can hide the matching key-up of a held key, so let go of everything
+      if (k === "meta" || k === "control" || k === "alt" || k === "shift" || k === "os") keys.current.clear();
+      else keys.current.delete(k);
+    }
     function onBlur() { keys.current.clear(); }
+    function onHide() { if (document.hidden) keys.current.clear(); }
     function onMove(e: PointerEvent) {
       if (e.pointerType === "mouse") mouse.current = { x: e.clientX, y: e.clientY };
     }
@@ -1127,6 +1152,9 @@ export default function World() {
     window.addEventListener("keydown", onKeyDown);
     window.addEventListener("keyup", onKeyUp);
     window.addEventListener("blur", onBlur);
+    document.addEventListener("visibilitychange", onHide);
+    window.addEventListener("pagehide", onBlur);
+    window.addEventListener("contextmenu", onBlur);
     window.addEventListener("pointermove", onMove);
     document.documentElement.addEventListener("mouseleave", onLeave);
 
@@ -1263,6 +1291,9 @@ export default function World() {
       window.removeEventListener("keydown", onKeyDown);
       window.removeEventListener("keyup", onKeyUp);
       window.removeEventListener("blur", onBlur);
+      document.removeEventListener("visibilitychange", onHide);
+      window.removeEventListener("pagehide", onBlur);
+      window.removeEventListener("contextmenu", onBlur);
       window.removeEventListener("pointermove", onMove);
       wakeEvents.forEach((ev) => window.removeEventListener(ev, wake));
       document.documentElement.removeEventListener("mouseleave", onLeave);

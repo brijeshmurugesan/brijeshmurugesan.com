@@ -38,8 +38,8 @@ export default function Home() {
       <main id="text-version" aria-label="Text version of the portfolio" className="sr-only">
         <h2>About Brijesh Murugesan</h2>
         <p>
-          Brijesh Murugesan is a student researcher and builder interested in AI, programming, research and geospatial
-          technology. Born in Coimbatore, Tamil Nadu, India, and raised across the United States. Hobbies: basketball and
+          Brijesh Murugesan is a student researcher and builder who loves creating technical projects, especially in geospatial
+          tech, and does research because they like doing research. Born in Coimbatore, Tamil Nadu, India, and raised across the United States. Hobbies: basketball and
           volleyball.
         </p>
         <h2>Experience</h2>
