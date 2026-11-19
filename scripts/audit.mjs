@@ -35,7 +35,7 @@ check(/text\/html/.test(home.headers.get("content-type") || ""), "serves text/ht
 check(/<html[^>]*lang="en"/.test(html), "html has lang=en");
 const vp = html.match(/<meta name="viewport" content="([^"]*)"/)?.[1] || "";
 check(/width=device-width/.test(vp) && /initial-scale=1/.test(vp), "responsive viewport meta", vp);
-check(/viewport-fit=cover/.test(vp), "viewport-fit=cover so the page can use the full screen on notched phones", vp);
+check(!/viewport-fit=cover/.test(vp), "no viewport-fit=cover: iPhone Safari's bottom toolbar must not be able to cover the bottom controls", vp);
 check(!/user-scalable=no|maximum-scale=1(\.0)?\b/.test(vp), "pinch-zoom is not disabled for accessibility", vp);
 
 section("Title & description");

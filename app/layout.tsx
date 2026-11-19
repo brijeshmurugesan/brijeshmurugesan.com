@@ -58,7 +58,8 @@ export const viewport: Viewport = {
   initialScale: 1,
   themeColor: BRAND.paper,
   colorScheme: "light",
-  viewportFit: "cover", // draw under the notch; the UI pads itself with env(safe-area-inset-*)
+  // No viewport-fit=cover on purpose: iPhone Safari then keeps the page between its own bars, so its bottom toolbar can
+  // never sit on top of the Map / language buttons (and the notch can never cover the top bar).
 };
 
 export default function RootLayout({
