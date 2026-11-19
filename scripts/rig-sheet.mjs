@@ -16,6 +16,11 @@ const PAPER = "#fffdf6";
 const ln = `fill="none" stroke="${P}" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"`;
 
 export function svgFrame(o, label = "") {
+  const mouth = o.face.vis > 0.02
+    ? `<g transform="translate(${o.face.mouth[0].toFixed(2)} ${o.face.mouth[1].toFixed(2)}) scale(${o.face.mouthSx.toFixed(2)} 1)">` +
+      `<path d="M-2.6 0Q0 2 2.6 0" ${ln} stroke-width="1.7" opacity="${o.mouth.smile.toFixed(2)}"/>` +
+      `<path transform="translate(0 ${(-0.8 * (1 - (0.25 + 0.75 * o.mouth.open))).toFixed(2)}) scale(1 ${(0.25 + 0.75 * o.mouth.open).toFixed(2)})" d="M-3 -0.7Q0 -1.1 3 -0.7Q2.4 4.3 0 4.3Q-2.4 4.3 -3 -0.7Z" fill="${P}" stroke="${P}" stroke-width="1.2" stroke-linejoin="round" opacity="${o.mouth.wide.toFixed(2)}"/></g>`
+    : "";
   const parts = {
     legL: `<path d="${o.legs[0]}" ${ln}/>`,
     legR: `<path d="${o.legs[1]}" ${ln}/>`,
@@ -26,8 +31,8 @@ export function svgFrame(o, label = "") {
       `<circle cx="${o.head.cx}" cy="${o.head.cy}" r="10.5" fill="${PAPER}" stroke="${P}" stroke-width="2"/>` +
       (o.face.vis > 0.02
         ? `<g opacity="${o.face.vis.toFixed(2)}">` +
-          o.face.eyes.map((e) => `<ellipse cx="${e[0].toFixed(2)}" cy="${e[1].toFixed(2)}" rx="${o.face.eyeRx.toFixed(2)}" ry="1.8" fill="${P}"/>`).join("") +
-          `<path transform="translate(${o.face.mouth[0].toFixed(2)} ${o.face.mouth[1].toFixed(2)}) scale(${o.face.mouthSx.toFixed(2)} 1)" d="M-2.6 -0.4Q0 1.6 2.6 -0.4" ${ln} stroke-width="1.7"/></g>`
+          o.face.eyes.map((e) => `<ellipse cx="${e[0].toFixed(2)}" cy="${e[1].toFixed(2)}" rx="${o.face.eyeRx.toFixed(2)}" ry="${o.face.eyeRy.toFixed(2)}" fill="${P}"/>`).join("") +
+          mouth + `</g>`
         : ""),
   };
   return (

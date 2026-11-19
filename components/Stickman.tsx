@@ -35,6 +35,8 @@ export const Stickman = forwardRef<StickmanHandle, { shadow: React.RefObject<SVG
   const eyeL = useRef<SVGEllipseElement>(null);
   const eyeR = useRef<SVGEllipseElement>(null);
   const mouth = useRef<SVGGElement>(null);
+  const mSmile = useRef<SVGPathElement>(null);
+  const mWide = useRef<SVGPathElement>(null);
   const puffs = useRef<(SVGCircleElement | null)[]>([]);
   const lastOrder = useRef("");
   const puffAt = useRef(0);
@@ -67,6 +69,11 @@ export const Stickman = forwardRef<StickmanHandle, { shadow: React.RefObject<SVG
           set(eyeL.current, o.face.eyes[0]);
           set(eyeR.current, o.face.eyes[1]);
           mouth.current?.setAttribute("transform", `translate(${o.face.mouth[0].toFixed(2)} ${o.face.mouth[1].toFixed(2)}) scale(${o.face.mouthSx.toFixed(2)} 1)`);
+          // the mouth shapes change into one another by crossfading, never by popping
+          mSmile.current?.setAttribute("opacity", o.mouth.smile.toFixed(2));
+          mWide.current?.setAttribute("opacity", o.mouth.wide.toFixed(2));
+          const k = 0.25 + 0.75 * o.mouth.open; // an open smile for a hard run, wider for a yawn
+          mWide.current?.setAttribute("transform", `translate(0 ${(-0.8 * (1 - k)).toFixed(2)}) scale(1 ${k.toFixed(2)})`);
         }
         // depth order: only touch the DOM when the order actually changes
         const key = o.order.join();
@@ -139,9 +146,8 @@ export const Stickman = forwardRef<StickmanHandle, { shadow: React.RefObject<SVG
           <ellipse ref={eyeL} className="eye" cx="20.6" cy="15" rx="1.3" ry="1.8" fill={P} />
           <ellipse ref={eyeR} className="eye" cx="27.4" cy="15" rx="1.3" ry="1.8" fill={P} />
           <g ref={mouth} transform="translate(24 21)">
-            <path className="m-smile" d="M-2.6 -0.4Q0 1.6 2.6 -0.4" {...ln} strokeWidth="1.7" />
-            <ellipse className="m-o" cx="0" cy="0.4" rx="1.5" ry="2" fill={P} />
-            <path className="m-wide" d="M-3 -1.2Q0 -1.6 3 -1.2Q2.4 3.8 0 3.8Q-2.4 3.8 -3 -1.2Z" fill={P} stroke={P} strokeWidth="1.2" strokeLinejoin="round" />
+            <path ref={mSmile} d="M-2.6 0Q0 2 2.6 0" {...ln} strokeWidth="1.7" />
+            <path ref={mWide} d="M-3 -0.7Q0 -1.1 3 -0.7Q2.4 4.3 0 4.3Q-2.4 4.3 -3 -0.7Z" fill={P} stroke={P} strokeWidth="1.2" strokeLinejoin="round" opacity="0" />
           </g>
         </g>
       </g>

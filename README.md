@@ -19,16 +19,30 @@ npm run dev
 
 ## The character
 
-The stick man is a small procedural rig (`lib/rig.ts`, drawn by `components/Stickman.tsx`) instead of a few hand-keyframed views:
+The stick man is a small procedural rig (`lib/rig.ts`, drawn by `components/Stickman.tsx`) built on the exact proportions of the
+original hand-drawn figure (`lib/anatomy.ts` holds every measurement, taken off the original SVG):
 
-- a 3D skeleton projected to the screen, so it can face any direction and turns smoothly (the face turns with the head)
+- a 3D skeleton projected to the screen, so it can face any direction and turns smoothly (the face turns with the head). It settles
+  into one of four clean views, with hysteresis, so a shaky thumb on the phone stick never makes it flicker; a reversal pivots
+  through the front so you see its face
 - the gait is a function of speed: a start is a few quick steps, a sprint is long strides with a flight phase, and everything in between blends
-- two-bone IK keeps planted feet planted; pelvis bob, arm swing, elbow bend, lean into acceleration and back on braking all follow the motion
-- breathing, glances, catching your breath after a run, a yawn and stretch before bedtime; dust where the feet land
+- two-bone IK keeps planted feet planted; pelvis bob, lean into acceleration and back on braking all follow the motion
+- arms swing against the legs with a real backswing, the elbow closes as the hand comes forward, and a hand never wipes across the face;
+  the head bobs less than the hips
+- the face keeps the drawing's own smile, opening into a happy pant in a hard run, and a wide yawn at bedtime (mouth shapes crossfade, never pop)
+- breathing, glances, a yawn and stretch after about six seconds idle, then sleep; dust where the feet land
 - the teleport hop, waking up and the bed use the original hand-keyframed stick man
 
-`npm test` runs numerical checks on the rig (skating, floor contact, bone lengths, smooth turns, bad input). To see the motion as contact sheets:
-`NODE_PATH=$(npm root -g) node scripts/rig-sheet.mjs /tmp/sheets` (needs Playwright).
+`npm test` runs numerical checks on the rig (skating, floor contact, bone lengths, smooth turns, hands vs face, mouth pops, idle feet,
+head vs hip bounce, facing under a shaky thumb, reversals, bad input). The motion can be inspected with these (they need Playwright):
+
+```bash
+NODE_PATH=$(npm root -g) node scripts/rig-sheet.mjs /tmp/sheets        # contact sheets: strides at several speeds, front/back, start/stop, idle, turns
+NODE_PATH=$(npm root -g) node scripts/rig-model-sheet.mjs out.png      # the original drawing (red) with the rig's rest pose on top (blue), at 10x with a grid
+NODE_PATH=$(npm root -g) node scripts/rig-trails.mjs out.png           # where the hand, elbow, knee, ankle and head travel over one stride
+NODE_PATH=$(npm root -g) node scripts/rig-diagnose.mjs /tmp/diag       # keyboard and shaky-thumb runs: facing jitter, hands in the face, mouth pops, idle feet
+NODE_PATH=$(npm root -g) node scripts/verify-character.mjs /tmp/v      # plays the real site (needs it running): keyboard + touch joystick, filmstrip
+```
 
 ## Quality checks
 

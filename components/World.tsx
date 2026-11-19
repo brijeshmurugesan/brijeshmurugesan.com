@@ -908,7 +908,7 @@ function Joystick({ joy, onStart, label }: { joy: { current: { x: number; y: num
     const d = Math.hypot(dx, dy);
     if (d > R) { dx = (dx / d) * R; dy = (dy / d) * R; }
     if (knob.current) knob.current.style.transform = `translate(${dx}px, ${dy}px)`;
-    joy.current = d / R < 0.22 ? { x: 0, y: 0 } : { x: dx / R, y: dy / R };
+    joy.current = { x: dx / R, y: dy / R }; // raw: the game loop adds the dead zone (with hysteresis) and smoothing
   }
   function end() {
     down.current = null;
@@ -999,6 +999,8 @@ export default function World() {
   const holeKey = useRef(0);
   const wakeUntil = useRef(0);
   const joy = useRef({ x: 0, y: 0 });
+  const joyF = useRef({ x: 0, y: 0 }); // the stick after smoothing
+  const joyOn = useRef(false); // outside the dead zone (with hysteresis)
 
   const [active, setActive] = useState<SpotId | null>(null);
   const [open, setOpen] = useState<SpotId | null>(null);
@@ -1399,12 +1401,26 @@ export default function World() {
           if (d) { dx += d[0]; dy += d[1]; }
         });
         if (dx !== 0 || dy !== 0) scale = slowRef.current ? 0.4 : 1;
-        if (dx === 0 && dy === 0 && (joy.current.x !== 0 || joy.current.y !== 0)) {
-          dx = joy.current.x;
-          dy = joy.current.y;
+        // A thumb on a touch stick trembles and drifts. The stick is smoothed, and its dead zone has hysteresis (it takes a
+        // firmer push to start moving than to keep moving), so heading, speed and facing stay steady instead of twitching.
+        const jr = joy.current;
+        const jm = Math.hypot(jr.x, jr.y);
+        const jf = joyF.current;
+        if (jm > (joyOn.current ? 0.16 : 0.26)) {
+          if (!joyOn.current) { jf.x = jr.x; jf.y = jr.y; } // just engaged: answer at once
+          else { const k = 1 - Math.exp(-dt / 0.06); jf.x += (jr.x - jf.x) * k; jf.y += (jr.y - jf.y) * k; }
+          joyOn.current = true;
+        } else {
+          joyOn.current = false;
+          jf.x = 0;
+          jf.y = 0;
+        }
+        if (dx === 0 && dy === 0 && joyOn.current) {
+          dx = jf.x;
+          dy = jf.y;
           target.current = null;
           // a light push on the stick walks, a full push runs
-          scale = 0.3 + 0.7 * Math.min(1, Math.max(0, (Math.hypot(dx, dy) - 0.22) / 0.5));
+          scale = 0.3 + 0.7 * Math.min(1, Math.max(0, (Math.hypot(dx, dy) - 0.26) / 0.5));
         }
         if (dx === 0 && dy === 0 && followRef.current && mouse.current) {
           target.current = {
@@ -1475,9 +1491,9 @@ export default function World() {
       }
       walker!.dataset.walking = speed > 12 ? "true" : "false";
       if (pose === "rig") {
-        const out = stepRig(rig.current, { dt, speed, vmax: SPEED, accel: (speed - prevSpeed) / Math.max(dt, 0.001), heading: Math.atan2(v.x, v.y), idle: idle / 1000 });
+        // while a teleport winds up he turns to face the camera, so the hand-over to the hopping original is not a pop
+        const out = stepRig(rig.current, { dt, speed, vmax: SPEED, accel: (speed - prevSpeed) / Math.max(dt, 0.001), heading: Math.atan2(v.x, v.y), idle: (busyRef.current ? Math.max(idle, 1500) : idle) / 1000 });
         rigHandle.current?.apply(out);
-        walker!.dataset.expr = out.expr;
       }
       prevSpeed = speed;
 

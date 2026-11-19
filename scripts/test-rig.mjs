@@ -3,7 +3,7 @@
  * Simulates steady runs at several speeds, seen from the side, and measures the things that make a gait look wrong:
  * skating feet, feet below the floor, knees bending backwards, limbs jumping between frames, NaNs.
  */
-import { BODY, KZ, PX_PER_UNIT, createRig, stepRig } from "../lib/rig.ts";
+import { BODY, PX_PER_UNIT, createRig, stepRig } from "../lib/rig.ts";
 
 const VMAX = 430;
 const DT = 1 / 60;
@@ -11,6 +11,7 @@ let pass = 0;
 const fails = [];
 const ok = (c, name, detail = "") => { if (c) { pass++; console.log(`  ✓ ${name}`); } else { fails.push(name); console.log(`  ✗ ${name} ${detail}`); } };
 const dist = (a, b) => Math.hypot(a[0] - b[0], a[1] - b[1]);
+const wrapPi = (a) => a - 2 * Math.PI * Math.floor((a + Math.PI) / (2 * Math.PI));
 
 function run(speedPx, heading, seconds = 4, warm = 1.5) {
   const S = createRig();
@@ -66,8 +67,10 @@ for (const speed of [40, 100, 200, 300, 430]) {
   let air = 0;
   for (const f of frames) {
     for (const leg of [0, 1]) {
-      const [hip, knee, ank, toe] = f.out.joints.legs[leg];
-      lowest = Math.max(lowest, ank[1] - KZ * ank[2], toe[1] - KZ * toe[2]); // height above the floor, ignoring the camera tilt
+      const [hip, knee, ank] = f.out.joints.legs[leg];
+      const [, , ank3] = f.out.joints.legs3[leg];
+      const toe3 = f.out.joints.legs3[leg][3];
+      lowest = Math.max(lowest, -ank3[1] + BODY.floor - BODY.floor, -toe3[1]); // how far below the floor the lowest foot point is (negative = above)
       if (knee[0] - (hip[0] + ank[0]) / 2 < -0.15) kneeBack++;
     }
     minHip = Math.min(minHip, f.out.joints.hipUp);
@@ -77,7 +80,7 @@ for (const speed of [40, 100, 200, 300, 430]) {
     if (prev) for (let k = 0; k < flat.length; k++) maxJump = Math.max(maxJump, dist(flat[k], prev[k]));
     prev = flat;
   }
-  ok(lowest <= BODY.floor + 0.12, `feet never sink below the floor (lowest ${lowest.toFixed(2)}, floor ${BODY.floor})`);
+  ok(lowest <= 0.12, `feet never sink below the floor (deepest ${lowest.toFixed(2)} u)`);
   ok(kneeBack === 0, "knees always bend forward", `${kneeBack} frames`);
   const jumpLimit = 3 + 7 * (speed / VMAX);
   ok(maxJump < jumpLimit, `no limb jumps between frames (largest ${maxJump.toFixed(2)} u, limit ${jumpLimit.toFixed(1)})`);
@@ -85,9 +88,8 @@ for (const speed of [40, 100, 200, 300, 430]) {
 
   // bone lengths hold in the plane of the view
   const f0 = frames[10].out.joints;
-  // true 3D length: undo the camera tilt (screen y also carries KZ * depth)
-  const d3 = (p, q) => Math.hypot(p[0] - q[0], p[2] - q[2], -(p[1] - q[1]) + KZ * (p[2] - q[2]));
-  const lens = [d3(f0.legs[0][0], f0.legs[0][1]), d3(f0.legs[0][1], f0.legs[0][2]), d3(f0.arms[0][0], f0.arms[0][1]), d3(f0.arms[0][1], f0.arms[0][2])];
+  const d3 = (p, q) => Math.hypot(p[0] - q[0], p[1] - q[1], p[2] - q[2]);
+  const lens = [d3(f0.legs3[0][0], f0.legs3[0][1]), d3(f0.legs3[0][1], f0.legs3[0][2]), d3(f0.arms3[0][0], f0.arms3[0][1]), d3(f0.arms3[0][1], f0.arms3[0][2])];
   ok(lens.every((l, i) => Math.abs(l - [BODY.thigh, BODY.shin, BODY.upper, BODY.fore][i]) < 0.3), "bones keep their exact length in 3D", lens.map((l) => l.toFixed(2)).join(" "));
 }
 
@@ -98,8 +100,8 @@ console.log("\nstanding still");
   let out;
   for (let i = 0; i < 120; i++) out = stepRig(S, { dt: DT, speed: 0, vmax: VMAX, accel: 0, heading: 0 });
   const [hipL, , ankL] = out.joints.legs[0];
-  ok(Math.abs(ankL[1] - KZ * ankL[2] - BODY.floor) < 0.25, "feet are on the floor line", `ankle y ${ankL[1].toFixed(2)}`);
-  ok(Math.abs(hipL[1] - 52) < 0.6, "hips at the original height", `hip y ${hipL[1].toFixed(2)}`);
+  ok(Math.abs(ankL[1] - BODY.floor) < 0.25, "feet are on the floor line", `ankle y ${ankL[1].toFixed(2)}`);
+  ok(Math.abs(hipL[1] - 52) < 0.3, "hips at the original height (52)", `hip y ${hipL[1].toFixed(2)}`);
   ok(out.face.vis > 0.95, "face is showing when facing the camera");
 }
 
@@ -118,6 +120,113 @@ console.log("\nturning");
   let prevYaw = 0, worst = 0;
   for (let i = 0; i < 120; i++) { stepRig(S3, { dt: DT, speed: 300, vmax: VMAX, accel: 0, heading: Math.PI * 0.9 }); worst = Math.max(worst, Math.abs(S3.yaw - prevYaw)); prevYaw = S3.yaw; }
   ok(worst < 0.3, `turning is smooth (largest step ${worst.toFixed(2)} rad)`);
+}
+
+// what actually made the old character look odd: hands in the face, a mouth that pops, a head that bobs more than the
+// body, feet that slide while standing, a facing that flickers under a shaky thumb, a pivot through the back of the head
+console.log("\nnatural look");
+{
+  // 1. a hand never wipes across the face, at any speed, from any direction
+  let worstClear = 1e9;
+  for (const speed of [100, 200, 300, 430])
+    for (let k = 0; k < 8; k++) {
+      const frames = run(speed, (k * Math.PI) / 4, 2.5, 1.2);
+      for (const f of frames) worstClear = Math.min(worstClear, f.out.joints.headClear);
+    }
+  ok(worstClear > 0.4, `hands stay clear of the face at every speed and heading (closest ${worstClear.toFixed(2)} u)`);
+
+  // 2. running arms really swing: the elbow goes behind the body, and closes as the hand comes forward
+  {
+    const frames = run(300, Math.PI / 2, 2.5, 1.2);
+    let back = 1e9, front = -1e9, flexFront = 0, flexBack = 0;
+    for (const f of frames) {
+      const [sh, el, ha] = f.out.joints.arms3[1];
+      const ua = (Math.atan2(el[2] - sh[2], -(el[1] - sh[1])) * 180) / Math.PI;
+      const fa = (Math.atan2(ha[2] - el[2], -(ha[1] - el[1])) * 180) / Math.PI;
+      if (ua < back) { back = ua; flexBack = fa - ua; }
+      if (ua > front) { front = ua; flexFront = fa - ua; }
+    }
+    ok(back < -30 && front > 30, `arms swing both ways at a run (${back.toFixed(0)}° back, ${front.toFixed(0)}° forward)`);
+    ok(flexFront > flexBack + 8, `the elbow closes as the hand comes forward (${flexFront.toFixed(0)}° forward, ${flexBack.toFixed(0)}° back)`);
+  }
+
+  // 3. the mouth is always exactly one clean mix of smile and open smile, never pops, and settles
+  {
+    const S = createRig();
+    let prev = 0, worst = 0, sumOk = true, prevSp = 0;
+    const wideAt = {};
+    for (let i = 0; i < 60 * 14; i++) {
+      const t = i * DT;
+      // walk, sprint, stop, jog, stop: the mouth has to change a few times
+      const speed = t < 2 ? 100 : t < 5 ? 430 : t < 7 ? 0 : t < 10 ? 200 : t < 11 ? 330 : 0;
+      const o = stepRig(S, { dt: DT, speed, vmax: VMAX, accel: (speed - prevSp) / DT, heading: Math.PI / 2, idle: speed ? 0 : (t % 3) });
+      prevSp = speed;
+      sumOk = sumOk && Math.abs(o.mouth.smile + o.mouth.wide - 1) < 1e-6;
+      worst = Math.max(worst, Math.abs(o.mouth.wide - prev));
+      prev = o.mouth.wide;
+      if (Math.abs(t - 1.9) < DT / 2) wideAt.walk = o.mouth.wide;
+      if (Math.abs(t - 4.5) < DT / 2) wideAt.sprint = o.mouth.wide;
+    }
+    ok(sumOk, "smile and open-smile weights always add up to exactly one (no ghosted half-faces)");
+    ok(worst < 0.5, `the mouth never pops (largest change in one frame ${worst.toFixed(2)})`);
+    ok(wideAt.walk < 0.02, "walking keeps the drawing's own smile");
+    ok(wideAt.sprint > 0.98, "a hard run settles into a fully open smile");
+  }
+
+  // 4. standing still: the head is steady, the feet do not move at all, and the body keeps breathing
+  {
+    const S = createRig();
+    let out;
+    for (let i = 0; i < 60; i++) out = stepRig(S, { dt: DT, speed: 0, vmax: VMAX, accel: 0, heading: 0, idle: 0.2 });
+    const a0 = out.joints.legs.map((l) => [...l[2]]);
+    let drift = 0, headMin = 1e9, headMax = -1e9;
+    for (let i = 0; i < 60 * 4; i++) {
+      out = stepRig(S, { dt: DT, speed: 0, vmax: VMAX, accel: 0, heading: 0, idle: 0.2 + i * DT * 0.5 });
+      out.joints.legs.forEach((l, k) => { drift = Math.max(drift, Math.abs(l[2][0] - a0[k][0]), Math.abs(l[2][1] - a0[k][1])); });
+      headMin = Math.min(headMin, out.head.cy);
+      headMax = Math.max(headMax, out.head.cy);
+    }
+    ok(drift < 0.1, `standing feet stay planted (drift ${drift.toFixed(3)} u over 4 s)`);
+    ok(headMax - headMin > 0.1 && headMax - headMin < 1.5, `idle breathing is visible but gentle (head moves ${(headMax - headMin).toFixed(2)} u)`);
+  }
+
+  // 5. the head bobs less than the hips (the neck-less head would look like it is bouncing on a spring otherwise)
+  for (const speed of [120, 200, 300, 430]) {
+    const frames = run(speed, Math.PI / 2, 3, 1.2);
+    const rng = (a) => Math.max(...a) - Math.min(...a);
+    const head = rng(frames.map((f) => f.out.head.cy));
+    const hip = rng(frames.map((f) => f.out.joints.hipUp));
+    ok(head <= hip + 0.01, `head bobs no more than the hips at ${speed} px/s (head ${head.toFixed(2)} u, hips ${hip.toFixed(2)} u)`);
+  }
+
+  // 6. a wobbly thumb (+-35° around "right") never flips the facing, and never makes the body shimmy
+  {
+    const S = createRig();
+    let flips = 0, prevView = -1, prevYaw = 0, worstYaw = 0;
+    for (let i = 0; i < 60 * 5; i++) {
+      const t = i * DT;
+      const wob = Math.PI / 2 + 0.6 * Math.sin(t * 9.1) * Math.cos(t * 3.3);
+      stepRig(S, { dt: DT, speed: 330, vmax: VMAX, accel: 0, heading: wob });
+      if (t > 1) { if (S.view !== prevView && prevView !== -1) flips++; worstYaw = Math.max(worstYaw, Math.abs(S.yaw - prevYaw)); }
+      prevView = S.view;
+      prevYaw = S.yaw;
+    }
+    ok(flips === 0, `facing holds steady under a shaky thumb (${flips} flips)`);
+    ok(worstYaw < 0.01, `and the body does not shimmy (${worstYaw.toFixed(3)} rad per frame)`);
+  }
+
+  // 7. reversing direction pivots through the front, so the face turns to the camera
+  {
+    const S = createRig();
+    let minAbs = 9;
+    for (let i = 0; i < 60 * 3; i++) {
+      const t = i * DT;
+      const heading = t < 1.5 ? Math.PI / 2 : -Math.PI / 2;
+      stepRig(S, { dt: DT, speed: 300, vmax: VMAX, accel: 0, heading });
+      if (t > 1.5) minAbs = Math.min(minAbs, Math.abs(wrapPi(S.yaw)));
+    }
+    ok(minAbs < 0.35, `a reversal pivots through the front (closest to the camera ${((minAbs * 180) / Math.PI).toFixed(0)}°)`);
+  }
 }
 
 // robustness: bad input must never leave NaN behind
