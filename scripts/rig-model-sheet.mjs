@@ -36,7 +36,7 @@ const ORIGINAL = {
 function rigPose(yaw, c) {
   const S = createRig();
   S.yaw = yaw;
-  S.view = Math.round(yaw / (Math.PI / 2) + 4) % 4; // settle in the matching view
+  S.faceT = yaw; // settle straight into the matching view
   let o;
   for (let i = 0; i < 90; i++) { S.t = 0; o = stepRig(S, { dt: 1 / 60, speed: 0, vmax: 430, accel: 0, heading: yaw, idle: 0.3 }); } // t held at 0: no idle sway
   const eyes = o.face.vis > 0.02 ? o.face.eyes.map((e) => `<ellipse cx="${e[0]}" cy="${e[1]}" rx="${o.face.eyeRx}" ry="${o.face.eyeRy}" fill="${c}"/>`).join("") +

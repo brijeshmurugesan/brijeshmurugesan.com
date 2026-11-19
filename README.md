@@ -22,9 +22,11 @@ npm run dev
 The stick man is a small procedural rig (`lib/rig.ts`, drawn by `components/Stickman.tsx`) built on the exact proportions of the
 original hand-drawn figure (`lib/anatomy.ts` holds every measurement, taken off the original SVG):
 
-- a 3D skeleton projected to the screen, so it can face any direction and turns smoothly (the face turns with the head). It settles
-  into one of four clean views, with hysteresis, so a shaky thumb on the phone stick never makes it flicker; a reversal pivots
-  through the front so you see its face
+- a 3D skeleton projected to the screen, so it can face any direction and turns smoothly (the face turns with the head). It turns
+  the instant you steer (it faces where you push, not where the momentum still points) and pivots in about 150 ms. Its facing is
+  magnetic to the four clean views of the drawing: within ~20 degrees of front, side or back it settles exactly into it, so a
+  shaky thumb on the phone stick never makes it shimmy, and a diagonal run is seen at three quarters. A reversal pivots through
+  the front so you see its face
 - the gait is a function of speed: a start is a few quick steps, a sprint is long strides with a flight phase, and everything in between blends
 - two-bone IK keeps planted feet planted; pelvis bob, lean into acceleration and back on braking all follow the motion
 - arms swing against the legs with a real backswing, the elbow closes as the hand comes forward, and a hand never wipes across the face;

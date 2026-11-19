@@ -69,13 +69,19 @@ const SAMPLER = () => {
   requestAnimationFrame(loop);
 };
 
+// the facing angle (degrees, 0 = toward the camera, +90 = right) estimated from where the eyes sit on the head; only while the face shows
+const yawEst = (r) => {
+  if (!(r.faceVis > 0.5)) return null;
+  const off = ((r.eyeL + r.eyeR) / 2 - r.hx) / 5.4;
+  return (Math.asin(Math.max(-1, Math.min(1, off))) * 180) / Math.PI;
+};
 const facing = (r) => {
   if (!(r.faceVis > 0.5)) return "back";
   if (Math.abs(r.eyeR - r.eyeL) > 3) return "front";
   return r.eyeL > r.hx ? "right" : "left";
 };
 
-function analyse(rec, label, { minFrames = 30 } = {}) {
+function analyse(rec, label, { minFrames = 30, spreadInfo = true } = {}) {
   console.log(`\n${label}: ${rec.length} frames`);
   ok(rec.length >= minFrames, "the character was sampled");
   if (rec.length < minFrames) return;
@@ -86,6 +92,14 @@ function analyse(rec, label, { minFrames = 30 } = {}) {
   const counts = {};
   for (const v of views) counts[v] = (counts[v] || 0) + 1;
   console.log(`      facing over the run: ${JSON.stringify(counts)}, ${flips} changes`);
+  // how steady the facing is once it has turned (after the first 0.7 s): the spread of the estimated angle
+  const settled = rec.filter((r) => r.t - rec[0].t > 700).map(yawEst).filter((v) => v !== null);
+  let spread = 0;
+  if (spreadInfo && settled.length > 20) {
+    const mean = settled.reduce((a, b) => a + b, 0) / settled.length;
+    spread = Math.sqrt(settled.reduce((a, b) => a + (b - mean) ** 2, 0) / settled.length);
+    console.log(`      facing spread once settled: ${spread.toFixed(1)}° (std of the face angle)`);
+  }
   // a hand (any coordinate of the two limb paths nearest the head) inside the head circle
   let touching = 0;
   for (const r of rec) {
@@ -106,7 +120,7 @@ function analyse(rec, label, { minFrames = 30 } = {}) {
   const med = dts[Math.floor(dts.length / 2)] || 16.7;
   const worst = dts[Math.floor(dts.length * 0.99)] || med;
   console.log(`      frame time median ${med.toFixed(1)} ms, 99th percentile ${worst.toFixed(1)} ms`);
-  return { views, flips, counts };
+  return { views, flips, counts, spread };
 }
 
 const browser = await chromium.launch();
@@ -153,7 +167,7 @@ const browser = await chromium.launch();
   await hold("ArrowUp", 1200, 1);
   await page.waitForTimeout(1200);
   const rec = await page.evaluate(() => window.__rec);
-  analyse(rec, "keyboard run in four directions");
+  analyse(rec, "keyboard run in four directions", { spreadInfo: false });
   ok(errors.length === 0, "no console errors", errors.join(" | "));
 
   // filmstrip
@@ -213,7 +227,7 @@ const browser = await chromium.launch();
       const rec = await page.evaluate(() => { window.__recOn = false; return window.__rec; });
       const moving = rec.filter((r) => r.view === "rig");
       const res = analyse(moving.length ? rec : rec, name);
-      if (res) ok(res.flips <= 2, `facing does not flicker under a shaky thumb (${res.flips} changes)`);
+      if (res) ok(res.spread < 6, `facing stays steady under a shaky thumb (spread ${res.spread.toFixed(1)}°)`);
       await page.waitForTimeout(400);
     }
   }

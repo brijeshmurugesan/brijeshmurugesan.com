@@ -60,15 +60,13 @@ function table(n: number, vals: number[]): number {
 // ---------------------------------------------------------------------------------------------------------------------
 // types
 // ---------------------------------------------------------------------------------------------------------------------
-const VIEW_YAW = [0, Math.PI / 2, Math.PI, -Math.PI / 2]; // front, right, back, left
 
 export interface RigState {
   phase: number; // gait cycle 0..1 (left leg touches down at 0, right at 0.5)
   yaw: number; // body yaw: 0 faces the camera, +PI/2 faces screen-right, PI faces away
   yawV: number; // angular velocity of the pivot
-  view: number; // which of the four views the figure is settled in
-  viewCand: number;
-  viewCandT: number;
+  faceT: number; // the yaw the body is turning toward (magnetic to the four clean views)
+  snap: boolean; // currently snapped to one of the four clean views
   turnDir: number;
   headRel: number; // head yaw relative to the body
   glanceT: number;
@@ -133,9 +131,8 @@ export function createRig(): RigState {
     phase: 0,
     yaw: 0,
     yawV: 0,
-    view: 0,
-    viewCand: 0,
-    viewCandT: 0,
+    faceT: 0,
+    snap: true,
     turnDir: 1,
     headRel: 0,
     glanceT: 2.2,
@@ -252,7 +249,7 @@ export function stepRig(S: RigState, inp: RigIn): RigOut {
   // never let one bad frame (a negative or missing time step, a NaN speed) poison the state for good
   const fin = (v: number) => (Number.isFinite(v) ? v : 0);
   inp = { dt: fin(inp.dt), speed: Math.max(0, fin(inp.speed)), vmax: inp.vmax > 0 ? inp.vmax : 1, accel: fin(inp.accel), heading: fin(inp.heading), idle: inp.idle === undefined ? undefined : Math.max(0, fin(inp.idle)) };
-  if (![S.phase, S.yaw, S.yawV, S.headRel, S.lean, S.leanV, S.roll, S.gait, S.n, S.t, S.breath, S.tired, S.hipAvg, S.mw].every(Number.isFinite)) resetRig(S);
+  if (![S.phase, S.yaw, S.yawV, S.faceT, S.headRel, S.lean, S.leanV, S.roll, S.gait, S.n, S.t, S.breath, S.tired, S.hipAvg, S.mw].every(Number.isFinite)) resetRig(S);
   const dt = clamp(inp.dt, 0, 0.05);
   S.t += dt;
 
@@ -289,32 +286,34 @@ export function stepRig(S: RigState, inp: RigIn): RigOut {
   if (w > 0.001) S.phase = fract(S.phase + (dt * fs) / 2);
   const phase = S.phase;
 
-  // ---- facing: one of four clean views, chosen with hysteresis so a wobbly thumb never flickers; a short natural pivot between
+  // ---- facing: it turns to where you steer, right away. It is magnetic to the four clean views of the drawing (front,
+  // side, back, side): within about 20 degrees of one it settles exactly into it, so a trembling thumb never makes it
+  // shimmy, and in between it turns freely, so a diagonal run is seen at three quarters. A dead band stops small wobbles
+  // from retargeting it, and a real change of direction does so on the very next frame.
   const moving = inp.speed > 30;
   if (moving) {
-    const cand = ((Math.round(wrapPi(inp.heading) / (Math.PI / 2)) % 4) + 4) % 4;
-    const off = Math.abs(wrapPi(inp.heading - VIEW_YAW[S.view]));
-    if (off < 55 * DEG || cand === S.view) S.viewCandT = 0;
-    else {
-      if (cand !== S.viewCand) S.viewCandT = 0;
-      S.viewCand = cand;
-      S.viewCandT += dt;
-      if (S.viewCandT >= 0.07 || S.gait < 0.15) {
-        S.view = cand;
-        S.viewCandT = 0;
-      }
-    }
-  } else if (S.idleFor > 1.1 && S.gait < 0.05) S.view = 0;
-  const yawT = VIEW_YAW[S.view];
+    const cand = Math.round(wrapPi(inp.heading) / (Math.PI / 2)) * (Math.PI / 2);
+    const off = Math.abs(wrapPi(inp.heading - cand));
+    if (S.snap) {
+      if (off > 28 * DEG) S.snap = false;
+    } else if (off < 20 * DEG) S.snap = true;
+    const raw = S.snap ? cand : inp.heading;
+    if (Math.abs(wrapPi(raw - S.faceT)) > (S.snap ? 0.01 : 9 * DEG)) S.faceT = raw;
+  } else if (S.idleFor > 1.1 && S.gait < 0.05) {
+    S.faceT = 0;
+    S.snap = true;
+  }
+  const yawT = S.faceT;
   let dYaw = wrapPi(yawT - S.yaw);
   if (Math.abs(dYaw) > Math.PI - 0.5) {
     // reversing (right <-> left) pivots through the front, face to the camera, not through the back of the head
     const viaFront = yawT - S.yaw;
-    if (S.yaw * yawT < 0 && Math.abs(viaFront) < Math.PI + 0.4) dYaw = viaFront;
+    const front = Math.PI / 2 + 0.2; // both ends are on the camera's side of the body, opposite sides of it
+    if (S.yaw * yawT < 0 && Math.abs(S.yaw) < front && Math.abs(yawT) < front) dYaw = viaFront;
     else if (Math.abs(dYaw) > Math.PI - 0.06) dYaw = Math.PI * S.turnDir; // any other half turn picks one direction and sticks to it
   } else if (Math.abs(dYaw) > 0.3) S.turnDir = Math.sign(dYaw) || 1;
-  const om = 22; // critically damped: settles in about 0.15 s
-  S.yawV = clamp(S.yawV + (om * om * dYaw - 2 * om * S.yawV) * dt, -14, 14);
+  const om = 28; // critically damped: half way in 55 ms, 90% in 130 ms
+  S.yawV = clamp(S.yawV + (om * om * dYaw - 2 * om * S.yawV) * dt, -17, 17); // never faster than ~1000 degrees a second
   S.yaw = wrapPi(S.yaw + S.yawV * dt);
   S.roll += (clamp(-S.yawV * 0.012 * nRaw, -0.1, 0.1) - S.roll) * (1 - Math.exp(-dt * 8));
 

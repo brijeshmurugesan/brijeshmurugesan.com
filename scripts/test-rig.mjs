@@ -199,20 +199,54 @@ console.log("\nnatural look");
     ok(head <= hip + 0.01, `head bobs no more than the hips at ${speed} px/s (head ${head.toFixed(2)} u, hips ${hip.toFixed(2)} u)`);
   }
 
-  // 6. a wobbly thumb (+-35° around "right") never flips the facing, and never makes the body shimmy
+  // 6. a trembling thumb never makes the body shimmy. The stick is lightly smoothed first (30 ms), exactly as the game does,
+  // and the facing is magnetic to the four clean views, so a wobble of +-20 degrees leaves it dead steady
   {
+    const run = (amp, hz, drift) => {
+      const S = createRig();
+      const f = { x: 0, y: 0 };
+      let worst = 0, retargets = 0, prevT = 0;
+      for (let i = 0; i < 60 * 5; i++) {
+        const t = i * DT;
+        const wob = Math.PI / 2 + amp * Math.sin(t * 2 * Math.PI * hz) + drift * Math.sin(t * 1.3);
+        const k = 1 - Math.exp(-DT / 0.03);
+        f.x += (Math.sin(wob) - f.x) * k; // the stick vector is smoothed, not the angle
+        f.y += (Math.cos(wob) - f.y) * k;
+        stepRig(S, { dt: DT, speed: 330, vmax: VMAX, accel: 0, heading: Math.atan2(f.x, f.y) });
+        if (t > 1) { worst = Math.max(worst, Math.abs(S.yaw - Math.PI / 2)); if (S.faceT !== prevT) retargets++; }
+        prevT = S.faceT;
+      }
+      return { worst, retargets };
+    };
+    const tremor = run(0.2, 8, 0.15); // +-11 degrees of tremor on top of a slow +-9 degree drift
+    const sloppy = run(0.35, 4, 0.12); // a loose thumb: +-20 degrees
+    ok(tremor.worst < 0.02 && tremor.retargets === 0, `a trembling thumb leaves the facing dead steady (off by ${(tremor.worst * 57.3).toFixed(1)}°)`);
+    ok(sloppy.worst < 0.02 && sloppy.retargets === 0, `and so does a loose one (off by ${(sloppy.worst * 57.3).toFixed(1)}°)`);
+  }
+
+  // 6b. it turns the instant you steer, and a diagonal is seen at three quarters
+  {
+    const timeTo = (from, to, frac) => {
+      const S = createRig();
+      for (let i = 0; i < 120; i++) stepRig(S, { dt: DT, speed: 330, vmax: VMAX, accel: 0, heading: from });
+      const y0 = S.yaw;
+      const total = Math.abs(wrapPi(to - y0));
+      for (let i = 1; i < 120; i++) {
+        stepRig(S, { dt: DT, speed: 330, vmax: VMAX, accel: 0, heading: to });
+        if (Math.abs(wrapPi(S.yaw - y0)) >= frac * total) return i * DT * 1000;
+      }
+      return 9999;
+    };
+    const t90 = timeTo(Math.PI / 2, 0, 0.9);
+    const tRev = timeTo(Math.PI / 2, -Math.PI / 2, 0.9);
+    ok(t90 <= 170, `a 90° turn is 90% done in ${t90.toFixed(0)} ms (the old version took 217)`);
+    ok(tRev <= 230, `a full reversal is 90% done in ${tRev.toFixed(0)} ms (the old version took 300)`);
     const S = createRig();
-    let flips = 0, prevView = -1, prevYaw = 0, worstYaw = 0;
-    for (let i = 0; i < 60 * 5; i++) {
-      const t = i * DT;
-      const wob = Math.PI / 2 + 0.6 * Math.sin(t * 9.1) * Math.cos(t * 3.3);
-      stepRig(S, { dt: DT, speed: 330, vmax: VMAX, accel: 0, heading: wob });
-      if (t > 1) { if (S.view !== prevView && prevView !== -1) flips++; worstYaw = Math.max(worstYaw, Math.abs(S.yaw - prevYaw)); }
-      prevView = S.view;
-      prevYaw = S.yaw;
-    }
-    ok(flips === 0, `facing holds steady under a shaky thumb (${flips} flips)`);
-    ok(worstYaw < 0.01, `and the body does not shimmy (${worstYaw.toFixed(3)} rad per frame)`);
+    for (let i = 0; i < 90; i++) stepRig(S, { dt: DT, speed: 330, vmax: VMAX, accel: 0, heading: Math.PI / 4 });
+    ok(Math.abs(S.yaw - Math.PI / 4) < 0.05, "a diagonal run faces the diagonal (three quarters)", `yaw ${S.yaw.toFixed(2)}`);
+    const S2 = createRig();
+    for (let i = 0; i < 90; i++) stepRig(S2, { dt: DT, speed: 330, vmax: VMAX, accel: 0, heading: Math.PI / 2 + 0.3 });
+    ok(Math.abs(S2.yaw - Math.PI / 2) < 0.01, "within about 20° of a clean view it settles exactly into it");
   }
 
   // 7. reversing direction pivots through the front, so the face turns to the camera
