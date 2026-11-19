@@ -113,6 +113,11 @@ for (const icon of ["/icon.svg", "/apple-icon.png"]) {
   check(r.status === 200, `${icon} resolves`, r.status);
 }
 check(/<link rel="icon"/.test(html) && /<link rel="apple-touch-icon"/.test(html), "icon + apple-touch-icon linked");
+{
+  // the site icon is the original stick-figure head: a white face with a black outline, dot eyes and a smile (no colours, no hair)
+  const svg = await (await get("/icon.svg")).text();
+  check(/fill="#ffffff"/i.test(svg) && /#1d1b16/i.test(svg) && !/#f6c94a|#3a261b|#e5484d/i.test(svg), "site icon is the original white stick-figure head");
+}
 
 section("Links & assets referenced by the page");
 const hrefs = new Set();
@@ -200,8 +205,7 @@ if (!chromium) {
     if (name === "desktop") {
       await page.locator('nav[aria-label="Places"] button').nth(1).dblclick(); // teleport to place 2 (About me)
       await page.waitForTimeout(3600);
-      await page.evaluate(() => document.activeElement?.blur());
-      await page.keyboard.press("e");
+      await page.keyboard.press("e"); // E must work straight after clicking a chip (no manual blur)
       await page.waitForTimeout(2500);
       const dlg = page.getByRole("dialog", { name: /about me/i });
       check(await dlg.isVisible().catch(() => false), `[${name}] About me opens at place 2`);
@@ -209,8 +213,15 @@ if (!chromium) {
       await page.keyboard.press("Escape");
       await page.waitForTimeout(400);
     }
-    // keyboard movement shouldn't throw
-    if (name === "desktop") { await page.keyboard.down("d"); await page.waitForTimeout(400); await page.keyboard.up("d"); }
+    // keyboard movement shouldn't throw, and it must not draw a focus ring (a red bracket once appeared) around a chip that was just clicked
+    if (name === "desktop") {
+      await page.locator('nav[aria-label="Places"] button').nth(2).click();
+      await page.keyboard.down("d");
+      await page.waitForTimeout(400);
+      const ring = await page.evaluate(() => { const el = document.activeElement; return !!(el && el !== document.body && el.matches(":focus-visible")); });
+      await page.keyboard.up("d");
+      check(!ring, "[desktop] no focus ring appears around a clicked chip when a game key is pressed");
+    }
     const overflow = await page.evaluate(() => document.documentElement.scrollWidth > window.innerWidth + 1);
     check(!overflow, `[${name}] no horizontal overflow`);
     check(errors.length === 0, `[${name}] no console errors / failed requests`, errors.slice(0, 3).join(" | "));

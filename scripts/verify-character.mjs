@@ -235,6 +235,28 @@ const browser = await chromium.launch();
   await ctx.close();
 }
 
+// =====================================================================================================================
+// 3. sleeping: a slim figure on a thin mat (no bed), and he wakes straight into the standing pose
+// =====================================================================================================================
+{
+  console.log("\nSLEEPING (waits about 11 s)");
+  const ctx = await browser.newContext({ viewport: { width: 1280, height: 800 }, deviceScaleFactor: 2 });
+  const page = await ctx.newPage();
+  await page.goto(BASE, { waitUntil: "networkidle" });
+  await page.getByRole("button", { name: /play/i }).first().click();
+  await page.waitForFunction(() => document.querySelector(".walker")?.dataset.view === "sleep", null, { timeout: 30000 });
+  await page.waitForTimeout(1200);
+  const body = await page.evaluate(() => { const b = (sel) => document.querySelector(sel).getBoundingClientRect(); const l = b(".walker .lie"), m = b(".walker .mat"); return { w: Math.max(l.right, m.right) - Math.min(l.left, m.left), h: Math.max(l.bottom, m.bottom) - Math.min(l.top, m.top) }; });
+  console.log(`      the sleeper and his mat take ${body.w.toFixed(0)} x ${body.h.toFixed(0)} px (the old bed scene was about 200 x 80)`);
+  ok(body.w < 130 && body.h < 50, "the sleeper is slim, not bulky");
+  ok((await page.evaluate(() => document.querySelectorAll(".walker .bed, .walker .lamp-glow").length)) === 0, "no bed or lamp is drawn");
+  await page.keyboard.press("d");
+  await page.waitForFunction(() => document.querySelector(".walker")?.dataset.view !== "sleep", null, { timeout: 5000 });
+  await page.waitForTimeout(1500);
+  ok((await page.evaluate(() => document.querySelector(".walker")?.dataset.view)) === "rig", "he wakes and is back to normal");
+  await ctx.close();
+}
+
 await browser.close();
 console.log(`\n${pass} passed, ${fails.length} failed`);
 writeFileSync(`${outDir}/result.json`, JSON.stringify({ pass, fails }, null, 2));

@@ -32,7 +32,8 @@ original hand-drawn figure (`lib/anatomy.ts` holds every measurement, taken off 
 - arms swing against the legs with a real backswing, the elbow closes as the hand comes forward, and a hand never wipes across the face;
   the head bobs less than the hips
 - the face keeps the drawing's own smile, opening into a happy pant in a hard run, and a wide yawn at bedtime (mouth shapes crossfade, never pop)
-- breathing, glances, a yawn and stretch after about six seconds idle, then sleep; dust where the feet land
+- breathing, glances, a yawn and stretch after about six seconds idle, then sleep: he tips over onto a thin mat (no bed, nothing bulky) and
+  the wake-up springs from that exact pose; dust where the feet land
 - the teleport hop, waking up and the bed use the original hand-keyframed stick man
 
 `npm test` runs numerical checks on the rig (skating, floor contact, bone lengths, smooth turns, hands vs face, mouth pops, idle feet,

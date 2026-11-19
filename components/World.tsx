@@ -264,49 +264,42 @@ function Front() {
   );
 }
 
-const WOOD = "#c8a67f";
-
-/** A cosy wooden bed: carved headboard and footboard, turned feet, quilted mattress, two pillows, a nightstand with a glowing lamp, and a rug. */
-function Bed({ cls }: { cls: string }) {
-  const sw = { stroke: P, strokeWidth: 2, strokeLinejoin: "round" as const, strokeLinecap: "round" as const };
+/** A thin sleeping mat. No bed, no furniture: the sleeper stays as slim as the stick man himself. */
+function Mat({ cls }: { cls: string }) {
   return (
-    <g className={cls}>
-      {/* rug and soft shadow */}
-      <ellipse cx="30" cy="82.5" rx="62" ry="5" fill="#d98a7a" stroke={P} strokeWidth="1.6" />
-      <ellipse cx="30" cy="82.5" rx="55" ry="3.4" fill="none" stroke="#fbe3d4" strokeWidth="1.2" strokeDasharray="3 3" opacity=".8" />
-      <ellipse cx="27" cy="81" rx="48" ry="3" fill={INK} opacity=".18" />
-      {/* nightstand + lamp */}
-      <rect x="78" y="62" width="19" height="19" rx="2.5" fill={WOOD} {...sw} />
-      <path d="M79 70 H96" stroke={P} strokeWidth="1.4" opacity=".55" />
-      <circle cx="87.5" cy="66" r="1.3" fill="#e2b83f" stroke={P} strokeWidth="1" />
-      <circle cx="87.5" cy="75.5" r="1.3" fill="#e2b83f" stroke={P} strokeWidth="1" />
-      <path d="M81 81 V84 M94 81 V84" stroke={P} strokeWidth="2" strokeLinecap="round" />
-      <circle className="lamp-glow" cx="87.5" cy="48" r="17" fill="#ffd978" opacity=".3" />
-      <path d="M87.5 61.5 V55" stroke={P} strokeWidth="2" strokeLinecap="round" />
-      <path d="M80.5 55 H94.5" stroke={P} strokeWidth="2.4" strokeLinecap="round" />
-      <path d="M81.5 54 L84.5 42 H90.5 L93.5 54 Z" fill="#fde7a1" {...sw} />
-      <path d="M84.2 46 H90.8" stroke={P} strokeWidth="1" opacity=".35" />
-      {/* footboard with turned finial */}
-      <path d="M-19 80.5 V64 Q-19 58.5 -15 58.5 Q-11 58.5 -11 64 V80.5 Z" fill={WOOD} {...sw} />
-      <path d="M-18 66 H-12 M-18 73 H-12" stroke={P} strokeWidth="1.1" opacity=".45" strokeLinecap="round" />
-      <circle cx="-15" cy="56.6" r="2.3" fill="#e2b83f" {...sw} strokeWidth="1.5" />
-      {/* tall arched headboard with inset panels */}
-      <path d="M62 80.5 V47 Q62 36 70 36 Q78 36 78 47 V80.5 Z" fill={WOOD} {...sw} />
-      <path d="M65 78 V48 Q65 41 70 41 Q75 41 75 48 V78 Z" fill="#d8b98f" stroke={P} strokeWidth="1.2" opacity=".9" />
-      <path d="M65.5 56 H74.5 M65.5 64 H74.5 M65.5 72 H74.5" stroke={P} strokeWidth="1" opacity=".4" strokeLinecap="round" />
-      <circle cx="70" cy="34.2" r="2.6" fill="#e2b83f" {...sw} strokeWidth="1.5" />
-      {/* side rail, turned feet */}
-      <rect x="-11" y="75.5" width="74" height="5.5" rx="1.8" fill="#b78d5f" {...sw} />
-      <path d="M-4 81 V84 M56 81 V84" stroke={P} strokeWidth="2.4" strokeLinecap="round" />
-      {/* quilted mattress with piped edge */}
-      <rect x="-10" y="68" width="73" height="9" rx="4" fill="#fbf6e6" {...sw} />
-      <path d="M-5 72.8 H58" stroke="#e7a99a" strokeWidth="1.3" strokeDasharray="2.4 2.4" opacity=".9" strokeLinecap="round" />
-      {/* two pillows */}
-      <rect x="36" y="63" width="21" height="9" rx="4.5" fill="#f3e9ff" {...sw} />
-      <path d="M40 67.6 Q46.5 65.6 53 67.6" fill="none" stroke={P} strokeWidth="1.1" opacity=".4" strokeLinecap="round" />
-      <rect x="43" y="59" width="21" height="12.5" rx="6" fill="#ffffff" {...sw} />
-      <path d="M48 65.5 Q53.5 63 59 65.5" fill="none" stroke={P} strokeWidth="1.2" opacity=".4" strokeLinecap="round" />
-      <circle cx="53.5" cy="68.3" r="1" fill="#e7a99a" />
+    <g transform="translate(-5 0)">
+      <g className={cls}>
+        <rect x="-7" y="77" width="86" height="3.6" rx="1.8" fill="#bcd3f5" stroke={P} strokeWidth="2" strokeLinejoin="round" />
+      </g>
+    </g>
+  );
+}
+
+/** The sleeping stick man: the original figure on his back, eyes closed, legs together. It is the very pose the wake-up starts
+ *  from (see wakeUp in globals.css), so falling asleep and waking up meet it with no jump. */
+function Sleeper() {
+  const hx = 62;
+  const hy = 66.5;
+  return (
+    <g transform="translate(-5 0)">
+      <g className="sl-leg"><path d="M25.5 64.5 L-1.5 64.8 M-1.5 64.8 V61.3" {...ln} /></g>
+      <g className="sl-leg2"><path d="M25.5 69.5 L-1.5 70 M-1.5 70 V66.5" {...ln} /></g>
+      {/* his arms are the standing ones at the start of the fall (so nothing pops) and tuck away as he lies down */}
+      <g className="sl-arms">
+        <path d="M48.5 59 Q40.5 52 27.5 53" {...ln} />
+        <path d="M48.5 74 Q40.5 81 27.5 80" {...ln} />
+      </g>
+      <g className="breath">
+        <rect x="25.5" y="58.5" width="26" height="16" rx="1.8" fill={PAPER} stroke={P} strokeWidth="2" strokeLinejoin="round" />
+      </g>
+      <g className="sl-head">
+        <circle cx={hx} cy={hy} r="10.5" fill={PAPER} stroke={P} strokeWidth="2" />
+        <g className="sl-face">
+          <path d={`M${hx - 5.6} ${hy - 0.4} q1.8 1.7 3.6 0 M${hx + 2} ${hy - 0.4} q1.8 1.7 3.6 0`} {...ln} strokeWidth="1.6" />
+          <ellipse className="snore" cx={hx + 0.4} cy={hy + 5.2} rx="1.5" ry="1.3" fill={P} />
+          <circle className="bubble" cx={hx + 6.4} cy={hy + 4.6} r="4" fill="#bcd3f5" fillOpacity=".55" stroke={P} strokeWidth="1.2" />
+        </g>
+      </g>
     </g>
   );
 }
@@ -319,42 +312,21 @@ function Walker({ rigRef }: { rigRef: React.Ref<StickmanHandle> }) {
       <g data-v="rig"><Stickman ref={rigRef} shadow={shadow} /></g>
       <g data-v="front"><Front /></g>
       <g data-v="sleep">
-        <g transform="translate(30 82) scale(1.28) translate(-30 -82)">
-        <Bed cls="bed bed-in" />
-        <g transform="translate(0 -8)">
-          <g className="lie">
-            <g className="sl-leg"><path d="M16 73.6 L1 72 L-6 75.6 M-6 75.6 H-2" {...ln} /></g>
-            <g className="sl-leg2"><path d="M16 76.2 H-8 M-8 76.2 V72.4" {...ln} /></g>
-            <g className="breath">
-              <rect x="15" y="66.5" width="27" height="12.5" rx="2" fill={PAPER} stroke={P} strokeWidth="2" strokeLinejoin="round" />
-              <rect x="2" y="62.5" width="43" height="17" rx="6" fill="#bcd3f5" stroke={P} strokeWidth="2" strokeLinejoin="round" />
-              <rect x="2" y="62.5" width="9" height="17" rx="4" fill="#ffffff" stroke={P} strokeWidth="2" strokeLinejoin="round" />
-              <path d="M16 63.5 V78.5 M23 63.5 V78.5 M30 63.5 V78.5 M37 63.5 V78.5" {...ln} strokeWidth="1.1" opacity=".35" />
-              <path d="M20 69 l1 2.2 2.2 .6 -2.2 .8 -1 2.2 -1 -2.2 -2.2 -.8 2.2 -.6 Z M32 72.5 l.8 1.8 1.8 .5 -1.8 .6 -.8 1.8 -.8 -1.8 -1.8 -.6 1.8 -.5 Z" fill="#f6c94a" stroke={P} strokeWidth=".9" strokeLinejoin="round" />
-            </g>
-            <g className="sl-head">
-              <circle cx="53" cy="68.5" r="10.5" fill={PAPER} stroke={P} strokeWidth="2" />
-              <path d="M49 66.6 q1.6 1.6 3.2 0 M54 66.6 q1.6 1.6 3.2 0" {...ln} strokeWidth="1.5" />
-              <ellipse className="snore" cx="53.2" cy="73" rx="1.8" ry="1.5" fill={P} />
-              <circle className="bubble" cx="59" cy="72.4" r="4.2" fill="#bcd3f5" fillOpacity=".55" stroke={P} strokeWidth="1.3" />
-            </g>
-          </g>
-        </g>
-        </g>
+        <Mat cls="mat mat-in" />
+        <g className="lie"><Sleeper /></g>
         <g className="night" aria-hidden="true">
-          <path d="M-8 14 a7.5 7.5 0 1 0 9.4 10.4 a6 6 0 1 1 -9.4 -10.4 Z" fill="#fde7a1" stroke={P} strokeWidth="1.4" strokeLinejoin="round" />
-          <path className="star st1" d="M12 6 l1.1 2.6 2.6 1.1 -2.6 1.1 -1.1 2.6 -1.1 -2.6 -2.6 -1.1 2.6 -1.1 Z" fill="#f6c94a" stroke={P} strokeWidth=".9" strokeLinejoin="round" />
-          <path className="star st2" d="M38 -2 l.9 2.1 2.1 .9 -2.1 .9 -.9 2.1 -.9 -2.1 -2.1 -.9 2.1 -.9 Z" fill="#bcd3f5" stroke={P} strokeWidth=".8" strokeLinejoin="round" />
-          <path className="star st3" d="M-14 36 l.8 1.8 1.8 .8 -1.8 .8 -.8 1.8 -.8 -1.8 -1.8 -.8 1.8 -.8 Z" fill="#f6c94a" stroke={P} strokeWidth=".8" strokeLinejoin="round" />
+          <path d="M-6 28 a6 6 0 1 0 7.4 8.3 a4.7 4.7 0 1 1 -7.4 -8.3 Z" fill="#fde7a1" stroke={P} strokeWidth="1.4" strokeLinejoin="round" />
+          <path className="star st1" d="M13 30 l1 2.3 2.3 1 -2.3 1 -1 2.3 -1 -2.3 -2.3 -1 2.3 -1 Z" fill="#f6c94a" stroke={P} strokeWidth=".9" strokeLinejoin="round" />
+          <path className="star st2" d="M-10 49 l.8 1.8 1.8 .8 -1.8 .8 -.8 1.8 -.8 -1.8 -1.8 -.8 1.8 -.8 Z" fill="#bcd3f5" stroke={P} strokeWidth=".8" strokeLinejoin="round" />
         </g>
         <g fill={INK} style={{ fontFamily: "var(--font-bricolage), sans-serif" }} fontWeight="800">
-          <text className="zz" x="62" y="40" fontSize="13">z</text>
-          <text className="zz zz2" x="68" y="32" fontSize="16">z</text>
-          <text className="zz zz3" x="75" y="23" fontSize="19">Z</text>
+          <text className="zz" x="64" y="52" fontSize="9">z</text>
+          <text className="zz zz2" x="70" y="44" fontSize="12">z</text>
+          <text className="zz zz3" x="77" y="35" fontSize="15">Z</text>
         </g>
       </g>
       <g data-v="wake">
-        <g transform="translate(30 82) scale(1.28) translate(-30 -82)"><Bed cls="bed bed-out" /></g>
+        <Mat cls="mat mat-out" />
         <g className="wake-fig"><Front /></g>
       </g>
     </svg>
@@ -1298,6 +1270,14 @@ export default function World() {
       d: [1, 0], arrowright: [1, 0],
     };
 
+    // A button that was just clicked keeps keyboard focus, and the first game key then draws a focus ring around it (it showed
+    // as a red frame around the chip in the top bar). Game keys take the focus off it, so the ring never shows, and E / 0
+    // work straight after a click.
+    const dropFocus = () => {
+      const ae = document.activeElement;
+      if (ae instanceof HTMLElement && ae !== document.body && ae.matches("button, a[href]")) ae.blur();
+    };
+
     function onKeyDown(e: KeyboardEvent) {
       if (e.metaKey || e.ctrlKey || e.altKey) { keys.current.clear(); return; } // the OS can swallow the key-up behind a shortcut
       slowRef.current = e.shiftKey;
@@ -1315,11 +1295,13 @@ export default function World() {
       if (k === "escape") { keys.current.clear(); closeAll(); return; }
       if (lockRef.current) return;
       if (k === "0") {
+        dropFocus();
         toggleFollow();
         return;
       }
       if (k in dirKeys) {
         e.preventDefault();
+        dropFocus();
         const d = dirKeys[k];
         keys.current.forEach((o) => {
           const od = dirKeys[o];
@@ -1328,6 +1310,7 @@ export default function World() {
         keys.current.add(k);
         target.current = null;
       } else if ((k === "e" || k === "enter" || k === " ") && activeRef.current) {
+        if (k === "e") dropFocus(); // E is a game key, not "press the focused button"
         if (document.activeElement instanceof HTMLButtonElement) return;
         e.preventDefault();
         openSpot(activeRef.current);

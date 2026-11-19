@@ -69,10 +69,16 @@ body {
   color: var(--color-paper);
 }
 
+/* Keyboard focus is a plain dark ring (never the red pin colour). The game keys take focus off a clicked button
+   (components/World.tsx), so mouse and touch players never see it; the top bar's chips draw it inside, where the
+   scrolling bar cannot clip it into a bracket. */
 :focus-visible {
-  outline: 2px solid var(--color-pin);
-  outline-offset: 4px;
+  outline: 2px solid var(--color-ink);
+  outline-offset: 3px;
   border-radius: 6px;
+}
+nav[aria-label="Places"] :focus-visible {
+  outline-offset: -2px;
 }
 
 /* The procedural stick man (components/Stickman.tsx) is drawn frame by frame from lib/rig.ts, so it needs no CSS
@@ -215,13 +221,19 @@ body {
 
 /* ---- sleeping: flops down, breathes, snores a snot bubble ------------------ */
 .walker .lie, .walker .breath, .walker .sl-head, .walker .bubble, .walker .snore, .walker .sl-leg, .walker .sl-leg2 { transform-box: fill-box; }
-.walker .lie { transform-origin: 85% 100%; animation: flop .7s cubic-bezier(.3, 1.4, .5, 1) both; }
+/* he falls asleep standing and tips over onto the mat: the lying figure starts as the standing one (head back where it was) and the
+   face turns the other way, so it stays upright the whole time. The numbers are the exact inverse of the wake-up's first frame. */
+.walker .lie { transform-box: view-box; transform-origin: 24px 79px; animation: flop .7s cubic-bezier(.3, 1.35, .5, 1) both; }
+.walker .sl-arms { animation: armsAway .5s ease-in both; }
+@keyframes armsAway { 0%, 20% { opacity: 1; } 100% { opacity: 0; } }
+.walker .sl-face { transform-box: view-box; transform-origin: 62px 66.5px; animation: faceFlop .7s cubic-bezier(.3, 1.35, .5, 1) both; }
 .walker .breath { transform-origin: 50% 100%; animation: breathe 3.4s ease-in-out infinite; }
 .walker .sl-head { transform-origin: 50% 100%; animation: headRest 3.4s ease-in-out infinite; }
 .walker .bubble { transform-origin: 10% 50%; animation: bubble 3.4s ease-in-out infinite; }
 .walker .snore { transform-origin: center; animation: snore 3.4s ease-in-out infinite; }
 .walker .sl-leg { transform-origin: 100% 50%; animation: legTwitch 6.8s ease-in-out infinite; }
-@keyframes flop { 0% { transform: rotate(-80deg) translateY(-10px); } 60% { transform: rotate(4deg); } 100% { transform: rotate(0); } }
+@keyframes flop { 0% { transform: rotate(-90deg) translate(30.5px, 12.5px); } 100% { transform: none; } }
+@keyframes faceFlop { 0% { transform: rotate(90deg); } 100% { transform: none; } }
 @keyframes breathe { 0%, 100% { transform: scaleY(1); } 45% { transform: scaleY(1.14); } }
 @keyframes headRest { 0%, 100% { transform: rotate(0); } 45% { transform: rotate(-2deg) translateY(-.6px); } }
 @keyframes bubble { 0%, 12% { transform: scale(.15); opacity: .2; } 45% { transform: scale(1.25); opacity: 1; } 55% { transform: scale(1.3); opacity: 1; } 56% { transform: scale(.15); opacity: 0; } 100% { transform: scale(.15); opacity: 0; } }
@@ -247,25 +259,35 @@ body {
 @keyframes hintIn { from { opacity: 0; transform: translateY(-6px); } to { opacity: 1; transform: none; } }
 .hint-in { animation: hintIn .3s ease-out; }
 
-/* ---- bed: it pops up, the figure flops in; waking up it springs out and the bed folds away ---- */
-.walker .bed { transform-box: fill-box; transform-origin: 50% 100%; }
-.walker .bed-in { animation: bedPop .45s cubic-bezier(.3, 1.5, .5, 1) both; }
-.walker .bed-out { animation: bedAway .45s ease-in .45s both; }
-@keyframes bedPop { from { transform: scale(.1) translateY(14px); opacity: 0; } to { transform: none; opacity: 1; } }
-@keyframes bedAway { to { transform: scale(.1) translateY(-4px) rotate(-6deg); opacity: 0; } }
+/* ---- the mat: it rolls out under him; waking up he springs off it and it rolls away ---- */
+.walker .mat { transform-box: fill-box; transform-origin: 50% 100%; }
+.walker .mat-in { animation: matPop .5s cubic-bezier(.3, 1.4, .5, 1) both; }
+.walker .mat-out { animation: matAway .4s ease-in .5s both; }
+@keyframes matPop { from { transform: scaleX(.1); opacity: 0; } to { transform: none; opacity: 1; } }
+@keyframes matAway { to { transform: scaleX(.1); opacity: 0; } }
 
 .walker .wake-fig { transform-box: view-box; transform-origin: 24px 79px; }
 .walker[data-view="wake"] .wake-fig { animation: wakeUp .9s both; }
 @keyframes wakeUp {
-  0%   { transform: translate(-26px, -8px) rotate(86deg); animation-timing-function: ease-in-out; }
-  30%  { transform: translate(-22px, -10px) rotate(52deg); animation-timing-function: cubic-bezier(.2, .7, .4, 1); }
+  0%   { transform: translate(-30.5px, -12.5px) rotate(90deg); animation-timing-function: ease-in-out; }
+  30%  { transform: translate(-26.5px, -14.5px) rotate(52deg); animation-timing-function: cubic-bezier(.2, .7, .4, 1); }
   52%  { transform: translate(-9px, -36px) rotate(12deg) scale(.96, 1.12); animation-timing-function: cubic-bezier(.6, 0, .8, .4); }
   78%  { transform: translate(0, 0) rotate(0) scale(1.14, .86); animation-timing-function: ease-out; }
   90%  { transform: scale(.98, 1.04); animation-timing-function: ease-in-out; }
   100% { transform: none; }
 }
-.walker[data-view="wake"] .arm-a { animation: wakeArmA .9s both; }
-.walker[data-view="wake"] .arm-b { animation: wakeArmB .9s both; }
+/* the face turns against the body, about the head's centre, so it is upright from the first frame */
+.walker[data-view="wake"] .face { transform-box: view-box; transform-origin: 24px 15.5px; animation: wakeFace .9s both; }
+@keyframes wakeFace {
+  0%   { transform: rotate(-90deg); animation-timing-function: ease-in-out; }
+  30%  { transform: rotate(-52deg); animation-timing-function: cubic-bezier(.2, .7, .4, 1); }
+  52%  { transform: rotate(-12deg); animation-timing-function: cubic-bezier(.6, 0, .8, .4); }
+  78%  { transform: rotate(0); animation-timing-function: ease-out; }
+  100% { transform: none; }
+}
+@keyframes armIn { from { opacity: 0; } to { opacity: 1; } }
+.walker[data-view="wake"] .arm-a { animation: wakeArmA .9s both, armIn .2s both; }
+.walker[data-view="wake"] .arm-b { animation: wakeArmB .9s both, armIn .2s both; }
 .walker[data-view="wake"] .leg-a { animation: wakeLegA .9s both; }
 .walker[data-view="wake"] .leg-b { animation: wakeLegB .9s both; }
 @keyframes wakeArmA { 0% { transform: rotate(-8deg); } 30% { transform: rotate(-70deg); } 52% { transform: rotate(-170deg); } 78% { transform: rotate(-24deg); } 100% { transform: rotate(0); } }
@@ -275,13 +297,10 @@ body {
 .walker[data-view="wake"] .m-smile, .walker[data-view="wake"] .m-o { display: none; }
 .walker[data-view="wake"] .m-wide { display: inline; }
 
-.walker .lamp-glow { animation: lampGlow 3.2s ease-in-out infinite; }
-@keyframes lampGlow { 0%, 100% { opacity: .22; } 50% { opacity: .4; } }
 
 /* Respect the visitor's motion setting: keep the page usable but stop decorative looping animation. */
 @media (prefers-reduced-motion: reduce) {
   .walker .eye,
-  .walker .lamp-glow,
   .ping-soft,
   .hint-in {
     animation: none !important;
@@ -291,12 +310,14 @@ body {
   }
 }
 
-/* sleeping scene: the moon and stars twinkle, the whole bed rises and falls with each slow breath */
+/* sleeping scene: the moon and stars twinkle and drift with each slow breath */
 .walker .star { transform-box: fill-box; transform-origin: center; animation: twinkle 2.8s ease-in-out infinite; }
 .walker .st2 { animation-delay: -.9s; }
 .walker .st3 { animation-delay: -1.7s; }
 @keyframes twinkle { 0%, 100% { transform: scale(.6) rotate(0); opacity: .55; } 50% { transform: scale(1.15) rotate(18deg); opacity: 1; } }
-.walker .night { transform-box: fill-box; animation: nightDrift 6.8s ease-in-out infinite; }
+.walker .night { transform-box: fill-box; animation: nightIn .7s ease-out .5s both, nightDrift 6.8s ease-in-out infinite; }
+@keyframes nightIn { from { opacity: 0; } to { opacity: 1; } }
+.walker[data-view="sleep"] .sh, .walker[data-view="wake"] .sh { opacity: 0; }
 @keyframes nightDrift { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-1.2px); } }
 
 /* ---- phone helpers ---- */
