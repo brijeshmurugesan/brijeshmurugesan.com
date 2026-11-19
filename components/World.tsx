@@ -28,8 +28,8 @@ const POND = { cx: 1500, cy: 520, rx: 120, ry: 80 };
 // scattered on purpose: different distances, different directions
 const spots: { id: SpotId; n: number; x: number; y: number; color: string }[] = [
   { id: "p1", n: 1, x: 480, y: 420, color: "#ef4444" },
-  { id: "p2", n: 2, x: 1300, y: 1100, color: "#7c4dff" },
-  { id: "p3", n: 3, x: 2050, y: 380, color: "#f59e0b" },
+  { id: "p3", n: 2, x: 2050, y: 380, color: "#7c3aed" }, // About me
+  { id: "p2", n: 3, x: 1300, y: 1100, color: "#f59e0b" }, // India
   { id: "p4", n: 4, x: 2350, y: 1010, color: "#3b82f6" },
   { id: "p5", n: 5, x: 3450, y: 650, color: "#22a06b" },
   { id: "p6", n: 6, x: 880, y: 1980, color: "#0f6b4f" },
@@ -56,16 +56,11 @@ const parks = [
   { x: 2200, y: 1850, w: 420, h: 280 },
 ];
 
-/** Pastel building families (fill, outline): terracotta, sage, sky, lavender, butter, rose, mint, peach. */
+/** Buildings stay neutral (fill, outline) so the vivid roads, parks and water carry the colour. */
 const BUILDING_FILL: [string, string][] = [
-  ["#f0bfae", "#d99a86"],
-  ["#c3dbb6", "#9fc08f"],
-  ["#bcd6f0", "#92b8dd"],
-  ["#d6c8f0", "#b4a2dc"],
-  ["#f7e08f", "#dcc060"],
-  ["#f2bfd2", "#dc97b2"],
-  ["#b6e4d8", "#8cc8b8"],
-  ["#f8cfa0", "#e0ae76"],
+  ["#e4dcbd", "#cfc6a2"],
+  ["#e8e1c6", "#cfc6a2"],
+  ["#ddd4b3", "#cfc6a2"],
 ];
 
 function Terrain() {
@@ -133,7 +128,7 @@ function Terrain() {
 
   return (
     <svg width={WORLD_W} height={WORLD_H} viewBox={`0 0 ${WORLD_W} ${WORLD_H}`} className="absolute left-0 top-0" aria-hidden="true">
-      <rect width={WORLD_W} height={WORLD_H} fill="#f6efd3" />
+      <rect width={WORLD_W} height={WORLD_H} fill="#efe8d2" />
       <g>
         <g transform={TILT}>
           {data.bp.map((d, k) => (
@@ -146,22 +141,22 @@ function Terrain() {
           {/* main road */}
           {MAIN_ROADS.map(([x1, y1, x2, y2], i) => (
             <g key={i}>
-              <line x1={x1} y1={y1} x2={x2} y2={y2} stroke="#e2b83f" strokeWidth={i === 0 ? 40 : 24} />
-              <line x1={x1} y1={y1} x2={x2} y2={y2} stroke={i === 0 ? "#f5d56b" : "#f8e29a"} strokeWidth={i === 0 ? 31 : 16} />
+              <line x1={x1} y1={y1} x2={x2} y2={y2} stroke="#f2a900" strokeWidth={i === 0 ? 40 : 24} />
+              <line x1={x1} y1={y1} x2={x2} y2={y2} stroke={i === 0 ? "#ffd43b" : "#ffe27a"} strokeWidth={i === 0 ? 31 : 16} />
             </g>
           ))}
 
           {/* parks + trees */}
           {parks.map((pk) => (
-            <rect key={pk.x + "-" + pk.y} x={pk.x} y={pk.y} width={pk.w} height={pk.h} rx="40" fill="#bfe2a2" stroke="#8fc271" strokeWidth="2.5" />
+            <rect key={pk.x + "-" + pk.y} x={pk.x} y={pk.y} width={pk.w} height={pk.h} rx="40" fill="#a8e07f" stroke="#6fbf48" strokeWidth="2.5" />
           ))}
-          <path d={data.treePath} fill="#7fc261" stroke="#5aa043" strokeWidth="1.5" />
+          <path d={data.treePath} fill="#4fbf3a" stroke="#2f9a28" strokeWidth="1.5" />
 
           {/* river */}
-          <path d={RIVER_D} fill="none" stroke="#6fa6dc" strokeWidth="66" strokeLinecap="round" />
-          <path d={RIVER_D} fill="none" stroke="#8dbdea" strokeWidth="54" strokeLinecap="round" />
-          <path d={RIVER_D} fill="none" stroke="#c9e1f6" strokeWidth="46" strokeLinecap="round" strokeDasharray="3 11" />
-          <ellipse cx={POND.cx} cy={POND.cy} rx={POND.rx} ry={POND.ry} fill="#8dbdea" stroke="#6fa6dc" strokeWidth="3" />
+          <path d={RIVER_D} fill="none" stroke="#2f8be0" strokeWidth="66" strokeLinecap="round" />
+          <path d={RIVER_D} fill="none" stroke="#4aa8f5" strokeWidth="54" strokeLinecap="round" />
+          <path d={RIVER_D} fill="none" stroke="#bfe4ff" strokeWidth="46" strokeLinecap="round" strokeDasharray="3 11" />
+          <ellipse cx={POND.cx} cy={POND.cy} rx={POND.rx} ry={POND.ry} fill="#4aa8f5" stroke="#2f8be0" strokeWidth="3" />
 
           {label(200, 305, "MAIN ST")}
           {label(2100, 780, "CAMPUS DR")}
@@ -180,6 +175,7 @@ function MapSvg({
   viewRef,
   player,
   big,
+  touch,
   labelFor,
   onPick,
 }: {
@@ -187,38 +183,44 @@ function MapSvg({
   viewRef?: React.Ref<SVGRectElement>;
   player?: { x: number; y: number };
   big?: boolean;
+  touch?: boolean;
   labelFor?: (n: number) => string;
   onPick?: (id: SpotId) => void;
 }) {
   return (
     <svg viewBox={`0 0 ${WORLD_W} ${WORLD_H}`} className="block h-full w-full" preserveAspectRatio={big ? "xMidYMid meet" : "none"} aria-hidden={big ? undefined : true}>
-      <rect width={WORLD_W} height={WORLD_H} fill="#f6efd3" />
+      <rect width={WORLD_W} height={WORLD_H} fill="#efe8d2" />
       <g transform={TILT}>
         {parks.map((pk) => (
-          <rect key={pk.x + "-" + pk.y} x={pk.x} y={pk.y} width={pk.w} height={pk.h} rx="40" fill="#bfe2a2" />
+          <rect key={pk.x + "-" + pk.y} x={pk.x} y={pk.y} width={pk.w} height={pk.h} rx="40" fill="#a8e07f" />
         ))}
         {MAIN_ROADS.map(([x1, y1, x2, y2], i) => (
-          <line key={i} x1={x1} y1={y1} x2={x2} y2={y2} stroke="#f5d56b" strokeWidth={i === 0 ? 62 : 44} />
+          <line key={i} x1={x1} y1={y1} x2={x2} y2={y2} stroke="#ffd43b" strokeWidth={i === 0 ? 62 : 44} />
         ))}
-        <path d={RIVER_D} fill="none" stroke="#8dbdea" strokeWidth="96" strokeLinecap="round" />
-        <ellipse cx={POND.cx} cy={POND.cy} rx={POND.rx} ry={POND.ry} fill="#8dbdea" />
+        <path d={RIVER_D} fill="none" stroke="#4aa8f5" strokeWidth="96" strokeLinecap="round" />
+        <ellipse cx={POND.cx} cy={POND.cy} rx={POND.rx} ry={POND.ry} fill="#4aa8f5" />
       </g>
       {viewRef && <rect ref={viewRef} fill="rgba(255,255,255,.35)" stroke="#1d1b16" strokeWidth="1.5" vectorEffect="non-scaling-stroke" />}
-      {spots.map((s) => (
-        <g
-          key={s.id}
-          onClick={onPick ? () => onPick(s.id) : undefined}
-          className={onPick ? "cursor-pointer" : undefined}
-          role={onPick ? "button" : undefined}
-          aria-label={onPick && labelFor ? labelFor(s.n) : undefined}
-        >
-          <circle cx={s.x} cy={s.y} r={big ? 130 : 110} fill={s.color} stroke="#fff" strokeWidth={big ? 28 : 30} />
-          <text x={s.x} y={s.y} dy="0.36em" textAnchor="middle" fontSize="150" fontWeight="800" fill="#fff" style={{ fontFamily: "var(--font-bricolage), sans-serif" }}>{s.n}</text>
-          {big && labelFor && (
-            <text x={s.x} y={s.y + (s.y > WORLD_H - 450 ? -180 : 240)} textAnchor="middle" fontSize="110" fill="#1d1b16" style={{ fontFamily: "var(--font-hand), sans-serif" }}>{labelFor(s.n)}</text>
-          )}
-        </g>
-      ))}
+      {spots.map((s) => {
+        const k = big && touch ? 1.55 : 1; // pins and labels grow on touch screens so they are easy to hit
+        const r = (big ? 130 : 110) * k;
+        return (
+          <g
+            key={s.id}
+            onClick={onPick ? () => onPick(s.id) : undefined}
+            className={onPick ? "cursor-pointer" : undefined}
+            role={onPick ? "button" : undefined}
+            aria-label={onPick && labelFor ? labelFor(s.n) : undefined}
+          >
+            {onPick && <circle cx={s.x} cy={s.y} r={Math.max(r, 300)} fill="transparent" />}
+            <circle cx={s.x} cy={s.y} r={r} fill={s.color} stroke="#fff" strokeWidth={(big ? 28 : 30) * k} />
+            <text x={s.x} y={s.y} dy="0.36em" textAnchor="middle" fontSize={150 * k} fontWeight="800" fill="#fff" style={{ fontFamily: "var(--font-bricolage), sans-serif" }}>{s.n}</text>
+            {big && labelFor && (
+              <text x={s.x} y={s.y + (s.y > WORLD_H - 450 ? -180 * k : 240 * k)} textAnchor="middle" fontSize={110 * k} fill="#1d1b16" style={{ fontFamily: "var(--font-hand), sans-serif" }}>{labelFor(s.n)}</text>
+            )}
+          </g>
+        );
+      })}
       {player && <circle cx={player.x} cy={player.y} r="80" fill="#e5484d" stroke="#1d1b16" strokeWidth="30" />}
       {dotRef && <circle ref={dotRef} r="80" fill="#e5484d" stroke="#1d1b16" strokeWidth="30" />}
     </svg>
@@ -578,10 +580,11 @@ function Intro({ onPlay }: { onPlay: () => void }) {
   return (
     <div
       data-ui
-      className={`absolute inset-0 z-[60] flex flex-col items-center justify-center bg-linear-to-br from-[#fff1b8]/80 via-paper/75 to-[#cfe6ff]/80 px-6 text-center backdrop-blur-md transition-opacity duration-500 ${leaving ? "pointer-events-none opacity-0" : "opacity-100"}`}
+      className={`absolute inset-0 z-[60] flex flex-col items-center justify-center bg-linear-to-br from-[#fff1b8]/80 via-paper/75 to-[#cfe6ff]/80 px-[max(1.5rem,env(safe-area-inset-left))] pt-[env(safe-area-inset-top)] text-center backdrop-blur-md transition-opacity duration-500 ${leaving ? "pointer-events-none opacity-0" : "opacity-100"}`}
       onPointerDown={(e) => e.stopPropagation()}
     >
-      <h1 className="font-display text-[clamp(3.2rem,11vw,6.5rem)] font-extrabold uppercase leading-[.88] tracking-tight text-ink [text-shadow:4px_4px_0_#f6c94a]">
+      <div className="flex min-h-0 flex-1 flex-col items-center justify-center">
+      <h1 className="font-display text-[clamp(2.2rem,min(11vw,17vh),6.5rem)] font-extrabold uppercase leading-[.88] tracking-tight text-ink [text-shadow:4px_4px_0_#f6c94a]">
         {hero.first}
         <br />
         {hero.last}
@@ -592,7 +595,7 @@ function Intro({ onPlay }: { onPlay: () => void }) {
         <span className="h-0.5 w-12 bg-ink-soft" />
       </div>
 
-      <div className="mt-12 flex h-20 w-full max-w-xs flex-col items-center justify-start max-sm:mt-8">
+      <div className="mt-12 flex h-20 w-full max-w-xs flex-col items-center justify-start max-sm:mt-8 short:mt-4">
         {!ready ? (
           <>
             <div className="h-6 w-full overflow-hidden rounded-full border-[2.5px] border-ink bg-white shadow-[3px_3px_0_#1d1b16]" role="progressbar" aria-valuenow={pct} aria-valuemin={0} aria-valuemax={100} aria-label="Loading">
@@ -615,7 +618,9 @@ function Intro({ onPlay }: { onPlay: () => void }) {
         )}
       </div>
 
-      <div className="absolute inset-x-0 bottom-6 flex flex-wrap items-center justify-center gap-3 px-4">
+      </div>
+
+      <div className="flex flex-wrap items-center justify-center gap-x-3 gap-y-2 px-2 pb-[max(1.5rem,env(safe-area-inset-bottom))] pt-3">
         <span className="text-xl text-ink">No time to explore my portfolio?</span>
         <a
           href={about.linkedin}
@@ -639,7 +644,7 @@ function Blank({ text, tall = false }: { text: string; tall?: boolean }) {
 }
 
 /** Soft card tints so panel content reads as colour-coded, not a wall of white. */
-const tints = ["bg-[#fde2dc]", "bg-[#dbeafe]", "bg-[#e4f6d8]", "bg-[#ece3fb]", "bg-[#fff0bf]", "bg-[#d9f3ea]"];
+const tints = ["bg-[#ffc9bf]", "bg-[#bcd9ff]", "bg-[#c3ecab]", "bg-[#dccdff]", "bg-[#ffe28a]", "bg-[#a9ebd5]"];
 
 const box =
   "border-[2.5px] border-ink bg-white shadow-[3px_3px_0_#1d1b16] transition-transform active:translate-x-[2px] active:translate-y-[2px] active:shadow-[1px_1px_0_#1d1b16]";
@@ -988,9 +993,9 @@ function Tape({ className = "" }: { className?: string }) {
 function Joystick({ joy, onStart, label }: { joy: { current: { x: number; y: number } }; onStart: () => void; label: string }) {
   const knob = useRef<HTMLDivElement>(null);
   const down = useRef<number | null>(null);
-  const R = 42;
   function set(e: React.PointerEvent<HTMLDivElement>) {
     const r = e.currentTarget.getBoundingClientRect();
+    const R = r.width * 0.36;
     let dx = e.clientX - (r.left + r.width / 2);
     let dy = e.clientY - (r.top + r.height / 2);
     const d = Math.hypot(dx, dy);
@@ -1035,7 +1040,7 @@ function Joystick({ joy, onStart, label }: { joy: { current: { x: number; y: num
       onPointerUp={(e) => { if (down.current === e.pointerId) end(); }}
       onPointerCancel={(e) => { if (down.current === e.pointerId) end(); }}
       onLostPointerCapture={(e) => { if (down.current === e.pointerId) end(); }}
-      className="relative h-[116px] w-[116px] touch-none select-none rounded-full border-[3px] border-ink bg-white/75 shadow-[3px_3px_0_#1d1b16] backdrop-blur-sm"
+      className="relative h-[116px] w-[116px] touch-none select-none rounded-full border-[3px] border-ink bg-white/80 shadow-[3px_3px_0_#1d1b16] short:h-[96px] short:w-[96px]"
     >
       <svg viewBox="0 0 116 116" className="pointer-events-none absolute inset-0 h-full w-full" aria-hidden="true">
         <g fill="none" stroke="#1d1b16" strokeWidth="3" strokeLinecap="round" strokeLinejoin="round" opacity=".45">
@@ -1047,7 +1052,7 @@ function Joystick({ joy, onStart, label }: { joy: { current: { x: number; y: num
       </svg>
       <div
         ref={knob}
-        className="pointer-events-none absolute left-1/2 top-1/2 -ml-[25px] -mt-[25px] h-[50px] w-[50px] rounded-full border-[3px] border-ink bg-[#f6c94a] shadow-[2px_2px_0_#1d1b16]"
+        className="pointer-events-none absolute left-1/2 top-1/2 -ml-[25px] -mt-[25px] h-[50px] w-[50px] short:-ml-[21px] short:-mt-[21px] short:h-[42px] short:w-[42px] rounded-full border-[3px] border-ink bg-[#f6c94a] shadow-[2px_2px_0_#1d1b16]"
       />
     </div>
   );
@@ -1102,6 +1107,10 @@ export default function World() {
   const [youAt, setYouAt] = useState(START);
   const [started, setStarted] = useState(false);
   const [touch, setTouch] = useState(false); // phones and tablets: no keyboard, no hover
+  const navRef = useRef<HTMLElement>(null);
+  const touchRef = useRef(false);
+  const swipe = useRef<{ x: number; y: number } | null>(null);
+  const [navEdge, setNavEdge] = useState({ l: false, r: false });
   const [moved, setMoved] = useState(false);
   const [hintOpen, setHintOpen] = useState(false); // the controls note: shows on start, fades after ~15s, "?" brings it back
   useEffect(() => {
@@ -1151,7 +1160,7 @@ export default function World() {
   </div>
     </>
   );
-  const placeName = (n: number) => (n === 4 ? "DECA" : n === 3 ? t.about : n === 2 ? "India" : n === 1 ? "Work" : `${t.place} ${n}`);
+  const placeName = (n: number) => (n === 4 ? "DECA" : n === 2 ? t.about : n === 3 ? "India" : n === 1 ? "Work" : `${t.place} ${n}`);
 
   useEffect(() => {
     photoRef.current = photoIdx;
@@ -1169,9 +1178,65 @@ export default function World() {
     document.documentElement.lang = lang;
   }, [lang]);
 
+  // Top-bar chips: fade the edges that have more chips behind them, and keep the chosen place's chip in view.
+  const measureNav = useCallback(() => {
+    const n = navRef.current;
+    if (!n) return;
+    const l = n.scrollLeft > 4;
+    const r = n.scrollLeft + n.clientWidth < n.scrollWidth - 4;
+    setNavEdge((e) => (e.l === l && e.r === r ? e : { l, r }));
+  }, []);
+  useEffect(() => {
+    measureNav();
+    window.addEventListener("resize", measureNav);
+    return () => window.removeEventListener("resize", measureNav);
+  }, [measureNav, touch, lang]);
+  useEffect(() => {
+    const n = navRef.current;
+    const el = n?.querySelector<HTMLElement>('[aria-pressed="true"]');
+    if (!n || !el) return;
+    const d = el.getBoundingClientRect().left - n.getBoundingClientRect().left;
+    n.scrollTo({ left: n.scrollLeft + d - (n.clientWidth - el.offsetWidth) / 2, behavior: "smooth" });
+  }, [route]);
+
+  // Zoom is limited to "the whole world fits" at the low end and 1.4x at the high end.
+  const clampZoom = useCallback((z: number) => {
+    const a = areaRef.current;
+    const fit = a ? Math.max(0.2, Math.min(a.clientWidth / WORLD_W, a.clientHeight / WORLD_H)) : 0.4;
+    return Math.min(1.4, Math.max(fit, z));
+  }, []);
+
+  // Mouse wheel and trackpad pinch zoom the map (ctrl+wheel is how browsers report a trackpad pinch).
+  useEffect(() => {
+    const a = areaRef.current;
+    if (!a) return;
+    const onWheel = (e: WheelEvent) => {
+      if (lockRef.current) return;
+      if ((e.target as HTMLElement).closest('[role="dialog"],[role="listbox"]')) return; // panels scroll normally
+      e.preventDefault();
+      zoomTarget.current = clampZoom(zoomTarget.current * Math.exp(-e.deltaY * (e.ctrlKey ? 0.012 : 0.0016)));
+    };
+    const noPageZoom = (e: Event) => e.preventDefault(); // Safari's own pinch-zoom of the whole page
+    a.addEventListener("wheel", onWheel, { passive: false });
+    a.addEventListener("gesturestart", noPageZoom);
+    a.addEventListener("gesturechange", noPageZoom);
+    return () => {
+      a.removeEventListener("wheel", onWheel);
+      a.removeEventListener("gesturestart", noPageZoom);
+      a.removeEventListener("gesturechange", noPageZoom);
+    };
+  }, [clampZoom]);
+
+  // The page is a fixed stage: if anything (a focus() call, a browser quirk) ever scrolls the document, snap it back.
+  useEffect(() => {
+    const back = () => { if (window.scrollX || window.scrollY) window.scrollTo(0, 0); };
+    window.addEventListener("scroll", back, { passive: true });
+    return () => window.removeEventListener("scroll", back);
+  }, []);
+
   useEffect(() => {
     const mq = window.matchMedia("(pointer: coarse)");
-    const f = () => setTouch(mq.matches);
+    const f = () => { touchRef.current = mq.matches; setTouch(mq.matches); };
     f();
     mq.addEventListener("change", f);
     return () => mq.removeEventListener("change", f);
@@ -1242,10 +1307,8 @@ export default function World() {
   }, []);
 
   const zoomBy = useCallback((f: number) => {
-    const a = areaRef.current;
-    const fit = a ? Math.max(0.2, Math.min(a.clientWidth / WORLD_W, a.clientHeight / WORLD_H)) : 0.4;
-    zoomTarget.current = Math.min(1.4, Math.max(fit, zoomTarget.current * f));
-  }, []);
+    zoomTarget.current = clampZoom(zoomTarget.current * f);
+  }, [clampZoom]);
 
   const home = useCallback(() => {
     zoomTarget.current = 1;
@@ -1273,6 +1336,40 @@ export default function World() {
     setLangOpen(false);
     routeRef.current = null;
     setRoute(null);
+  }, [openSpot]);
+
+  // Back button / back swipe: every open layer (panel, map, resume, photo) owns one history entry, so Back on a
+  // phone closes the top-most layer instead of leaving the site. Closing by hand pops the entries again.
+  const layers = (open ? 1 : 0) + (mapOpen ? 1 : 0) + (resumeOpen ? 1 : 0) + (photoIdx !== null ? 1 : 0);
+  const pushed = useRef(0);
+  const skipPops = useRef(0);
+  const mapRef = useRef(false);
+  useEffect(() => {
+    mapRef.current = mapOpen;
+  }, [mapOpen]);
+  useEffect(() => {
+    if (layers > pushed.current) {
+      for (let i = pushed.current; i < layers; i++) window.history.pushState({ layer: i + 1 }, "");
+      pushed.current = layers;
+    } else if (layers < pushed.current) {
+      const n = pushed.current - layers;
+      pushed.current = layers;
+      skipPops.current += 1; // the popstate caused by this very call is ours, not the user's
+      window.history.go(-n);
+    }
+  }, [layers]);
+  useEffect(() => {
+    const onPop = () => {
+      if (skipPops.current > 0) { skipPops.current -= 1; return; }
+      if (pushed.current === 0) return; // nothing of ours is open: let the browser go back normally
+      pushed.current -= 1;
+      if (photoRef.current !== null) setPhotoIdx(null);
+      else if (resumeRef.current) setResumeOpen(false);
+      else if (mapRef.current) setMapOpen(false);
+      else openSpot(null);
+    };
+    window.addEventListener("popstate", onPop);
+    return () => window.removeEventListener("popstate", onPop);
   }, [openSpot]);
 
   useEffect(() => {
@@ -1365,9 +1462,9 @@ export default function World() {
     let edgeUntil = 0;
     let lastMini = "";
 
-    function camAxis(player: number, view: number, size: number) {
+    function camAxis(player: number, view: number, size: number, focus = 0.5) {
       if (view >= size) return (size - view) / 2;
-      return Math.min(size - view, Math.max(0, player - view / 2));
+      return Math.min(size - view, Math.max(0, player - view * focus));
     }
 
     function tick(now: number) {
@@ -1427,7 +1524,7 @@ export default function World() {
       const vw = w / z;
       const vh = h / z;
       cam.current.x += (camAxis(p.x, vw, WORLD_W) - cam.current.x) * ease;
-      cam.current.y += (camAxis(p.y, vh, WORLD_H) - cam.current.y) * ease;
+      cam.current.y += (camAxis(p.y, vh, WORLD_H, touchRef.current ? 0.56 : 0.5) - cam.current.y) * ease;
 
       const wt = `scale(${z}) translate3d(${-cam.current.x}px, ${-cam.current.y}px, 0)`;
       if (wt !== lastWorldT) { world!.style.transform = wt; lastWorldT = wt; }
@@ -1527,9 +1624,35 @@ export default function World() {
     };
   }, [openSpot, closeAll, toggleFollow]);
 
+  // Two fingers on the map pinch-zoom it. Fingers on buttons, the joystick or a panel never count.
+  const fingers = useRef(new Map<number, { x: number; y: number }>());
+  const pinch = useRef<{ d: number; z: number } | null>(null);
+  const spread = () => {
+    const [a, b] = [...fingers.current.values()];
+    return Math.hypot(a.x - b.x, a.y - b.y);
+  };
+
   function onPointerDown(e: React.PointerEvent<HTMLDivElement>) {
+    const el = e.target as HTMLElement;
     // close the language list when pressing the map, but not when pressing inside the UI
-    if (!(e.target as HTMLElement).closest("[data-ui]")) setLangOpen(false);
+    if (!el.closest("[data-ui]")) setLangOpen(false);
+    if (e.pointerType === "touch" && !lockRef.current && !el.closest("[data-ui],[role=dialog]")) {
+      fingers.current.set(e.pointerId, { x: e.clientX, y: e.clientY });
+      if (fingers.current.size === 2) pinch.current = { d: Math.max(1, spread()), z: zoomTarget.current };
+    }
+  }
+
+  function onPointerMove(e: React.PointerEvent<HTMLDivElement>) {
+    const f = fingers.current.get(e.pointerId);
+    if (!f) return;
+    f.x = e.clientX;
+    f.y = e.clientY;
+    if (pinch.current && fingers.current.size >= 2) zoomTarget.current = clampZoom(pinch.current.z * (spread() / pinch.current.d));
+  }
+
+  function onPointerEnd(e: React.PointerEvent<HTMLDivElement>) {
+    if (!fingers.current.delete(e.pointerId)) return;
+    if (fingers.current.size < 2) pinch.current = null;
   }
 
   const current = open ? spots.find((s) => s.id === open) : null;
@@ -1537,11 +1660,72 @@ export default function World() {
 
   const barBtn = `flex h-11 items-center justify-center gap-2 rounded-lg px-3.5 text-lg ${box}`;
 
+  const backLabel = touch ? t.back.replace(/\s*\(Esc\)/, "") : t.back; // "(Esc)" means nothing on a touch screen
+
+  const bannerEl = routeSpot ? (
+    <div
+      data-ui
+      data-part="banner"
+      className={
+        touch
+          ? "pointer-events-auto relative flex w-full max-w-md items-center gap-2 bg-[#f6c94a] py-2 pl-3 pr-2 shadow-[2px_6px_14px_rgba(29,27,22,.3)] sm:w-fit"
+          : "absolute inset-x-0 mx-auto top-[calc(var(--pad-t)+var(--hdr-h)+0.75rem)] z-10 flex w-max max-w-[calc(100vw-1.5rem)] items-center gap-3 bg-[#f6c94a] py-2.5 pl-3 pr-2 shadow-[2px_6px_14px_rgba(29,27,22,.3)] max-sm:mx-3 max-sm:w-auto max-sm:max-w-none max-sm:gap-2"
+      }
+    >
+      <Tape className="-top-2 left-1/2 h-3 w-10 -translate-x-1/2 rotate-[3deg]" />
+      <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-md border-2 border-ink text-sm font-bold text-white" style={{ background: routeSpot.color }}>{routeSpot.n}</span>
+      <span ref={routeArrowRef} className="inline-block text-xl font-bold leading-none" aria-hidden="true">↑</span>
+      <div className="min-w-0 leading-tight">
+        <div className="text-lg font-bold">{placeName(routeSpot.n)} · <span ref={routeDistRef} /> {t.steps}</div>
+        {!touch && <div className="text-base text-ink">{t.dirHint}</div>}
+      </div>
+      <button
+        type="button"
+        onClick={() => teleport(routeSpot.id)}
+        className={`rounded-lg border-2 border-ink bg-white font-bold hover:bg-ink hover:text-white ${touch ? "ml-auto h-11 px-3 text-base" : "px-3 py-1 text-sm max-sm:ml-auto max-sm:h-11 max-sm:text-base"}`}
+      >
+        {t.teleport}
+      </button>
+      <button
+        type="button"
+        onClick={() => showRoute(null)}
+        aria-label={t.close}
+        className={`flex shrink-0 items-center justify-center rounded-lg font-bold hover:bg-black/10 ${touch ? "h-11 w-11" : "h-7 w-7 max-sm:h-11 max-sm:w-11"}`}
+      >
+        ✕
+      </button>
+    </div>
+  ) : null;
+
+  const miniEl = (
+    <div
+      data-ui
+      data-part="minimap"
+      role="button"
+      tabIndex={0}
+      aria-label={t.minimap}
+      onPointerDown={(e) => {
+        e.stopPropagation();
+        setYouAt({ ...pos.current });
+        setMapOpen(true);
+      }}
+      onKeyDown={(e) => { if (e.key === "Enter") { setYouAt({ ...pos.current }); setMapOpen(true); } }}
+      className={`cursor-pointer overflow-hidden rounded-xl ${touch ? "pointer-events-auto relative shrink-0" : "absolute bottom-[calc(var(--pad-b)+3rem)] left-(--pad-l) z-10"} ${box} ${still}`}
+      style={touch ? { width: "clamp(96px, 34vw, 140px)", aspectRatio: `${MINI_W + 5} / ${MINI_H + 5}` } : { width: MINI_W + 5, height: MINI_H + 5 }}
+    >
+      <MapSvg dotRef={miniDotRef} viewRef={miniViewRef} />
+    </div>
+  );
+
+
   return (
     <div
       ref={areaRef}
       onPointerDown={onPointerDown}
-      className="fixed inset-0 touch-none overflow-hidden bg-paper font-body"
+      onPointerMove={onPointerMove}
+      onPointerUp={onPointerEnd}
+      onPointerCancel={onPointerEnd}
+      className="game-ui stage fixed inset-0 touch-none select-none bg-paper font-body"
     >
       <div
         ref={worldRef}
@@ -1590,7 +1774,7 @@ export default function World() {
                 <Tape className="-top-1.5 left-1/2 h-2.5 w-7 -translate-x-1/2 rotate-[-4deg]" />
                 {placeName(s.n)}
               </span>
-              <span className={`mt-1 block text-base leading-none text-ink transition-opacity ${isActive ? "opacity-100" : "opacity-0"}`}>
+              <span className={`mt-1 block text-base leading-none text-ink transition-opacity ${isActive && !touch ? "opacity-100" : "opacity-0"}`}>
                 {t.pressE}
               </span>
             </button>
@@ -1618,10 +1802,20 @@ export default function World() {
       {/* top bar */}
       <header
         data-ui
-        className={`absolute left-3 right-3 top-3 z-10 flex h-12 items-center justify-between gap-3 rounded-xl px-3 sm:left-4 sm:right-4 sm:top-4 sm:px-4 ${box} ${still} bg-linear-to-r from-[#fff1b8] via-[#fffdf6] to-[#cfe6ff]`}
+        data-part="header"
+        className={`absolute left-(--pad-l) right-(--pad-r) top-(--pad-t) z-10 flex h-(--hdr-h) items-center justify-between gap-3 rounded-xl px-2 sm:px-4 ${box} ${still} bg-linear-to-r from-[#ffe58a] via-[#fffdf6] to-[#a9d4ff]`}
       >
         <span className="shrink-0 truncate font-display text-lg font-extrabold tracking-tight max-sm:hidden">{hero.first} {hero.last}</span>
-        <nav aria-label="Places" className="flex min-w-0 items-center gap-1.5 overflow-x-auto py-1 pr-1 max-sm:w-full">
+        <nav
+          ref={navRef}
+          aria-label="Places"
+          onScroll={measureNav}
+          className="no-scrollbar flex min-w-0 snap-x snap-proximity items-center gap-1.5 overflow-x-auto overscroll-x-contain py-1 pr-1 max-sm:w-full"
+          style={{
+            WebkitMaskImage: `linear-gradient(to right, ${navEdge.l ? "transparent" : "#000"} 0, #000 22px, #000 calc(100% - 22px), ${navEdge.r ? "transparent" : "#000"} 100%)`,
+            maskImage: `linear-gradient(to right, ${navEdge.l ? "transparent" : "#000"} 0, #000 22px, #000 calc(100% - 22px), ${navEdge.r ? "transparent" : "#000"} 100%)`,
+          }}
+        >
           {spots.map((sp) => (
             <button
               key={sp.id}
@@ -1630,9 +1824,9 @@ export default function World() {
               onDoubleClick={() => teleport(sp.id)}
               title={t.topic}
               aria-pressed={route === sp.id}
-              className={`flex shrink-0 items-center gap-1.5 rounded-lg px-1.5 py-1 text-base max-sm:min-h-9 transition-colors hover:bg-paper-deep ${route === sp.id ? "bg-paper-deep" : ""}`}
+              className={`flex shrink-0 snap-start items-center gap-1.5 rounded-lg text-base transition-colors hover:bg-paper-deep ${touch ? "h-11 px-2.5" : "px-1.5 py-1 max-sm:min-h-11"} ${route === sp.id ? "bg-paper-deep" : ""}`}
             >
-              <span className="flex h-6 w-6 items-center justify-center rounded-md border-2 border-ink text-xs font-bold text-white" style={{ background: sp.color }}>{sp.n}</span>
+              <span className={`flex items-center justify-center rounded-md border-2 border-ink font-bold text-white ${touch ? "h-7 w-7 text-sm" : "h-6 w-6 text-xs"}`} style={{ background: sp.color }}>{sp.n}</span>
               {sp.n === 1 || sp.n === 2 || sp.n === 3 || sp.n === 4 ? <span>{placeName(sp.n)}</span> : null}
             </button>
           ))}
@@ -1644,7 +1838,7 @@ export default function World() {
               rel="noopener noreferrer"
               aria-label={l.name === "LinkedIn" ? t.linkedin : l.name}
               title={l.name}
-              className={`group ml-1 flex shrink-0 items-center gap-1.5 rounded-lg border-2 max-sm:hidden border-ink px-2 py-0.5 text-base font-bold transition-colors ${l.name === "LinkedIn" ? "bg-[#0A66C2] text-white hover:bg-[#004182]" : "bg-white text-ink hover:bg-paper-deep"}`}
+              className={`group ml-1 flex shrink-0 items-center gap-1.5 rounded-lg border-2 max-sm:hidden border-ink text-base font-bold transition-colors ${touch ? "h-11 min-w-11 justify-center px-2" : "px-2 py-0.5"} ${l.name === "LinkedIn" ? "bg-[#0A66C2] text-white hover:bg-[#004182]" : "bg-white text-ink hover:bg-paper-deep"}`}
             >
               <svg viewBox="0 0 24 24" className="h-6 w-6 transition-transform duration-300 group-hover:-rotate-6 group-hover:scale-125" aria-hidden="true">
                 {l.icon}
@@ -1655,34 +1849,29 @@ export default function World() {
         </nav>
       </header>
 
-      {/* directions sticky note */}
-      {routeSpot && (
-        <div
-          data-ui
-          className="absolute inset-x-0 mx-auto top-[4.5rem] z-10 flex w-max max-w-[calc(100vw-1.5rem)] items-center gap-3 bg-[#f6c94a] py-2.5 pl-3 pr-2 shadow-[2px_6px_14px_rgba(29,27,22,.3)] max-sm:mx-3 max-sm:w-auto max-sm:max-w-none max-sm:gap-2 sm:top-[5.5rem]"
-        >
-          <Tape className="-top-2 left-1/2 h-3 w-10 -translate-x-1/2 rotate-[3deg]" />
-          <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-md border-2 border-ink text-sm font-bold text-white" style={{ background: routeSpot.color }}>{routeSpot.n}</span>
-          <span ref={routeArrowRef} className="inline-block text-xl font-bold leading-none" aria-hidden="true">↑</span>
-          <div className="leading-tight">
-            <div className="text-lg font-bold">{placeName(routeSpot.n)} · <span ref={routeDistRef} /> {t.steps}</div>
-            {!touch && <div className="text-base text-ink">{t.dirHint}</div>}
-          </div>
-          <button type="button" onClick={() => teleport(routeSpot.id)} className="rounded-lg border-2 border-ink bg-white px-3 py-1 text-sm font-bold hover:bg-ink hover:text-white max-sm:ml-auto max-sm:h-10 max-sm:text-base">{t.teleport}</button>
-          <button type="button" onClick={() => showRoute(null)} aria-label={t.close} className="flex h-7 w-7 items-center justify-center rounded-lg font-bold hover:bg-black/10 max-sm:h-10 max-sm:w-10">✕</button>
+      {/* directions note + minimap: stacked under the top bar on touch so they can never overlap each other */}
+      {touch ? (
+        <div className="pointer-events-none absolute left-(--pad-l) right-(--pad-r) top-[calc(var(--pad-t)+var(--hdr-h)+0.625rem)] z-10 flex flex-col items-start gap-2.5">
+          {bannerEl}
+          {miniEl}
         </div>
+      ) : (
+        <>
+          {bannerEl}
+          {miniEl}
+        </>
       )}
 
       {/* zoom controls */}
-      <div data-ui className={`absolute left-3 top-[4.5rem] z-10 flex-col gap-2.5 sm:left-4 sm:top-[5.5rem] ${touch ? "hidden" : "flex"}`}>
-        <button type="button" onClick={() => zoomBy(1.3)} aria-label={t.zoomIn} className={`flex h-11 w-11 items-center justify-center rounded-lg ${box} !bg-[#c6efd2]`}>
+      <div data-ui className={`absolute left-(--pad-l) top-[calc(var(--pad-t)+var(--hdr-h)+0.75rem)] z-10 flex-col gap-2.5 ${touch ? "hidden" : "flex"}`}>
+        <button type="button" onClick={() => zoomBy(1.3)} aria-label={t.zoomIn} className={`flex h-11 w-11 items-center justify-center rounded-lg ${box} !bg-[#8fe3ac]`}>
           <svg viewBox="0 0 24 24" className="h-6 w-6" aria-hidden="true"><path d="M12 4 V20 M4 12 H20" stroke="#1d1b16" strokeWidth="4" strokeLinecap="round" /></svg>
         </button>
-        <button type="button" onClick={() => zoomBy(1 / 1.3)} aria-label={t.zoomOut} className={`flex h-11 w-11 items-center justify-center rounded-lg ${box} !bg-[#fcd0cf]`}>
+        <button type="button" onClick={() => zoomBy(1 / 1.3)} aria-label={t.zoomOut} className={`flex h-11 w-11 items-center justify-center rounded-lg ${box} !bg-[#ff9d9a]`}>
           <svg viewBox="0 0 24 24" className="h-6 w-6" aria-hidden="true"><path d="M4 12 H20" stroke="#1d1b16" strokeWidth="4" strokeLinecap="round" /></svg>
         </button>
         <div className="group relative">
-          <button type="button" onClick={home} aria-label={t.home} className={`flex h-11 w-11 items-center justify-center rounded-lg ${box} !bg-[#cfe3ff]`}>
+          <button type="button" onClick={home} aria-label={t.home} className={`flex h-11 w-11 items-center justify-center rounded-lg ${box} !bg-[#9cc8ff]`}>
             <svg viewBox="0 0 24 24" className="h-6 w-6" aria-hidden="true"><path d="M3.5 11.5 L12 4 L20.5 11.5 M6 10 V20 H10.5 V14 H13.5 V20 H18 V10" fill="none" stroke="#1d1b16" strokeWidth="2.6" strokeLinecap="round" strokeLinejoin="round" /></svg>
           </button>
           <span className="pointer-events-none absolute left-14 top-1/2 hidden -translate-y-1/2 rotate-[-2deg] whitespace-nowrap bg-[#f6c94a] px-3 py-1.5 text-base shadow-[1px_4px_8px_rgba(29,27,22,.3)] group-hover:block">
@@ -1705,27 +1894,9 @@ export default function World() {
         </button>
       </div>
 
-      {/* minimap */}
-      <div
-        data-ui
-        role="button"
-        tabIndex={0}
-        aria-label={t.minimap}
-        onPointerDown={(e) => {
-          e.stopPropagation();
-          setYouAt({ ...pos.current });
-          setMapOpen(true);
-        }}
-        onKeyDown={(e) => { if (e.key === "Enter") { setYouAt({ ...pos.current }); setMapOpen(true); } }}
-        className={`absolute left-3 z-10 cursor-pointer overflow-hidden rounded-xl transition-[top] duration-300 sm:left-4 ${touch ? (routeSpot ? "top-[9rem]" : "top-[4.5rem]") : "bottom-[4.5rem] sm:bottom-16"} ${box} ${still}`}
-        style={touch ? { width: 140, height: Math.round((140 * (MINI_H + 5)) / (MINI_W + 5)) } : { width: MINI_W + 5, height: MINI_H + 5 }}
-      >
-        <MapSvg dotRef={miniDotRef} viewRef={miniViewRef} />
-      </div>
-
       {/* hint */}
       {!touch && hintOpen && (
-        <p className={`hint-in pointer-events-none absolute right-4 z-[9] hidden transition-[top] duration-300 ${routeSpot ? "top-[9.5rem]" : "top-[5.5rem]"} max-w-[16rem] bg-[#f6c94a] px-3.5 py-2.5 text-lg leading-snug text-ink shadow-[2px_6px_14px_rgba(29,27,22,.3)] sm:block`}>
+        <p className={`hint-in pointer-events-none absolute right-(--pad-r) z-[9] hidden transition-[top] duration-300 ${routeSpot ? "top-[9.5rem]" : "top-[5.5rem]"} max-w-[16rem] bg-[#f6c94a] px-3.5 py-2.5 text-lg leading-snug text-ink shadow-[2px_6px_14px_rgba(29,27,22,.3)] sm:block`}>
           <Tape className="-top-2 left-1/2 h-3 w-10 -translate-x-1/2 rotate-[3deg]" />
           {t.hint}
         </p>
@@ -1735,9 +1906,9 @@ export default function World() {
       {/* touch: thumbstick + one big action button */}
       {touch && started && (
         <>
-          <div data-ui className="absolute bottom-5 left-4 z-10 flex flex-col items-start gap-3">
+          <div data-ui data-part="stick" className="absolute bottom-[calc(var(--pad-b)+0.5rem)] left-(--pad-l) z-10 flex flex-col items-start gap-3">
             {!moved && !open && (
-              <p className="relative max-w-[13rem] bg-[#f6c94a] px-3 py-2 text-lg leading-snug text-ink shadow-[1px_4px_8px_rgba(29,27,22,.3)]">
+              <p data-part="hint" className="relative max-w-[clamp(9rem,calc(100vw-12.5rem),13rem)] bg-[#f6c94a] px-3 py-2 text-lg leading-snug text-ink shadow-[1px_4px_8px_rgba(29,27,22,.3)] short:hidden">
                 <Tape className="-top-1.5 left-4 h-2.5 w-7 rotate-[-4deg]" />
                 {t.touchHint}
               </p>
@@ -1747,12 +1918,12 @@ export default function World() {
         </>
       )}
 
-      <div data-ui className={`absolute bottom-3 right-3 z-10 flex items-end gap-2.5 sm:bottom-4 sm:right-4 ${touch ? "flex-col" : "flex-wrap justify-end"}`}>
+      <div data-ui data-part="actions" className={`absolute bottom-(--pad-b) right-(--pad-r) z-10 flex items-end gap-2.5 ${touch ? "flex-col" : "flex-wrap justify-end"}`}>
         {touch && active && !open && !mapOpen && started && (
           <button
             type="button"
             onClick={() => openSpot(active)}
-            className="ping-soft flex h-14 items-center gap-2 rounded-xl border-[3px] border-ink bg-[#f6c94a] px-5 font-display text-xl font-extrabold shadow-[4px_4px_0_#1d1b16] active:translate-x-0.5 active:translate-y-0.5 active:shadow-[2px_2px_0_#1d1b16]"
+            className="ping-soft flex h-14 items-center gap-2 rounded-xl border-[3px] border-ink bg-[#f6c94a] px-5 font-display text-xl font-extrabold max-[380px]:px-4 max-[380px]:text-lg shadow-[4px_4px_0_#1d1b16] active:translate-x-0.5 active:translate-y-0.5 active:shadow-[2px_2px_0_#1d1b16]"
           >
             {t.open} · {placeName(spots.find((q) => q.id === active)?.n ?? 0)}
           </button>
@@ -1762,7 +1933,7 @@ export default function World() {
           type="button"
           onClick={toggleFollow}
           aria-pressed={follow}
-          className={`${barBtn} ${follow ? "!bg-[#f6c94a]" : "!bg-[#c6efd2]"}`}
+          className={`${barBtn} ${follow ? "!bg-[#f6c94a]" : "!bg-[#8fe3ac]"}`}
         >
           <svg viewBox="0 0 24 24" className="h-5 w-5" aria-hidden="true"><path d="M5 3 L5 18 L9 14 L12 21 L14.5 20 L11.5 13 L17 13 Z" fill="#1d1b16" /></svg>
           <span className="hidden md:inline">{t.follow}</span>
@@ -1775,7 +1946,7 @@ export default function World() {
           onClick={toggleFullscreen}
           aria-label={isFull ? t.exitFull : t.full}
           title={isFull ? t.exitFull : t.full}
-          className={`${barBtn} w-11 !px-0 !bg-[#e2d9fb]`}
+          className={`${barBtn} w-11 !px-0 !bg-[#c9b6ff]`}
         >
           <svg viewBox="0 0 24 24" className="h-5 w-5" aria-hidden="true">
             {isFull ? (
@@ -1789,7 +1960,7 @@ export default function World() {
         <button
           type="button"
           onClick={() => { setYouAt({ ...pos.current }); setMapOpen(true); }}
-          className={`${barBtn} !bg-[#ffd9b0]`}
+          className={`${barBtn} !bg-[#ffc487]`}
         >
           {t.map}
         </button>
@@ -1800,7 +1971,7 @@ export default function World() {
             aria-expanded={langOpen}
             aria-haspopup="listbox"
             aria-label={t.language}
-            className={`${barBtn} !bg-[#bcd3f5]`}
+            className={`${barBtn} !bg-[#9cc8ff]`}
           >
             <svg viewBox="0 0 24 24" className="h-5 w-5" aria-hidden="true"><g fill="none" stroke="#1d1b16" strokeWidth="2.2" strokeLinecap="round"><circle cx="12" cy="12" r="8.5" /><path d="M3.5 12 H20.5 M12 3.5 C8 8 8 16 12 20.5 M12 3.5 C16 8 16 16 12 20.5" /></g></svg>
             <span className="text-base uppercase">{lang}</span>
@@ -1809,14 +1980,14 @@ export default function World() {
             <ul
               role="listbox"
               aria-label={t.language}
-              className={`absolute bottom-full right-0 mb-3 grid w-56 grid-cols-1 gap-0.5 rounded-xl p-1.5 ${box} ${still}`}
+              className={`absolute bottom-full right-0 mb-3 grid lang-list w-56 grid-cols-1 gap-0.5 overflow-y-auto overscroll-contain rounded-xl p-1.5 short:w-[min(22rem,calc(100vw-2rem))] short:grid-cols-2 ${box} ${still}`}
             >
               {langs.map((l) => (
                 <li key={l.code} role="option" aria-selected={l.code === lang}>
                   <button
                     type="button"
                     onClick={() => { setLang(l.code); setLangOpen(false); }}
-                    className={`flex w-full items-center justify-between rounded-lg px-3 py-1.5 text-left text-lg hover:bg-paper-deep ${l.code === lang ? "bg-[#f6c94a]" : ""}`}
+                    className={`flex w-full items-center justify-between rounded-lg px-3 text-left text-lg hover:bg-paper-deep ${touch ? "min-h-11 py-1" : "py-1.5"} ${l.code === lang ? "bg-[#f6c94a]" : ""}`}
                   >
                     {l.name}
                     <span className="text-base uppercase text-ink-soft">{l.code}</span>
@@ -1831,7 +2002,7 @@ export default function World() {
       {/* place panel */}
       {current && (
         <div
-          className="absolute inset-0 z-20 flex items-center justify-center bg-ink/30 p-4 backdrop-blur-[2px] max-sm:p-0"
+          className={`absolute inset-0 z-20 flex items-center justify-center bg-ink/30 p-4 max-sm:p-0 short:p-0 ${touch ? "" : "backdrop-blur-[2px]"}`}
           onPointerDown={(e) => { e.stopPropagation(); if (e.target === e.currentTarget) openSpot(null); }}
         >
           <div
@@ -1840,9 +2011,9 @@ export default function World() {
             tabIndex={-1}
             autoFocus
             aria-label={placeName(current.n)}
-            className={`relative max-h-full w-full select-text outline-none ${current.id === "p4" || current.id === "p2" || current.id === "p1" ? "max-w-3xl" : "max-w-lg"} overflow-auto rounded-2xl border-[2.5px] border-ink bg-paper p-6 shadow-[6px_6px_0_#1d1b16] sm:p-8 max-sm:h-full max-sm:max-w-none max-sm:rounded-none max-sm:border-0 max-sm:p-4 max-sm:shadow-none`}
+            className={`relative max-h-full w-full select-text outline-none ${current.id === "p4" || current.id === "p2" || current.id === "p1" ? "max-w-3xl" : "max-w-lg"} overscroll-contain overflow-auto rounded-2xl border-[2.5px] border-ink bg-paper p-6 shadow-[6px_6px_0_#1d1b16] sm:p-8 panel-safe max-sm:h-full max-sm:max-w-none max-sm:rounded-none max-sm:border-0 max-sm:shadow-none short:h-full short:max-w-none short:rounded-none short:border-0 short:shadow-none`}
           >
-            <button type="button" onClick={() => openSpot(null)} className={`sticky top-0 z-10 mb-3 ml-auto flex h-11 w-fit items-center rounded-lg px-4 text-lg font-bold sm:hidden ${box}`}>✕ {t.close}</button>
+            <button type="button" onClick={() => openSpot(null)} className={`sticky top-[env(safe-area-inset-top,0px)] z-10 mb-3 ml-auto flex h-11 w-fit items-center rounded-lg px-4 text-lg font-bold ${touch ? "" : "sm:hidden"} ${box}`}>✕ {t.close}</button>
             <Tape className="-top-3 left-8 h-5 w-14 rotate-[-3deg] max-sm:hidden" />
             <div className="-mx-2 flex items-center gap-3 rounded-xl border-2 border-ink px-3 py-2" style={{ background: `${current.color}26`, boxShadow: `3px 3px 0 ${current.color}` }}>
               <span className="flex h-9 w-9 items-center justify-center rounded-lg border-2 border-ink text-base font-bold text-white" style={{ background: current.color }}>{current.n}</span>
@@ -1850,7 +2021,7 @@ export default function World() {
             </div>
             {current.id === "p4" ? <DecaPanel t={t} onPhoto={(i) => { setGal("deca"); setPhotoIdx(i); }} /> : current.id === "p1" ? <ProPanel lang={lang} onResume={() => setResumeOpen(true)} /> : current.id === "p3" ? aboutBody : current.id === "p2" ? <HomePanel t={t} lang={lang} onPhoto={(i) => { setGal("home"); setPhotoIdx(i); }} /> : <div className="mt-5"><Blank text={t.blank} /></div>}
             <button type="button" onClick={() => openSpot(null)} className={`mt-7 rounded-lg px-4 py-1.5 text-lg font-bold ${box}`}>
-              {t.back}
+              {backLabel}
             </button>
           </div>
         </div>
@@ -1859,7 +2030,7 @@ export default function World() {
       {/* resume viewer */}
       {resumeOpen && (
         <div
-          className="absolute inset-0 z-40 flex items-center justify-center bg-ink/85 p-3 sm:p-6"
+          className="overlay-safe absolute inset-0 z-40 flex items-center justify-center bg-ink/85"
           onPointerDown={(e) => { e.stopPropagation(); if (e.target === e.currentTarget) setResumeOpen(false); }}
         >
           <div role="dialog" aria-modal="true" aria-label={resumeCopy[lang].title} className="flex max-h-full w-full max-w-3xl flex-col gap-3">
@@ -1884,8 +2055,24 @@ export default function World() {
       {/* photo viewer */}
       {photoIdx !== null && (
         <div
-          className="absolute inset-0 z-40 flex items-center justify-center bg-ink/85 p-4"
-          onPointerDown={(e) => { e.stopPropagation(); if (e.target === e.currentTarget) setPhotoIdx(null); }}
+          className="overlay-safe absolute inset-0 z-40 flex items-center justify-center bg-ink/85"
+          onPointerDown={(e) => {
+            e.stopPropagation();
+            if (e.target === e.currentTarget) setPhotoIdx(null);
+            swipe.current = { x: e.clientX, y: e.clientY };
+          }}
+          onPointerUp={(e) => {
+            const from = swipe.current;
+            swipe.current = null;
+            if (!from) return;
+            const dx = e.clientX - from.x;
+            const dy = e.clientY - from.y;
+            // a quick horizontal flick moves through the photos
+            if (Math.abs(dx) > 48 && Math.abs(dx) > Math.abs(dy) * 1.5) {
+              setPhotoIdx((i) => (i === null ? i : (i + (dx < 0 ? 1 : pics.length - 1)) % pics.length));
+            }
+          }}
+          onPointerCancel={() => { swipe.current = null; }}
         >
           <div role="dialog" aria-modal="true" aria-label={pics[photoIdx].alt} className="relative flex max-h-full max-w-full flex-col items-center gap-3">
             {/* eslint-disable-next-line @next/next/no-img-element */}
@@ -1893,7 +2080,8 @@ export default function World() {
               src={`/${gal}/photo-${pics[photoIdx].n}.jpg`}
               alt={pics[photoIdx].alt}
               decoding="async"
-              className="max-h-[78vh] max-w-full rounded-lg border-[3px] border-white object-contain shadow-[6px_6px_0_rgba(0,0,0,.35)]"
+              draggable={false}
+              className="lb-img max-w-full select-none rounded-lg border-[3px] border-white object-contain shadow-[6px_6px_0_rgba(0,0,0,.35)]"
             />
             <div className="flex gap-2.5">
               <button type="button" aria-label={t.prevPhoto} onClick={() => setPhotoIdx((i) => (i === null ? i : (i + pics.length - 1) % pics.length))} className={`flex h-11 w-11 items-center justify-center rounded-lg text-xl font-bold ${box}`}>←</button>
@@ -1907,26 +2095,38 @@ export default function World() {
       {/* big map */}
       {mapOpen && (
         <div
-          className="absolute inset-0 z-20 flex items-center justify-center bg-ink/30 p-4 backdrop-blur-[2px] max-sm:p-0"
+          className={`absolute inset-0 z-20 flex items-center justify-center bg-ink/30 p-4 max-sm:p-0 short:p-0 ${touch ? "" : "backdrop-blur-[2px]"}`}
           onPointerDown={(e) => { e.stopPropagation(); if (e.target === e.currentTarget) setMapOpen(false); }}
         >
           <div
             role="dialog"
             aria-modal="true"
             aria-label={t.map}
-            className="relative flex max-h-full w-full max-w-4xl flex-col gap-3 overflow-auto rounded-2xl border-[2.5px] border-ink bg-paper p-4 shadow-[6px_6px_0_#1d1b16] sm:p-6 max-sm:h-full max-sm:max-w-none max-sm:rounded-none max-sm:border-0 max-sm:p-4 max-sm:shadow-none"
+            className="relative flex max-h-full w-full max-w-4xl flex-col gap-3 overscroll-contain overflow-auto rounded-2xl border-[2.5px] border-ink bg-paper p-4 shadow-[6px_6px_0_#1d1b16] sm:p-6 panel-safe max-sm:h-full max-sm:max-w-none max-sm:rounded-none max-sm:border-0 max-sm:shadow-none short:h-full short:max-w-none short:rounded-none short:border-0 short:shadow-none"
           >
-            <button type="button" onClick={() => setMapOpen(false)} className={`sticky top-0 z-10 ml-auto self-end flex h-11 w-fit items-center rounded-lg px-4 text-lg font-bold sm:hidden ${box}`}>✕ {t.close}</button>
+            <button type="button" onClick={() => setMapOpen(false)} className={`sticky top-[env(safe-area-inset-top,0px)] z-10 ml-auto flex h-11 w-fit items-center self-end rounded-lg px-4 text-lg font-bold ${touch ? "" : "sm:hidden"} ${box}`}>✕ {t.close}</button>
             <Tape className="-top-3 left-8 h-5 w-14 rotate-[-3deg] max-sm:hidden" />
             <div className="flex flex-wrap items-center justify-between gap-x-3 gap-y-1">
               <h2 className="font-display text-3xl font-extrabold tracking-tight">{t.map}</h2>
-              <p className="text-lg text-ink">{t.mapHint}</p>
+              <p className="text-lg text-ink">{touch ? t.mapHintTouch : t.mapHint}</p>
             </div>
-            <div className="overflow-hidden rounded-xl border-2 border-ink" style={{ aspectRatio: `${WORLD_W} / ${WORLD_H}` }}>
-              <MapSvg big player={youAt} labelFor={placeName} onPick={teleport} />
+            <div className="shrink-0 overflow-hidden rounded-xl border-2 border-ink" style={{ aspectRatio: `${WORLD_W} / ${WORLD_H}` }}>
+              <MapSvg big touch={touch} player={youAt} labelFor={placeName} onPick={teleport} />
             </div>
+            {touch && (
+              <ul className="grid grid-cols-2 gap-2.5">
+                {spots.map((sp) => (
+                  <li key={sp.id}>
+                    <button type="button" onClick={() => teleport(sp.id)} className={`flex h-12 w-full items-center gap-2.5 rounded-lg px-3 text-lg font-bold ${box}`}>
+                      <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-md border-2 border-ink text-sm text-white" style={{ background: sp.color }}>{sp.n}</span>
+                      <span className="truncate">{placeName(sp.n)}</span>
+                    </button>
+                  </li>
+                ))}
+              </ul>
+            )}
             <button type="button" autoFocus onClick={() => setMapOpen(false)} className={`self-start rounded-lg px-4 py-1.5 text-lg font-bold ${box}`}>
-              {t.back}
+              {backLabel}
             </button>
           </div>
         </div>

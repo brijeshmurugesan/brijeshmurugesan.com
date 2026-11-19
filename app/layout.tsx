@@ -36,6 +36,7 @@ export const metadata: Metadata = {
   category: "portfolio",
   alternates: { canonical: "/" },
   formatDetection: { email: false, address: false, telephone: false },
+  appleWebApp: { capable: true, title: "Brijesh", statusBarStyle: "default" },
   robots: {
     index: true,
     follow: true,
@@ -57,6 +58,7 @@ export const viewport: Viewport = {
   initialScale: 1,
   themeColor: BRAND.paper,
   colorScheme: "light",
+  viewportFit: "cover", // draw under the notch; the UI pads itself with env(safe-area-inset-*)
 };
 
 export default function RootLayout({

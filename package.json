@@ -8,7 +8,8 @@
     "start": "next start",
     "lint": "eslint .",
     "typecheck": "tsc --noEmit",
-    "audit:site": "node scripts/audit.mjs"
+    "audit:site": "node scripts/audit.mjs",
+    "audit:phone": "node scripts/audit-phone.mjs"
   },
   "dependencies": {
     "next": "^15.3.3",

@@ -4,7 +4,10 @@
  *
  *   npm run build && npm start        # in one terminal
  *   npm run audit:site                # in another; pass a URL to audit a deployment: node scripts/audit.mjs https://brijeshmurugesan.com
+ *   AUDIT_SKIP_PHONE=1 npm run audit:site   # skip the (slower) six-device phone matrix; run it alone with: npm run audit:phone
  */
+import { runPhoneAudit } from "./audit-phone.mjs";
+
 const BASE = (process.argv[2] || process.env.AUDIT_URL || "http://localhost:3000").replace(/\/$/, "");
 let pass = 0;
 const failures = [];
@@ -30,7 +33,10 @@ section("Home page");
 check(home.status === 200, "GET / returns 200", home.status);
 check(/text\/html/.test(home.headers.get("content-type") || ""), "serves text/html");
 check(/<html[^>]*lang="en"/.test(html), "html has lang=en");
-check(/<meta name="viewport" content="width=device-width, initial-scale=1"/.test(html), "responsive viewport meta");
+const vp = html.match(/<meta name="viewport" content="([^"]*)"/)?.[1] || "";
+check(/width=device-width/.test(vp) && /initial-scale=1/.test(vp), "responsive viewport meta", vp);
+check(/viewport-fit=cover/.test(vp), "viewport-fit=cover so the page can use the full screen on notched phones", vp);
+check(!/user-scalable=no|maximum-scale=1(\.0)?\b/.test(vp), "pinch-zoom is not disabled for accessibility", vp);
 
 section("Title & description");
 const title = html.match(/<title>([^<]*)<\/title>/)?.[1] || "";
@@ -91,6 +97,17 @@ for (const loc of locs) {
 }
 const mf = await get("/manifest.webmanifest");
 check(mf.status === 200, "web manifest resolves", mf.status);
+try {
+  const manifest = await (await get("/manifest.webmanifest")).json();
+  const sizes = (manifest.icons || []).map((i) => i.sizes);
+  check(sizes.includes("192x192") && sizes.includes("512x512"), "manifest has 192 and 512 px icons (installable on Android)", sizes.join(", "));
+  check((manifest.icons || []).some((i) => i.purpose === "maskable"), "manifest has a maskable icon");
+  for (const i of manifest.icons || []) {
+    const r = await get(i.src, { method: "HEAD" });
+    check(r.status === 200, `manifest icon resolves: ${i.src}`, r.status);
+  }
+  check(manifest.display === "standalone" && manifest.start_url === "/", "manifest opens as a standalone app at /");
+} catch (e) { bad("manifest parses", e.message); }
 for (const icon of ["/icon.svg", "/apple-icon.png"]) {
   const r = await get(icon);
   check(r.status === 200, `${icon} resolves`, r.status);
@@ -156,6 +173,24 @@ if (!chromium) {
     check(true, `[${name}] loads and shows the Play button`);
     await play.click();
     await page.waitForTimeout(800);
+    if (name === "desktop") {
+      const zoom = () => page.evaluate(() => new DOMMatrixReadOnly(getComputedStyle(document.querySelector("div.fixed.inset-0 > div.origin-top-left")).transform).a);
+      const z0 = await zoom();
+      await page.mouse.move(700, 450);
+      await page.mouse.wheel(0, -500);
+      await page.waitForTimeout(800);
+      const z1 = await zoom();
+      check(z1 > z0 * 1.1, "[desktop] mouse wheel zooms the map in", `${z0.toFixed(2)} -> ${z1.toFixed(2)}`);
+      await page.mouse.wheel(0, 1200);
+      await page.waitForTimeout(900);
+      const z2 = await zoom();
+      check(z2 < z1 * 0.9, "[desktop] mouse wheel zooms the map out", `${z1.toFixed(2)} -> ${z2.toFixed(2)}`);
+      await page.getByRole("button", { name: /zoom in/i }).click();
+      await page.waitForTimeout(700);
+      check((await zoom()) > z2 * 1.1, "[desktop] the + zoom button still works");
+      await page.getByRole("button", { name: /^home$/i }).click().catch(() => {});
+      await page.waitForTimeout(500);
+    }
     const unnamed = await page.$$eval("button, [role=button]", (els) => els.filter((e) => !(e.getAttribute("aria-label") || e.textContent || e.getAttribute("title") || "").trim()).length);
     check(unnamed === 0, `[${name}] every button has an accessible name`, String(unnamed));
     const noAlt = await page.$$eval("img", (els) => els.filter((e) => !e.hasAttribute("alt")).length);
@@ -163,13 +198,13 @@ if (!chromium) {
     // "About me" lives on the map (place 3), not in the bottom bar
     check((await page.getByRole("button", { name: "Map", exact: true }).locator("..").getByRole("button", { name: /about me/i }).count()) === 0, `[${name}] no About me button in the bottom bar`);
     if (name === "desktop") {
-      await page.locator('nav[aria-label="Places"] button').nth(2).dblclick(); // teleport to place 3
+      await page.locator('nav[aria-label="Places"] button').nth(1).dblclick(); // teleport to place 2 (About me)
       await page.waitForTimeout(3600);
       await page.evaluate(() => document.activeElement?.blur());
       await page.keyboard.press("e");
       await page.waitForTimeout(2500);
       const dlg = page.getByRole("dialog", { name: /about me/i });
-      check(await dlg.isVisible().catch(() => false), `[${name}] About me opens at its map location`);
+      check(await dlg.isVisible().catch(() => false), `[${name}] About me opens at place 2`);
       check((await dlg.locator("img").count()) >= 1, `[${name}] About panel shows the photo`);
       await page.keyboard.press("Escape");
       await page.waitForTimeout(400);
@@ -182,6 +217,7 @@ if (!chromium) {
     await ctx.close();
   }
   await browser.close();
+  if (!process.env.AUDIT_SKIP_PHONE) await runPhoneAudit({ BASE, chromium, check, warn, section });
 }
 
 console.log(`\n${pass} passed, ${failures.length} failed, ${warnings.length} warnings`);

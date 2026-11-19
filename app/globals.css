@@ -2,6 +2,9 @@
 @source "../app";
 @source "../components";
 
+/* Phones held sideways (and other very short windows) get the compact, full-screen treatment. */
+@custom-variant short (@media (max-height: 520px));
+
 @theme {
   --color-paper: #f4eedb;
   --color-paper-deep: #e9e1c6;
@@ -16,6 +19,40 @@
   --font-display: var(--font-bricolage);
   --font-body: var(--font-hand);
   --font-mono: var(--font-plex);
+}
+
+html {
+  -webkit-text-size-adjust: 100%;
+  text-size-adjust: 100%;
+  -webkit-tap-highlight-color: transparent;
+}
+
+/* Controls respond instantly: no 300ms tap delay and no double-tap zoom on buttons and links. */
+button,
+a,
+[role="button"],
+summary {
+  touch-action: manipulation;
+}
+
+/* Safe areas: the notch, rounded corners and home indicator never cover the controls.
+   --hdr-h is the height of the top bar; things that hang below it add it to --pad-t. */
+.game-ui {
+  --pad-t: max(0.75rem, env(safe-area-inset-top, 0px));
+  --pad-r: max(0.75rem, env(safe-area-inset-right, 0px));
+  --pad-b: max(0.75rem, env(safe-area-inset-bottom, 0px));
+  --pad-l: max(0.75rem, env(safe-area-inset-left, 0px));
+  --hdr-h: 3.5rem;
+  -webkit-touch-callout: none;
+}
+@media (min-width: 640px) {
+  .game-ui {
+    --pad-t: max(1rem, env(safe-area-inset-top, 0px));
+    --pad-r: max(1rem, env(safe-area-inset-right, 0px));
+    --pad-b: max(1rem, env(safe-area-inset-bottom, 0px));
+    --pad-l: max(1rem, env(safe-area-inset-left, 0px));
+    --hdr-h: 3rem;
+  }
 }
 
 html,
@@ -448,3 +485,48 @@ body {
 @keyframes twinkle { 0%, 100% { transform: scale(.6) rotate(0); opacity: .55; } 50% { transform: scale(1.15) rotate(18deg); opacity: 1; } }
 .walker .night { transform-box: fill-box; animation: nightDrift 6.8s ease-in-out infinite; }
 @keyframes nightDrift { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-1.2px); } }
+
+/* ---- phone helpers ---- */
+/* A scroller that scrolls but shows no bar (the top-bar chips). */
+.no-scrollbar { scrollbar-width: none; }
+.no-scrollbar::-webkit-scrollbar { display: none; }
+
+/* Full-screen panels (phones, and any short screen such as a phone held sideways) keep clear of the notch,
+   rounded corners and home indicator. */
+@media (max-width: 639px), (max-height: 520px) {
+  .panel-safe {
+    padding-top: max(1rem, env(safe-area-inset-top, 0px));
+    padding-right: max(1rem, env(safe-area-inset-right, 0px));
+    padding-bottom: max(1.5rem, env(safe-area-inset-bottom, 0px));
+    padding-left: max(1rem, env(safe-area-inset-left, 0px));
+  }
+}
+
+/* Dark full-screen viewers (resume, photos). */
+.overlay-safe {
+  padding-top: max(0.75rem, env(safe-area-inset-top, 0px));
+  padding-right: max(0.75rem, env(safe-area-inset-right, 0px));
+  padding-bottom: max(0.75rem, env(safe-area-inset-bottom, 0px));
+  padding-left: max(0.75rem, env(safe-area-inset-left, 0px));
+}
+@media (min-width: 640px) {
+  .overlay-safe {
+    padding-top: max(1.5rem, env(safe-area-inset-top, 0px));
+    padding-right: max(1.5rem, env(safe-area-inset-right, 0px));
+    padding-bottom: max(1.5rem, env(safe-area-inset-bottom, 0px));
+    padding-left: max(1.5rem, env(safe-area-inset-left, 0px));
+  }
+}
+
+/* Touch screens get a taller top bar so every chip is a comfortable tap target. */
+@media (pointer: coarse) {
+  .game-ui { --hdr-h: 3.5rem; }
+}
+
+/* The stage can never scroll, not even programmatically (a focus() call used to shove it around).
+   "overflow: clip" does that; older browsers ignore it and keep "hidden". */
+.stage { overflow: hidden; overflow: clip; }
+
+/* dvh follows the phone's collapsing browser bars; vh is the fallback for browsers without it. */
+.lang-list { max-height: calc(100vh - 9rem); max-height: calc(100dvh - 9rem); }
+.lb-img { max-height: calc(100vh - 8.5rem); max-height: calc(100dvh - 8.5rem); }
