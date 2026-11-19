@@ -34,16 +34,23 @@ const gauss = (r) => Math.sqrt(-2 * Math.log(1 - r())) * Math.cos(2 * Math.PI * 
 
 // ---------- the game's pipeline, as it is now (copied from components/World.tsx)
 function makeGame() {
-  return { v: { x: 0, y: 0 }, rig: createRig(), prevSpeed: 0, t: 0, lastActive: 0 };
+  return { v: { x: 0, y: 0 }, rig: createRig(), prevSpeed: 0, t: 0, lastActive: 0, jf: { x: 0, y: 0 }, on: false };
 }
 function stepGame(G, dt, stick) {
-  let dx = stick.x;
-  let dy = stick.y;
+  let dx = 0;
+  let dy = 0;
   let scale = 1;
-  const m = Math.hypot(dx, dy);
-  const live = m > 0.22; // the Joystick component zeroes the stick inside its dead zone
-  if (!live) { dx = 0; dy = 0; }
-  else scale = 0.3 + 0.7 * clamp((m - 0.22) / 0.5, 0, 1);
+  // the touch stick conditioning from components/World.tsx: a firmer push to start than to keep going, and a light low-pass
+  const jm = Math.hypot(stick.x, stick.y);
+  if (jm > (G.on ? 0.16 : 0.26)) {
+    if (!G.on) { G.jf.x = stick.x; G.jf.y = stick.y; } else { const k = 1 - Math.exp(-dt / 0.06); G.jf.x += (stick.x - G.jf.x) * k; G.jf.y += (stick.y - G.jf.y) * k; }
+    G.on = true;
+  } else { G.on = false; G.jf.x = 0; G.jf.y = 0; }
+  if (G.on) {
+    dx = G.jf.x;
+    dy = G.jf.y;
+    scale = 0.3 + 0.7 * clamp((Math.hypot(dx, dy) - 0.26) / 0.5, 0, 1);
+  }
   const len = Math.hypot(dx, dy);
   const want = len > 0 ? SPEED * scale : 0;
   const wvx = len > 0 ? (dx / len) * want : 0;

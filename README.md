@@ -42,6 +42,7 @@ NODE_PATH=$(npm root -g) node scripts/rig-model-sheet.mjs out.png      # the ori
 NODE_PATH=$(npm root -g) node scripts/rig-trails.mjs out.png           # where the hand, elbow, knee, ankle and head travel over one stride
 NODE_PATH=$(npm root -g) node scripts/rig-diagnose.mjs /tmp/diag       # keyboard and shaky-thumb runs: facing jitter, hands in the face, mouth pops, idle feet
 NODE_PATH=$(npm root -g) node scripts/verify-character.mjs /tmp/v      # plays the real site (needs it running): keyboard + touch joystick, filmstrip
+NODE_PATH=$(npm root -g) node scripts/rig-video.mjs out.mp4            # a 60 fps video of the rig: stand, run in every direction, walk, stop, yawn (needs ffmpeg)
 ```
 
 ## Quality checks
