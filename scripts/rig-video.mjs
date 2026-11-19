@@ -36,8 +36,14 @@ const SCRIPT = [
   [21.4, 23.0, 0, 0, "stop"],
   [23.0, 24.6, -1, 0, "run left"],
   [24.6, 25.4, 1, 0, "reverse: right"],
-  [25.4, 27.0, 0, 0, "stop"],
-  [27.0, 38.0, 0, 0, "standing still: breathing, glances, a yawn and stretch"],
+  [25.4, 26.0, 0, 1, "quick turns: down"],
+  [26.0, 26.6, -1, 0, "left"],
+  [26.6, 27.2, 0, -1, "up"],
+  [27.2, 27.8, 1, 0, "right"],
+  [27.8, 28.4, 0.7071, 0.7071, "diagonal"],
+  [28.4, 29.0, -0.7071, 0.7071, "diagonal"],
+  [29.0, 30.6, 0, 0, "stop"],
+  [30.6, 41.0, 0, 0, "standing still: breathing, glances, a yawn and stretch"],
 ];
 
 const hash = (x, y) => { let h = (x * 374761393 + y * 668265263) | 0; h = (h ^ (h >> 13)) * 1274126177; return ((h ^ (h >> 16)) >>> 0) / 4294967296; };
@@ -124,7 +130,7 @@ for (let t = 0; t < total; t += dt, n++) {
   pos.y += v.y * dt;
   const speed = Math.hypot(v.x, v.y);
   if (len > 0 || speed > 12) lastActive = t;
-  const o = stepRig(rig, { dt, speed, vmax: SPEED, accel: (speed - prevSpeed) / dt, heading: Math.atan2(v.x, v.y), idle: t - lastActive });
+  const o = stepRig(rig, { dt, speed, vmax: SPEED, accel: (speed - prevSpeed) / dt, heading: len > 0 ? Math.atan2(sx, sy) : Math.atan2(v.x, v.y), idle: t - lastActive }); // he faces where you steer, as in the game
   prevSpeed = speed;
   const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="${W}" height="${H}" viewBox="0 0 ${W} ${H}">${world(pos.x, pos.y)}${figure(o)}` +
     `<text x="24" y="${H - 24}" font-family="monospace" font-size="22" fill="#1d1b16" opacity=".75">${label}  ·  ${Math.round(speed)} px/s</text></svg>`;

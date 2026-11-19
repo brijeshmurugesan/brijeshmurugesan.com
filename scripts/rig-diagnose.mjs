@@ -67,7 +67,7 @@ function stepGame(G, dt, stick) {
   const moving = len > 0 || speed > 12;
   G.t += dt;
   if (moving) G.lastActive = G.t;
-  const out = stepRig(G.rig, { dt, speed, vmax: SPEED, accel: (speed - G.prevSpeed) / Math.max(dt, 0.001), heading: Math.atan2(v.x, v.y), idle: G.t - G.lastActive });
+  const out = stepRig(G.rig, { dt, speed, vmax: SPEED, accel: (speed - G.prevSpeed) / Math.max(dt, 0.001), heading: len > 0 ? Math.atan2(dx, dy) : Math.atan2(v.x, v.y), idle: G.t - G.lastActive });
   G.prevSpeed = speed;
   return { out, speed, moving, S: G.rig };
 }
