@@ -1558,6 +1558,14 @@ export default function World() {
     return Math.hypot(a.x - b.x, a.y - b.y);
   };
 
+  // A click must never leave keyboard focus on a button: the next key press (Shift, a letter, Esc ...) would draw a focus ring
+  // around it, a bracket around a place chip in the top bar. Pressing a button with a mouse or a finger simply does not focus it
+  // (the click still works); Tab still moves focus, and shows a ring, for people who use the keyboard. Panels keep normal focus.
+  function onMouseDown(e: React.MouseEvent<HTMLDivElement>) {
+    const el = e.target as HTMLElement;
+    if (el.closest("button, a[href]") && !el.closest("[role=dialog]")) e.preventDefault();
+  }
+
   function onPointerDown(e: React.PointerEvent<HTMLDivElement>) {
     const el = e.target as HTMLElement;
     // close the language list when pressing the map, but not when pressing inside the UI
@@ -1647,6 +1655,7 @@ export default function World() {
   return (
     <div
       ref={areaRef}
+      onMouseDown={onMouseDown}
       onPointerDown={onPointerDown}
       onPointerMove={onPointerMove}
       onPointerUp={onPointerEnd}

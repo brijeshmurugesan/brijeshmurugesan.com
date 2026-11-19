@@ -213,14 +213,26 @@ if (!chromium) {
       await page.keyboard.press("Escape");
       await page.waitForTimeout(400);
     }
-    // keyboard movement shouldn't throw, and it must not draw a focus ring (a red bracket once appeared) around a chip that was just clicked
+    // keyboard movement shouldn't throw, and no key may draw a focus ring (a red bracket once appeared) around a chip that was just clicked
     if (name === "desktop") {
-      await page.locator('nav[aria-label="Places"] button').nth(2).click();
-      await page.keyboard.down("d");
-      await page.waitForTimeout(400);
-      const ring = await page.evaluate(() => { const el = document.activeElement; return !!(el && el !== document.body && el.matches(":focus-visible")); });
-      await page.keyboard.up("d");
-      check(!ring, "[desktop] no focus ring appears around a clicked chip when a game key is pressed");
+      const chip = page.locator('nav[aria-label="Places"] button').nth(2);
+      let ringFor = [];
+      for (const key of ["d", "Shift", "Escape", "x", "w", "ArrowUp"]) { // (Enter, Space and E open the place he stands at, by design)
+        await chip.click();
+        await page.keyboard.down(key);
+        await page.waitForTimeout(200);
+        const ring = await page.evaluate(() => { const el = document.activeElement; return !!(el && el !== document.body && el.matches(":focus-visible")); });
+        await page.keyboard.up(key);
+        if (ring) ringFor.push(key);
+      }
+      check(ringFor.length === 0, "[desktop] no key draws a focus ring around a chip that was just clicked", ringFor.join(", "));
+      // the keyboard still works for people who use it: Tab focuses a chip and shows a visible (dark, inside) ring
+      await chip.click();
+      await page.keyboard.press("Tab");
+      const tab = await page.evaluate(() => { const el = document.activeElement; const cs = el ? getComputedStyle(el) : null; return el && el !== document.body ? { ring: el.matches(":focus-visible") && cs.outlineStyle === "solid", color: cs.outlineColor } : null; });
+      check(!!tab && tab.ring && tab.color === "rgb(29, 27, 22)", "[desktop] Tab still shows a plain dark focus ring for keyboard users", JSON.stringify(tab));
+      await page.mouse.click(700, 500);
+      await page.waitForTimeout(150);
     }
     const overflow = await page.evaluate(() => document.documentElement.scrollWidth > window.innerWidth + 1);
     check(!overflow, `[${name}] no horizontal overflow`);
