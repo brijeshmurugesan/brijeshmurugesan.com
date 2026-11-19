@@ -233,6 +233,8 @@ const SKIN = "#f4c9a0";
 const SHIRT = "#e5484d"; // matches the "you are here" dot on the minimap
 const PANTS = "#2f4a8f";
 const HAIR = "#3a261b";
+const SHOE = "#fffdf6";
+const SOLE = "#2b2b33";
 const ln = { stroke: P, strokeWidth: 2, strokeLinecap: "round" as const, strokeLinejoin: "round" as const, fill: "none" };
 const limb = { ...ln, stroke: PANTS, strokeWidth: 3 };
 const arm = { ...ln, stroke: "#d9a577", strokeWidth: 2.6 };
@@ -241,8 +243,8 @@ const arm = { ...ln, stroke: "#d9a577", strokeWidth: 2.6 };
 function Front() {
   return (
     <g className="bob">
-      <g className="leg-a"><path d="M21 52 L20 79 M20 79 H16.5" {...limb} /></g>
-      <g className="leg-b"><path d="M27 52 L28 79 M28 79 H31.5" {...limb} /></g>
+      <g className="leg-a"><path d="M21 52 L20 78.5" {...limb} /><ellipse cx="19" cy="79.6" rx="3.6" ry="1.9" fill={SHOE} stroke={P} strokeWidth="1.5" /></g>
+      <g className="leg-b"><path d="M27 52 L28 78.5" {...limb} /><ellipse cx="29" cy="79.6" rx="3.6" ry="1.9" fill={SHOE} stroke={P} strokeWidth="1.5" /></g>
       <g className="torso">
         <g className="arm-b"><path d="M16.5 29 Q9.5 37 10.5 50" {...arm} /></g>
         <g className="arm-a"><path d="M31.5 29 Q38.5 37 37.5 50" {...arm} /></g>
@@ -266,14 +268,15 @@ function Front() {
 function Back() {
   return (
     <g className="bob">
-      <g className="leg-a"><path d="M21 52 L20 79 M20 79 H16.5" {...limb} /></g>
-      <g className="leg-b"><path d="M27 52 L28 79 M28 79 H31.5" {...limb} /></g>
+      <g className="leg-a"><path d="M21 52 L20 78.5" {...limb} /><ellipse cx="19" cy="79.6" rx="3.6" ry="1.9" fill={SHOE} stroke={P} strokeWidth="1.5" /></g>
+      <g className="leg-b"><path d="M27 52 L28 78.5" {...limb} /><ellipse cx="29" cy="79.6" rx="3.6" ry="1.9" fill={SHOE} stroke={P} strokeWidth="1.5" /></g>
       <g className="torso">
         <g className="arm-b"><path d="M16.5 29 Q9.5 37 10.5 50" {...arm} /></g>
         <g className="arm-a"><path d="M31.5 29 Q38.5 37 37.5 50" {...arm} /></g>
         <rect x="16" y="26" width="16" height="26" rx="1.8" fill={SHIRT} stroke={P} strokeWidth="2" strokeLinejoin="round" />
         <g className="head">
-          <circle cx="24" cy="15.5" r="10.5" fill={SKIN} stroke={P} strokeWidth="2" />
+          <circle cx="24" cy="15.5" r="10.5" fill={HAIR} stroke={P} strokeWidth="2" />
+          <path d="M17 21.4 Q24 25.4 31 21.4" fill="none" stroke="#5a3d2d" strokeWidth="1.4" strokeLinecap="round" />
           <path className="hair" d="M13.6 17.5 Q12.8 4.6 24 4.6 Q35.2 4.6 34.4 17.5 Q33 11.5 24 11.2 Q15 11.5 13.6 17.5 Z" fill={HAIR} stroke={P} strokeWidth="1.6" strokeLinejoin="round" />
         </g>
       </g>
@@ -281,21 +284,35 @@ function Back() {
   );
 }
 
-/** Side view with jointed limbs (thigh/shin, upper arm/forearm) so it can really run. */
+/** Side view: a real skeleton (hip, knee, ankle, shoulder, elbow) so the run cycle can use proper contact / down / passing / up poses. */
+function Shoe() {
+  return (
+    <g className="foot">
+      <path d="M22 76.8 H25.6 Q30.8 77.2 31 79.6 Q31 81 29.6 81 H22.6 Q21.6 81 21.6 79.8 Z" fill={SHOE} stroke={P} strokeWidth="1.7" strokeLinejoin="round" />
+      <path d="M21.9 80.2 H30.7" stroke={SOLE} strokeWidth="1.5" strokeLinecap="round" />
+      <path d="M26.2 77.6 V79" stroke={P} strokeWidth="1" strokeLinecap="round" opacity=".5" />
+    </g>
+  );
+}
+
 function Side({ closed = false }: { closed?: boolean }) {
+  const farLeg = { ...limb, stroke: "#22356b" };
+  const farArm = { ...arm, stroke: "#c08a62" };
   return (
     <g className="bob">
       <g className="leg-b">
-        <path d="M24 52 V66" {...limb} />
-        <g className="shin"><path d="M24 66 V79 H29" {...limb} /></g>
+        <path d="M24 52 V66" {...farLeg} />
+        <g className="shin"><path d="M24 66 V77.6" {...farLeg} /><Shoe /></g>
       </g>
       <g className="arm-b">
-        <path d="M24 29 V39" {...arm} />
-        <g className="fore"><path d="M24 39 V49" {...arm} /></g>
+        <path d="M24 29 V39" {...farArm} />
+        <g className="fore"><path d="M24 39 V48.6" {...farArm} /><circle cx="24" cy="50.2" r="2.1" fill="#c08a62" stroke={P} strokeWidth="1.2" /></g>
       </g>
       <g className="torso">
         <rect x="18" y="26" width="12" height="26" rx="1.8" fill={SHIRT} stroke={P} strokeWidth="2" strokeLinejoin="round" />
+        <path d="M18.6 50 H29.4" stroke="#b92f35" strokeWidth="2.2" strokeLinecap="round" />
         <g className="head">
+          <path className="tuft" d="M17 11.4 Q9.6 9.4 8.4 15.8 Q12.8 14.6 16.4 17.6 Z" fill={HAIR} stroke={P} strokeWidth="1.5" strokeLinejoin="round" />
           <circle cx="25" cy="15.5" r="10.5" fill={SKIN} stroke={P} strokeWidth="2" />
           <path className="hair" d="M14.6 17 Q13.6 4.8 25 4.8 Q33 4.8 35 11 Q28.5 8.6 23 11.4 Q18.5 13 18 18.4 Q15.6 18.6 14.6 17 Z" fill={HAIR} stroke={P} strokeWidth="1.6" strokeLinejoin="round" />
           <g className="face">
@@ -312,11 +329,26 @@ function Side({ closed = false }: { closed?: boolean }) {
       </g>
       <g className="leg-a">
         <path d="M24 52 V66" {...limb} />
-        <g className="shin"><path d="M24 66 V79 H29" {...limb} /></g>
+        <g className="shin"><path d="M24 66 V77.6" {...limb} /><Shoe /></g>
       </g>
       <g className="arm-a">
         <path d="M24 29 V39" {...arm} />
-        <g className="fore"><path d="M24 39 V49" {...arm} /></g>
+        <g className="fore"><path d="M24 39 V48.6" {...arm} /><circle cx="24" cy="50.2" r="2.1" fill={SKIN} stroke={P} strokeWidth="1.2" /></g>
+      </g>
+    </g>
+  );
+}
+
+/** Puffs of dust at the heels and speed streaks behind the runner (only visible while running, side view). */
+function RunFx() {
+  return (
+    <g className="runfx">
+      <circle className="dust dust-a" cx="19" cy="79" r="3.2" fill="#e9dfbf" stroke="#c9b98d" strokeWidth="1" />
+      <circle className="dust dust-b" cx="19" cy="79" r="3.2" fill="#e9dfbf" stroke="#c9b98d" strokeWidth="1" />
+      <g stroke="#1d1b16" strokeWidth="1.6" strokeLinecap="round" opacity=".28">
+        <path className="streak s1" d="M6 36 H-6" />
+        <path className="streak s2" d="M8 48 H-10" />
+        <path className="streak s3" d="M6 60 H-4" />
       </g>
     </g>
   );
@@ -375,7 +407,7 @@ function Walker() {
       <ellipse className="sh" cx="24" cy="79.5" rx="15" ry="3.4" fill={INK} opacity=".2" />
       <g data-v="front"><Front /></g>
       <g data-v="back"><Back /></g>
-      <g data-v="side"><Side /></g>
+      <g data-v="side"><RunFx /><Side /></g>
       <g data-v="sleep">
         <g transform="translate(30 82) scale(1.28) translate(-30 -82)">
         <Bed cls="bed bed-in" />
@@ -392,12 +424,19 @@ function Walker() {
             </g>
             <g className="sl-head">
               <circle cx="53" cy="68.5" r="10.5" fill={SKIN} stroke={P} strokeWidth="2" />
+              <path d="M42.6 66.4 Q41.6 56.6 53 56.6 Q64.4 56.6 63.4 66.4 Q58.4 62.6 53 62.8 Q47.6 62.6 42.6 66.4 Z" fill={HAIR} stroke={P} strokeWidth="1.6" strokeLinejoin="round" />
               <path d="M49 66.6 q1.6 1.6 3.2 0 M54 66.6 q1.6 1.6 3.2 0" {...ln} strokeWidth="1.5" />
               <ellipse className="snore" cx="53.2" cy="73" rx="1.8" ry="1.5" fill={P} />
               <circle className="bubble" cx="59" cy="72.4" r="4.2" fill="#bcd3f5" fillOpacity=".55" stroke={P} strokeWidth="1.3" />
             </g>
           </g>
         </g>
+        </g>
+        <g className="night" aria-hidden="true">
+          <path d="M-8 14 a7.5 7.5 0 1 0 9.4 10.4 a6 6 0 1 1 -9.4 -10.4 Z" fill="#fde7a1" stroke={P} strokeWidth="1.4" strokeLinejoin="round" />
+          <path className="star st1" d="M12 6 l1.1 2.6 2.6 1.1 -2.6 1.1 -1.1 2.6 -1.1 -2.6 -2.6 -1.1 2.6 -1.1 Z" fill="#f6c94a" stroke={P} strokeWidth=".9" strokeLinejoin="round" />
+          <path className="star st2" d="M38 -2 l.9 2.1 2.1 .9 -2.1 .9 -.9 2.1 -.9 -2.1 -2.1 -.9 2.1 -.9 Z" fill="#bcd3f5" stroke={P} strokeWidth=".8" strokeLinejoin="round" />
+          <path className="star st3" d="M-14 36 l.8 1.8 1.8 .8 -1.8 .8 -.8 1.8 -.8 -1.8 -1.8 -.8 1.8 -.8 Z" fill="#f6c94a" stroke={P} strokeWidth=".8" strokeLinejoin="round" />
         </g>
         <g fill={INK} style={{ fontFamily: "var(--font-bricolage), sans-serif" }} fontWeight="800">
           <text className="zz" x="62" y="40" fontSize="13">z</text>
@@ -1052,7 +1091,6 @@ export default function World() {
   const [holes, setHoles] = useState<{ key: number; x: number; y: number; closing: boolean; dest: boolean }[]>([]);
   const [follow, setFollow] = useState(false);
   const [mapOpen, setMapOpen] = useState(false);
-  const [aboutOpen, setAboutOpen] = useState(false);
   const [langOpen, setLangOpen] = useState(false);
   const [photoIdx, setPhotoIdx] = useState<number | null>(null);
   const [gal, setGal] = useState<"deca" | "home">("deca");
@@ -1085,7 +1123,35 @@ export default function World() {
   )
     .filter((l) => l.href)
     .map((l) => ({ ...l, icon: socialIcons[l.name] }));
-  const placeName = (n: number) => (n === 4 ? "DECA" : n === 2 ? "India" : n === 1 ? "Work" : `${t.place} ${n}`);
+  const aboutBody = (
+    <>
+  <div className="mt-5 space-y-4">
+    {/* eslint-disable-next-line @next/next/no-img-element */}
+    <img src="/about-brijesh.jpg" alt={aboutCopy[lang].alt} width={900} height={1600} decoding="async" className="mx-auto block aspect-[3/4] w-full max-w-xs rounded-xl border-2 border-ink object-cover object-top shadow-[3px_3px_0_#1d1b16]" />
+    {([["interests", "interestsBody"], ["hobbies", "hobbiesBody"], ["treat", "treatBody"]] as const).map(([h, b]) => (
+      <section key={h}>
+        <h3 className="font-display text-xl font-extrabold">{aboutCopy[lang][h]}</h3>
+        <p className="mt-1 text-xl leading-snug text-ink-soft">{aboutCopy[lang][b]}</p>
+      </section>
+    ))}
+  </div>
+  <div className="mt-6 flex flex-wrap gap-2.5 sm:hidden">
+    {socials.map((l) => (
+      <a
+        key={l.name}
+        href={l.href}
+        target="_blank"
+        rel="noopener noreferrer"
+        className={`flex h-11 items-center gap-2 rounded-lg border-2 border-ink px-3 text-lg font-bold ${l.name === "LinkedIn" ? "bg-[#0A66C2] text-white" : "bg-white text-ink"}`}
+      >
+        <svg viewBox="0 0 24 24" className="h-6 w-6" aria-hidden="true">{l.icon}</svg>
+        {l.name === "LinkedIn" ? t.linkedin : l.name}
+      </a>
+    ))}
+  </div>
+    </>
+  );
+  const placeName = (n: number) => (n === 4 ? "DECA" : n === 3 ? t.about : n === 2 ? "India" : n === 1 ? "Work" : `${t.place} ${n}`);
 
   useEffect(() => {
     photoRef.current = photoIdx;
@@ -1112,9 +1178,9 @@ export default function World() {
   }, []);
 
   useEffect(() => {
-    lockRef.current = !started || !!open || mapOpen || aboutOpen;
+    lockRef.current = !started || !!open || mapOpen;
     if (lockRef.current) { keys.current.clear(); joy.current = { x: 0, y: 0 }; }
-  }, [started, open, mapOpen, aboutOpen]);
+  }, [started, open, mapOpen]);
 
   useEffect(() => {
     const onFs = () => setIsFull(!!document.fullscreenElement);
@@ -1204,7 +1270,6 @@ export default function World() {
     setPhotoIdx(null);
     setResumeOpen(false);
     setMapOpen(false);
-    setAboutOpen(false);
     setLangOpen(false);
     routeRef.current = null;
     setRoute(null);
@@ -1294,6 +1359,10 @@ export default function World() {
     let frame = 0;
     let lastWorldT = "";
     let lastWalkerT = "";
+    // start/stop "edges" drive a lean-in and a settle squash; debounced so jittery input doesn't retrigger them
+    let wasMoving = false;
+    let stateSince = 0;
+    let edgeUntil = 0;
     let lastMini = "";
 
     function camAxis(player: number, view: number, size: number) {
@@ -1377,6 +1446,16 @@ export default function World() {
         walker!.dataset.view = pose;
       }
       walker!.dataset.walking = moving ? "true" : "false";
+      if (moving !== wasMoving) {
+        const held = now - stateSince;
+        wasMoving = moving;
+        stateSince = now;
+        if (held > 160 && !busyRef.current && pose !== "sleep" && pose !== "wake") {
+          walker!.dataset.edge = moving ? "start" : "stop";
+          edgeUntil = now + (moving ? 220 : 360);
+        }
+      }
+      if (edgeUntil && (now > edgeUntil || busyRef.current)) { delete walker!.dataset.edge; edgeUntil = 0; }
       const sx = pose === "side" || pose === "sleep" || pose === "wake" ? facing.current : 1;
       (walker!.firstElementChild as HTMLElement).style.transform = `translate(-50%, -100%) scaleX(${sx})`;
 
@@ -1554,7 +1633,7 @@ export default function World() {
               className={`flex shrink-0 items-center gap-1.5 rounded-lg px-1.5 py-1 text-base max-sm:min-h-9 transition-colors hover:bg-paper-deep ${route === sp.id ? "bg-paper-deep" : ""}`}
             >
               <span className="flex h-6 w-6 items-center justify-center rounded-md border-2 border-ink text-xs font-bold text-white" style={{ background: sp.color }}>{sp.n}</span>
-              {sp.n === 1 || sp.n === 2 || sp.n === 4 ? <span>{placeName(sp.n)}</span> : null}
+              {sp.n === 1 || sp.n === 2 || sp.n === 3 || sp.n === 4 ? <span>{placeName(sp.n)}</span> : null}
             </button>
           ))}
           {socials.map((l) => (
@@ -1669,7 +1748,7 @@ export default function World() {
       )}
 
       <div data-ui className={`absolute bottom-3 right-3 z-10 flex items-end gap-2.5 sm:bottom-4 sm:right-4 ${touch ? "flex-col" : "flex-wrap justify-end"}`}>
-        {touch && active && !open && !mapOpen && !aboutOpen && started && (
+        {touch && active && !open && !mapOpen && started && (
           <button
             type="button"
             onClick={() => openSpot(active)}
@@ -1713,9 +1792,6 @@ export default function World() {
           className={`${barBtn} !bg-[#ffd9b0]`}
         >
           {t.map}
-        </button>
-        <button type="button" onClick={() => setAboutOpen(true)} className={`${barBtn} !bg-[#fbd0e0]`}>
-          {t.about}
         </button>
         <div className="relative">
           <button
@@ -1772,56 +1848,8 @@ export default function World() {
               <span className="flex h-9 w-9 items-center justify-center rounded-lg border-2 border-ink text-base font-bold text-white" style={{ background: current.color }}>{current.n}</span>
               <h2 className="font-display text-3xl font-extrabold tracking-tight">{placeName(current.n)}</h2>
             </div>
-            {current.id === "p4" ? <DecaPanel t={t} onPhoto={(i) => { setGal("deca"); setPhotoIdx(i); }} /> : current.id === "p1" ? <ProPanel lang={lang} onResume={() => setResumeOpen(true)} /> : current.id === "p2" ? <HomePanel t={t} lang={lang} onPhoto={(i) => { setGal("home"); setPhotoIdx(i); }} /> : <div className="mt-5"><Blank text={t.blank} /></div>}
+            {current.id === "p4" ? <DecaPanel t={t} onPhoto={(i) => { setGal("deca"); setPhotoIdx(i); }} /> : current.id === "p1" ? <ProPanel lang={lang} onResume={() => setResumeOpen(true)} /> : current.id === "p3" ? aboutBody : current.id === "p2" ? <HomePanel t={t} lang={lang} onPhoto={(i) => { setGal("home"); setPhotoIdx(i); }} /> : <div className="mt-5"><Blank text={t.blank} /></div>}
             <button type="button" onClick={() => openSpot(null)} className={`mt-7 rounded-lg px-4 py-1.5 text-lg font-bold ${box}`}>
-              {t.back}
-            </button>
-          </div>
-        </div>
-      )}
-
-      {/* about me */}
-      {aboutOpen && (
-        <div
-          className="absolute inset-0 z-20 flex items-center justify-center bg-ink/30 p-4 backdrop-blur-[2px] max-sm:p-0"
-          onPointerDown={(e) => { e.stopPropagation(); if (e.target === e.currentTarget) setAboutOpen(false); }}
-        >
-          <div
-            role="dialog"
-            aria-modal="true"
-            tabIndex={-1}
-            autoFocus
-            aria-label={t.about}
-            className="relative max-h-full w-full max-w-lg select-text overflow-auto outline-none rounded-2xl border-[2.5px] border-ink bg-paper p-6 shadow-[6px_6px_0_#1d1b16] sm:p-8 max-sm:h-full max-sm:max-w-none max-sm:rounded-none max-sm:border-0 max-sm:p-4 max-sm:shadow-none"
-          >
-            <button type="button" onClick={() => setAboutOpen(false)} className={`sticky top-0 z-10 mb-3 ml-auto flex h-11 w-fit items-center rounded-lg px-4 text-lg font-bold sm:hidden ${box}`}>✕ {t.close}</button>
-            <Tape className="-top-3 left-8 h-5 w-14 rotate-[-3deg] max-sm:hidden" />
-            <h2 className="font-display text-3xl font-extrabold tracking-tight">{t.about}</h2>
-            <div className="mt-5 space-y-4">
-              {/* eslint-disable-next-line @next/next/no-img-element */}
-              <img src="/about-brijesh.jpg" alt={aboutCopy[lang].alt} width={900} height={1600} decoding="async" className="mx-auto block aspect-[3/4] w-full max-w-xs rounded-xl border-2 border-ink object-cover object-top shadow-[3px_3px_0_#1d1b16]" />
-              {([["interests", "interestsBody"], ["hobbies", "hobbiesBody"], ["treat", "treatBody"]] as const).map(([h, b]) => (
-                <section key={h}>
-                  <h3 className="font-display text-xl font-extrabold">{aboutCopy[lang][h]}</h3>
-                  <p className="mt-1 text-xl leading-snug text-ink-soft">{aboutCopy[lang][b]}</p>
-                </section>
-              ))}
-            </div>
-            <div className="mt-6 flex flex-wrap gap-2.5 sm:hidden">
-              {socials.map((l) => (
-                <a
-                  key={l.name}
-                  href={l.href}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className={`flex h-11 items-center gap-2 rounded-lg border-2 border-ink px-3 text-lg font-bold ${l.name === "LinkedIn" ? "bg-[#0A66C2] text-white" : "bg-white text-ink"}`}
-                >
-                  <svg viewBox="0 0 24 24" className="h-6 w-6" aria-hidden="true">{l.icon}</svg>
-                  {l.name === "LinkedIn" ? t.linkedin : l.name}
-                </a>
-              ))}
-            </div>
-            <button type="button" onClick={() => setAboutOpen(false)} className={`mt-7 rounded-lg px-4 py-1.5 text-lg font-bold ${box}`}>
               {t.back}
             </button>
           </div>

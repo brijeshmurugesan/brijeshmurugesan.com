@@ -160,11 +160,20 @@ if (!chromium) {
     check(unnamed === 0, `[${name}] every button has an accessible name`, String(unnamed));
     const noAlt = await page.$$eval("img", (els) => els.filter((e) => !e.hasAttribute("alt")).length);
     check(noAlt === 0, `[${name}] every rendered image has alt`);
-    // open the About panel and the Map, then Escape closes
-    await page.getByRole("button", { name: /about me/i }).click().catch(() => {});
-    await page.waitForTimeout(300);
-    check((await page.$$('[role="dialog"]')).length >= 1 || name === "mobile", `[${name}] About dialog opens`);
-    await page.keyboard.press("Escape");
+    // "About me" lives on the map (place 3), not in the bottom bar
+    check((await page.getByRole("button", { name: "Map", exact: true }).locator("..").getByRole("button", { name: /about me/i }).count()) === 0, `[${name}] no About me button in the bottom bar`);
+    if (name === "desktop") {
+      await page.locator('nav[aria-label="Places"] button').nth(2).dblclick(); // teleport to place 3
+      await page.waitForTimeout(3600);
+      await page.evaluate(() => document.activeElement?.blur());
+      await page.keyboard.press("e");
+      await page.waitForTimeout(2500);
+      const dlg = page.getByRole("dialog", { name: /about me/i });
+      check(await dlg.isVisible().catch(() => false), `[${name}] About me opens at its map location`);
+      check((await dlg.locator("img").count()) >= 1, `[${name}] About panel shows the photo`);
+      await page.keyboard.press("Escape");
+      await page.waitForTimeout(400);
+    }
     // keyboard movement shouldn't throw
     if (name === "desktop") { await page.keyboard.down("d"); await page.waitForTimeout(400); await page.keyboard.up("d"); }
     const overflow = await page.evaluate(() => document.documentElement.scrollWidth > window.innerWidth + 1);

@@ -120,24 +120,138 @@ body {
 .walker[data-tele="down"] .m-o, .walker[data-tele="up"] .m-o { display: none; }
 .walker[data-tele="down"] .m-wide, .walker[data-tele="up"] .m-wide { display: inline; }
 
-@keyframes thigh { 0%, 100% { transform: rotate(-50deg); } 50% { transform: rotate(38deg); } }
-@keyframes shinK { 0% { transform: rotate(12deg); } 22% { transform: rotate(4deg); } 46% { transform: rotate(28deg); } 68% { transform: rotate(114deg); } 86% { transform: rotate(66deg); } 100% { transform: rotate(12deg); } }
-@keyframes upperArm { 0%, 100% { transform: rotate(-58deg); } 50% { transform: rotate(52deg); } }
-@keyframes foreArm { 0%, 100% { transform: rotate(-108deg); } 50% { transform: rotate(-44deg); } }
-@keyframes leanRun { 0%, 100% { transform: rotate(17deg); } 50% { transform: rotate(20deg); } }
-@keyframes headRun { 0%, 100% { transform: rotate(-13deg) translateY(0); } 50% { transform: rotate(-13deg) translateY(-1.4px); } }
+/* ===========================================================================================
+   RUN CYCLE (side view). One full stride = --stride (two steps). Poses per leg:
+   contact (heel strike) > down (weight, knee absorbs) > passing (leg under body) > toe-off > high knee swing > reach.
+   Arms swing opposite the legs with the forearm lagging the upper arm; the torso leans in and rocks each step,
+   the body squashes on landing and stretches in the air, the head stays level while the hair and tuft trail.
+   =========================================================================================== */
+.walker { --stride: .46s; --step: .23s; }
 
-.walker[data-walking="true"][data-view="side"] .leg-a { animation: thigh .52s linear infinite; }
-.walker[data-walking="true"][data-view="side"] .leg-b { animation: thigh .52s linear infinite -.26s; }
-.walker[data-walking="true"][data-view="side"] .leg-a .shin { animation: shinK .52s linear infinite; }
-.walker[data-walking="true"][data-view="side"] .leg-b .shin { animation: shinK .52s linear infinite -.26s; }
-.walker[data-walking="true"][data-view="side"] .arm-a { animation: upperArm .52s ease-in-out infinite -.26s; }
-.walker[data-walking="true"][data-view="side"] .arm-b { animation: upperArm .52s ease-in-out infinite; }
-.walker[data-walking="true"][data-view="side"] .arm-a .fore { animation: foreArm .52s ease-in-out infinite -.26s; }
-.walker[data-walking="true"][data-view="side"] .arm-b .fore { animation: foreArm .52s ease-in-out infinite; }
-.walker[data-walking="true"][data-view="side"] .torso { animation: leanRun .26s ease-in-out infinite; }
-.walker[data-walking="true"][data-view="side"] .head { animation: headRun .26s ease-in-out infinite; }
-.walker[data-walking="true"][data-view="side"] .bob { animation: step .26s ease-in-out infinite; }
+.walker [data-v="front"] .bob, .walker [data-v="side"] .bob { transform-box: view-box; transform-origin: 24px 80px; }
+.walker [data-v="side"] .foot { transform-box: view-box; transform-origin: 24px 78px; }
+.walker [data-v="side"] .tuft { transform-box: view-box; transform-origin: 17px 13px; }
+
+@keyframes thigh {
+  0%   { transform: rotate(-44deg); animation-timing-function: ease-out; }
+  14%  { transform: rotate(-33deg); animation-timing-function: linear; }
+  30%  { transform: rotate(-2deg); animation-timing-function: linear; }
+  47%  { transform: rotate(31deg); animation-timing-function: ease-in-out; }
+  54%  { transform: rotate(33deg); animation-timing-function: ease-in; }
+  68%  { transform: rotate(10deg); animation-timing-function: ease-out; }
+  82%  { transform: rotate(-26deg); animation-timing-function: ease-out; }
+  93%  { transform: rotate(-46deg); animation-timing-function: ease-in; }
+  100% { transform: rotate(-44deg); }
+}
+@keyframes shinK {
+  0%   { transform: rotate(4deg); }
+  14%  { transform: rotate(22deg); }
+  30%  { transform: rotate(10deg); }
+  47%  { transform: rotate(22deg); }
+  57%  { transform: rotate(72deg); }
+  69%  { transform: rotate(124deg); }
+  81%  { transform: rotate(96deg); }
+  93%  { transform: rotate(28deg); }
+  100% { transform: rotate(4deg); }
+}
+@keyframes footK {
+  0%   { transform: rotate(-20deg); }
+  14%  { transform: rotate(2deg); }
+  30%  { transform: rotate(0deg); }
+  47%  { transform: rotate(34deg); }
+  58%  { transform: rotate(42deg); }
+  70%  { transform: rotate(18deg); }
+  82%  { transform: rotate(0deg); }
+  93%  { transform: rotate(-14deg); }
+  100% { transform: rotate(-20deg); }
+}
+@keyframes upperArm {
+  0%   { transform: rotate(-50deg); }
+  50%  { transform: rotate(56deg); }
+  100% { transform: rotate(-50deg); }
+}
+@keyframes foreArm {
+  0%   { transform: rotate(-84deg); }
+  22%  { transform: rotate(-78deg); }
+  50%  { transform: rotate(-30deg); }
+  76%  { transform: rotate(-74deg); }
+  100% { transform: rotate(-84deg); }
+}
+@keyframes torsoRun {
+  0%   { transform: rotate(15deg); }
+  50%  { transform: rotate(18.5deg); }
+  100% { transform: rotate(15deg); }
+}
+@keyframes headRun {
+  0%   { transform: rotate(-14deg) translateY(0); }
+  50%  { transform: rotate(-18deg) translateY(1.2px); }
+  100% { transform: rotate(-14deg) translateY(0); }
+}
+@keyframes tuftLag {
+  0%   { transform: rotate(10deg); }
+  35%  { transform: rotate(-16deg); }
+  70%  { transform: rotate(14deg); }
+  100% { transform: rotate(10deg); }
+}
+/* landing squash > push-off stretch, pivoting at the feet */
+@keyframes bodyRun {
+  0%   { transform: translateY(0) scale(1.03, .95); animation-timing-function: ease-out; }
+  22%  { transform: translateY(1.2px) scale(1.04, .93); animation-timing-function: ease-in-out; }
+  58%  { transform: translateY(-3.6px) scale(.97, 1.045); animation-timing-function: ease-in; }
+  100% { transform: translateY(0) scale(1.03, .95); }
+}
+
+.walker[data-walking="true"][data-view="side"] .leg-a { animation: thigh var(--stride) linear infinite; }
+.walker[data-walking="true"][data-view="side"] .leg-b { animation: thigh var(--stride) linear infinite calc(var(--stride) / -2); }
+.walker[data-walking="true"][data-view="side"] .leg-a .shin { animation: shinK var(--stride) linear infinite; }
+.walker[data-walking="true"][data-view="side"] .leg-b .shin { animation: shinK var(--stride) linear infinite calc(var(--stride) / -2); }
+.walker[data-walking="true"][data-view="side"] .leg-a .foot { animation: footK var(--stride) linear infinite; }
+.walker[data-walking="true"][data-view="side"] .leg-b .foot { animation: footK var(--stride) linear infinite calc(var(--stride) / -2); }
+.walker[data-walking="true"][data-view="side"] .arm-a { animation: upperArm var(--stride) ease-in-out infinite calc(var(--stride) / -2); }
+.walker[data-walking="true"][data-view="side"] .arm-b { animation: upperArm var(--stride) ease-in-out infinite; }
+.walker[data-walking="true"][data-view="side"] .arm-a .fore { animation: foreArm var(--stride) ease-in-out infinite calc(var(--stride) / -2 - .03s); }
+.walker[data-walking="true"][data-view="side"] .arm-b .fore { animation: foreArm var(--stride) ease-in-out infinite -.03s; }
+.walker[data-walking="true"][data-view="side"] .torso { animation: torsoRun var(--step) ease-in-out infinite; }
+.walker[data-walking="true"][data-view="side"] .head { animation: headRun var(--step) ease-in-out infinite; }
+.walker[data-walking="true"][data-view="side"] .tuft { animation: tuftLag var(--step) ease-in-out infinite -.05s; }
+.walker[data-walking="true"][data-view="side"] .bob { animation: bodyRun var(--step) linear infinite; }
+
+/* dust kicked up at each heel strike, and speed streaks */
+.walker .runfx { display: none; }
+.walker[data-walking="true"][data-view="side"] .runfx { display: inline; }
+.walker .dust { transform-box: fill-box; transform-origin: center; opacity: 0; }
+.walker[data-walking="true"] .dust-a { animation: dustPuff var(--stride) ease-out infinite; }
+.walker[data-walking="true"] .dust-b { animation: dustPuff var(--stride) ease-out infinite calc(var(--stride) / -2); }
+@keyframes dustPuff {
+  0%   { transform: translate(8px, 0) scale(.3); opacity: 0; }
+  8%   { transform: translate(5px, -1px) scale(.7); opacity: .75; }
+  100% { transform: translate(-14px, -6px) scale(1.7); opacity: 0; }
+}
+.walker .streak { animation: streak var(--step) linear infinite; }
+.walker .s2 { animation-delay: -.07s; }
+.walker .s3 { animation-delay: -.15s; }
+@keyframes streak { 0% { transform: translateX(6px); opacity: 0; } 30% { opacity: 1; } 100% { transform: translateX(-10px); opacity: 0; } }
+
+/* ---- idle: breathing, weight shift, glances (facing the camera, standing still) ---- */
+.walker[data-walking="false"][data-view="front"]:not([data-tele]) .torso { animation: idleBreath 3.6s ease-in-out infinite; }
+.walker[data-walking="false"][data-view="front"]:not([data-tele]) .head { animation: idleHead 7.2s ease-in-out infinite; }
+.walker[data-walking="false"][data-view="front"]:not([data-tele]) .arm-a { animation: idleArmA 3.6s ease-in-out infinite; }
+.walker[data-walking="false"][data-view="front"]:not([data-tele]) .arm-b { animation: idleArmB 3.6s ease-in-out infinite; }
+.walker[data-walking="false"][data-view="front"]:not([data-tele]) .hair { animation: idleHair 3.6s ease-in-out infinite; }
+.walker[data-walking="false"][data-view="front"]:not([data-tele]) .bob { animation: idleShift 7.2s ease-in-out infinite; }
+@keyframes idleBreath { 0%, 100% { transform: scale(1, 1); } 45% { transform: scale(1.025, 1.035); } }
+@keyframes idleHead { 0%, 100% { transform: translateY(0) rotate(0); } 12% { transform: translateY(-.5px) rotate(0); } 30% { transform: translateY(0) rotate(-5deg); } 46% { transform: translateY(0) rotate(-5deg); } 60% { transform: translateY(-.4px) rotate(4deg); } 78% { transform: translateY(0) rotate(4deg); } }
+@keyframes idleArmA { 0%, 100% { transform: rotate(0); } 45% { transform: rotate(3deg); } }
+@keyframes idleArmB { 0%, 100% { transform: rotate(0); } 45% { transform: rotate(-3deg); } }
+@keyframes idleHair { 0%, 100% { transform: translateY(0); } 45% { transform: translateY(-.4px); } }
+@keyframes idleShift { 0%, 100% { transform: translateX(0) rotate(0); } 25% { transform: translateX(-.8px) rotate(-.4deg); } 50% { transform: translateX(0) rotate(0); } 75% { transform: translateX(.8px) rotate(.4deg); } }
+
+/* ---- start / stop: lean into the first step, then settle with a little squash on stopping ---- */
+.walker .sprite { transform-origin: 50% 100%; }
+.walker[data-edge="start"] .sprite svg { animation: kickoff .2s ease-out; transform-origin: 50% 94%; }
+.walker[data-edge="stop"] .sprite svg { animation: settle .34s cubic-bezier(.3, 1.4, .5, 1); transform-origin: 50% 94%; }
+@keyframes kickoff { 0% { transform: scale(1.06, .93) rotate(-3deg); } 100% { transform: none; } }
+@keyframes settle { 0% { transform: scale(1.1, .88) rotate(2deg); } 45% { transform: scale(.97, 1.05); } 75% { transform: scale(1.02, .99); } 100% { transform: none; } }
 
 .walker .sh { transform-box: fill-box; transform-origin: center; }
 .walker[data-walking="true"] .sh { animation: shRun .26s linear infinite; }
@@ -326,3 +440,11 @@ body {
     scroll-behavior: auto !important;
   }
 }
+
+/* sleeping scene: the moon and stars twinkle, the whole bed rises and falls with each slow breath */
+.walker .star { transform-box: fill-box; transform-origin: center; animation: twinkle 2.8s ease-in-out infinite; }
+.walker .st2 { animation-delay: -.9s; }
+.walker .st3 { animation-delay: -1.7s; }
+@keyframes twinkle { 0%, 100% { transform: scale(.6) rotate(0); opacity: .55; } 50% { transform: scale(1.15) rotate(18deg); opacity: 1; } }
+.walker .night { transform-box: fill-box; animation: nightDrift 6.8s ease-in-out infinite; }
+@keyframes nightDrift { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-1.2px); } }
