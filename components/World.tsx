@@ -56,6 +56,18 @@ const parks = [
   { x: 2200, y: 1850, w: 420, h: 280 },
 ];
 
+/** Pastel building families (fill, outline): terracotta, sage, sky, lavender, butter, rose, mint, peach. */
+const BUILDING_FILL: [string, string][] = [
+  ["#f0bfae", "#d99a86"],
+  ["#c3dbb6", "#9fc08f"],
+  ["#bcd6f0", "#92b8dd"],
+  ["#d6c8f0", "#b4a2dc"],
+  ["#f7e08f", "#dcc060"],
+  ["#f2bfd2", "#dc97b2"],
+  ["#b6e4d8", "#8cc8b8"],
+  ["#f8cfa0", "#e0ae76"],
+];
+
 function Terrain() {
   const data = useMemo(() => {
     const rnd = rand(11);
@@ -66,7 +78,7 @@ function Terrain() {
         y: r1(-1000 + rnd() * 4400),
         w: r1(30 + rnd() * 70),
         h: r1(26 + rnd() * 56),
-        k: Math.floor(rnd() * 3),
+        k: Math.floor(rnd() * BUILDING_FILL.length),
         a: r1((rnd() - 0.5) * 7),
       });
     }
@@ -83,7 +95,7 @@ function Terrain() {
       }))
     );
     // Collapse thousands of tiny elements into a few paths: far less to style, lay out and paint every frame.
-    const bp = ["", "", ""];
+    const bp = BUILDING_FILL.map(() => "");
     for (const b of buildings) {
       const cx = b.x + b.w / 2;
       const cy = b.y + b.h / 2;
@@ -104,8 +116,7 @@ function Terrain() {
     return { bp, roadBig, hSmall, vSmall, treePath };
   }, []);
 
-  const fill = ["#e4dcbd", "#e8e1c6", "#ddd4b3"];
-
+  
   const roads = (
     <>
       <path d={data.roadBig} strokeWidth={22} />
@@ -115,21 +126,21 @@ function Terrain() {
   );
 
   const label = (x: number, y: number, t: string) => (
-    <text key={t + x + y} x={x} y={y} fontSize="15" letterSpacing="3" fill="#a79f80" style={{ fontFamily: "var(--font-hand), sans-serif" }}>
+    <text key={t + x + y} x={x} y={y} fontSize="15" letterSpacing="3" fill="#8a7a55" style={{ fontFamily: "var(--font-hand), sans-serif" }}>
       {t}
     </text>
   );
 
   return (
     <svg width={WORLD_W} height={WORLD_H} viewBox={`0 0 ${WORLD_W} ${WORLD_H}`} className="absolute left-0 top-0" aria-hidden="true">
-      <rect width={WORLD_W} height={WORLD_H} fill="#efe8d2" />
+      <rect width={WORLD_W} height={WORLD_H} fill="#f6efd3" />
       <g>
         <g transform={TILT}>
           {data.bp.map((d, k) => (
-            <path key={k} d={d} fill={fill[k]} stroke="#cfc6a2" strokeWidth="1" strokeLinejoin="round" />
+            <path key={k} d={d} fill={BUILDING_FILL[k][0]} stroke={BUILDING_FILL[k][1]} strokeWidth="1.2" strokeLinejoin="round" />
           ))}
 
-          <g stroke="#d6cdac" fill="none">{roads}</g>
+          <g stroke="#d8c9a0" fill="none">{roads}</g>
           <g stroke="#faf6e8" fill="none">{roads}</g>
 
           {/* main road */}
@@ -142,9 +153,9 @@ function Terrain() {
 
           {/* parks + trees */}
           {parks.map((pk) => (
-            <rect key={pk.x + "-" + pk.y} x={pk.x} y={pk.y} width={pk.w} height={pk.h} rx="40" fill="#cfe2b8" stroke="#a9c78f" strokeWidth="2.5" />
+            <rect key={pk.x + "-" + pk.y} x={pk.x} y={pk.y} width={pk.w} height={pk.h} rx="40" fill="#bfe2a2" stroke="#8fc271" strokeWidth="2.5" />
           ))}
-          <path d={data.treePath} fill="#b4d19b" stroke="#95b97c" strokeWidth="1.5" />
+          <path d={data.treePath} fill="#7fc261" stroke="#5aa043" strokeWidth="1.5" />
 
           {/* river */}
           <path d={RIVER_D} fill="none" stroke="#6fa6dc" strokeWidth="66" strokeLinecap="round" />
@@ -181,10 +192,10 @@ function MapSvg({
 }) {
   return (
     <svg viewBox={`0 0 ${WORLD_W} ${WORLD_H}`} className="block h-full w-full" preserveAspectRatio={big ? "xMidYMid meet" : "none"} aria-hidden={big ? undefined : true}>
-      <rect width={WORLD_W} height={WORLD_H} fill="#efe8d2" />
+      <rect width={WORLD_W} height={WORLD_H} fill="#f6efd3" />
       <g transform={TILT}>
         {parks.map((pk) => (
-          <rect key={pk.x + "-" + pk.y} x={pk.x} y={pk.y} width={pk.w} height={pk.h} rx="40" fill="#cfe2b8" />
+          <rect key={pk.x + "-" + pk.y} x={pk.x} y={pk.y} width={pk.w} height={pk.h} rx="40" fill="#bfe2a2" />
         ))}
         {MAIN_ROADS.map(([x1, y1, x2, y2], i) => (
           <line key={i} x1={x1} y1={y1} x2={x2} y2={y2} stroke="#f5d56b" strokeWidth={i === 0 ? 62 : 44} />
@@ -218,20 +229,27 @@ const INK = "#1d1b16";
 
 const P = "#1d1b16";
 const PAPER = "#fffdf6";
+const SKIN = "#f4c9a0";
+const SHIRT = "#e5484d"; // matches the "you are here" dot on the minimap
+const PANTS = "#2f4a8f";
+const HAIR = "#3a261b";
 const ln = { stroke: P, strokeWidth: 2, strokeLinecap: "round" as const, strokeLinejoin: "round" as const, fill: "none" };
+const limb = { ...ln, stroke: PANTS, strokeWidth: 3 };
+const arm = { ...ln, stroke: "#d9a577", strokeWidth: 2.6 };
 
 /** Hand-drawn stick figure: outlined head with a face that changes expression. */
 function Front() {
   return (
     <g className="bob">
-      <g className="leg-a"><path d="M21 52 L20 79 M20 79 H16.5" {...ln} /></g>
-      <g className="leg-b"><path d="M27 52 L28 79 M28 79 H31.5" {...ln} /></g>
+      <g className="leg-a"><path d="M21 52 L20 79 M20 79 H16.5" {...limb} /></g>
+      <g className="leg-b"><path d="M27 52 L28 79 M28 79 H31.5" {...limb} /></g>
       <g className="torso">
-        <g className="arm-b"><path d="M16.5 29 Q9.5 37 10.5 50" {...ln} /></g>
-        <g className="arm-a"><path d="M31.5 29 Q38.5 37 37.5 50" {...ln} /></g>
-        <rect x="16" y="26" width="16" height="26" rx="1.8" fill={PAPER} stroke={P} strokeWidth="2" strokeLinejoin="round" />
+        <g className="arm-b"><path d="M16.5 29 Q9.5 37 10.5 50" {...arm} /></g>
+        <g className="arm-a"><path d="M31.5 29 Q38.5 37 37.5 50" {...arm} /></g>
+        <rect x="16" y="26" width="16" height="26" rx="1.8" fill={SHIRT} stroke={P} strokeWidth="2" strokeLinejoin="round" />
         <g className="head">
-          <circle cx="24" cy="15.5" r="10.5" fill={PAPER} stroke={P} strokeWidth="2" />
+          <circle cx="24" cy="15.5" r="10.5" fill={SKIN} stroke={P} strokeWidth="2" />
+          <path className="hair" d="M13.8 14 Q13.4 4.8 24 4.8 Q34.6 4.8 34.2 14 Q30.5 9 24 9.6 Q17.5 9 13.8 14 Z" fill={HAIR} stroke={P} strokeWidth="1.6" strokeLinejoin="round" />
           <g className="face">
             <ellipse className="eye" cx="20.6" cy="15" rx="1.3" ry="1.8" fill={P} />
             <ellipse className="eye" cx="27.4" cy="15" rx="1.3" ry="1.8" fill={P} />
@@ -248,14 +266,15 @@ function Front() {
 function Back() {
   return (
     <g className="bob">
-      <g className="leg-a"><path d="M21 52 L20 79 M20 79 H16.5" {...ln} /></g>
-      <g className="leg-b"><path d="M27 52 L28 79 M28 79 H31.5" {...ln} /></g>
+      <g className="leg-a"><path d="M21 52 L20 79 M20 79 H16.5" {...limb} /></g>
+      <g className="leg-b"><path d="M27 52 L28 79 M28 79 H31.5" {...limb} /></g>
       <g className="torso">
-        <g className="arm-b"><path d="M16.5 29 Q9.5 37 10.5 50" {...ln} /></g>
-        <g className="arm-a"><path d="M31.5 29 Q38.5 37 37.5 50" {...ln} /></g>
-        <rect x="16" y="26" width="16" height="26" rx="1.8" fill={PAPER} stroke={P} strokeWidth="2" strokeLinejoin="round" />
+        <g className="arm-b"><path d="M16.5 29 Q9.5 37 10.5 50" {...arm} /></g>
+        <g className="arm-a"><path d="M31.5 29 Q38.5 37 37.5 50" {...arm} /></g>
+        <rect x="16" y="26" width="16" height="26" rx="1.8" fill={SHIRT} stroke={P} strokeWidth="2" strokeLinejoin="round" />
         <g className="head">
-          <circle cx="24" cy="15.5" r="10.5" fill={PAPER} stroke={P} strokeWidth="2" />
+          <circle cx="24" cy="15.5" r="10.5" fill={SKIN} stroke={P} strokeWidth="2" />
+          <path className="hair" d="M13.6 17.5 Q12.8 4.6 24 4.6 Q35.2 4.6 34.4 17.5 Q33 11.5 24 11.2 Q15 11.5 13.6 17.5 Z" fill={HAIR} stroke={P} strokeWidth="1.6" strokeLinejoin="round" />
         </g>
       </g>
     </g>
@@ -267,17 +286,18 @@ function Side({ closed = false }: { closed?: boolean }) {
   return (
     <g className="bob">
       <g className="leg-b">
-        <path d="M24 52 V66" {...ln} />
-        <g className="shin"><path d="M24 66 V79 H29" {...ln} /></g>
+        <path d="M24 52 V66" {...limb} />
+        <g className="shin"><path d="M24 66 V79 H29" {...limb} /></g>
       </g>
       <g className="arm-b">
-        <path d="M24 29 V39" {...ln} />
-        <g className="fore"><path d="M24 39 V49" {...ln} /></g>
+        <path d="M24 29 V39" {...arm} />
+        <g className="fore"><path d="M24 39 V49" {...arm} /></g>
       </g>
       <g className="torso">
-        <rect x="18" y="26" width="12" height="26" rx="1.8" fill={PAPER} stroke={P} strokeWidth="2" strokeLinejoin="round" />
+        <rect x="18" y="26" width="12" height="26" rx="1.8" fill={SHIRT} stroke={P} strokeWidth="2" strokeLinejoin="round" />
         <g className="head">
-          <circle cx="25" cy="15.5" r="10.5" fill={PAPER} stroke={P} strokeWidth="2" />
+          <circle cx="25" cy="15.5" r="10.5" fill={SKIN} stroke={P} strokeWidth="2" />
+          <path className="hair" d="M14.6 17 Q13.6 4.8 25 4.8 Q33 4.8 35 11 Q28.5 8.6 23 11.4 Q18.5 13 18 18.4 Q15.6 18.6 14.6 17 Z" fill={HAIR} stroke={P} strokeWidth="1.6" strokeLinejoin="round" />
           <g className="face">
             {closed ? (
               <path d="M29 15 q1.5 1.5 3 0" {...ln} strokeWidth="1.5" />
@@ -291,12 +311,12 @@ function Side({ closed = false }: { closed?: boolean }) {
         </g>
       </g>
       <g className="leg-a">
-        <path d="M24 52 V66" {...ln} />
-        <g className="shin"><path d="M24 66 V79 H29" {...ln} /></g>
+        <path d="M24 52 V66" {...limb} />
+        <g className="shin"><path d="M24 66 V79 H29" {...limb} /></g>
       </g>
       <g className="arm-a">
-        <path d="M24 29 V39" {...ln} />
-        <g className="fore"><path d="M24 39 V49" {...ln} /></g>
+        <path d="M24 29 V39" {...arm} />
+        <g className="fore"><path d="M24 39 V49" {...arm} /></g>
       </g>
     </g>
   );
@@ -361,8 +381,8 @@ function Walker() {
         <Bed cls="bed bed-in" />
         <g transform="translate(0 -8)">
           <g className="lie">
-            <g className="sl-leg"><path d="M16 73.6 L1 72 L-6 75.6 M-6 75.6 H-2" {...ln} /></g>
-            <g className="sl-leg2"><path d="M16 76.2 H-8 M-8 76.2 V72.4" {...ln} /></g>
+            <g className="sl-leg"><path d="M16 73.6 L1 72 L-6 75.6 M-6 75.6 H-2" {...limb} /></g>
+            <g className="sl-leg2"><path d="M16 76.2 H-8 M-8 76.2 V72.4" {...limb} /></g>
             <g className="breath">
               <rect x="15" y="66.5" width="27" height="12.5" rx="2" fill={PAPER} stroke={P} strokeWidth="2" strokeLinejoin="round" />
               <rect x="2" y="62.5" width="43" height="17" rx="6" fill="#bcd3f5" stroke={P} strokeWidth="2" strokeLinejoin="round" />
@@ -371,7 +391,7 @@ function Walker() {
               <path d="M20 69 l1 2.2 2.2 .6 -2.2 .8 -1 2.2 -1 -2.2 -2.2 -.8 2.2 -.6 Z M32 72.5 l.8 1.8 1.8 .5 -1.8 .6 -.8 1.8 -.8 -1.8 -1.8 -.6 1.8 -.5 Z" fill="#f6c94a" stroke={P} strokeWidth=".9" strokeLinejoin="round" />
             </g>
             <g className="sl-head">
-              <circle cx="53" cy="68.5" r="10.5" fill={PAPER} stroke={P} strokeWidth="2" />
+              <circle cx="53" cy="68.5" r="10.5" fill={SKIN} stroke={P} strokeWidth="2" />
               <path d="M49 66.6 q1.6 1.6 3.2 0 M54 66.6 q1.6 1.6 3.2 0" {...ln} strokeWidth="1.5" />
               <ellipse className="snore" cx="53.2" cy="73" rx="1.8" ry="1.5" fill={P} />
               <circle className="bubble" cx="59" cy="72.4" r="4.2" fill="#bcd3f5" fillOpacity=".55" stroke={P} strokeWidth="1.3" />
@@ -519,7 +539,7 @@ function Intro({ onPlay }: { onPlay: () => void }) {
   return (
     <div
       data-ui
-      className={`absolute inset-0 z-[60] flex flex-col items-center justify-center bg-paper/75 px-6 text-center backdrop-blur-md transition-opacity duration-500 ${leaving ? "pointer-events-none opacity-0" : "opacity-100"}`}
+      className={`absolute inset-0 z-[60] flex flex-col items-center justify-center bg-linear-to-br from-[#fff1b8]/80 via-paper/75 to-[#cfe6ff]/80 px-6 text-center backdrop-blur-md transition-opacity duration-500 ${leaving ? "pointer-events-none opacity-0" : "opacity-100"}`}
       onPointerDown={(e) => e.stopPropagation()}
     >
       <h1 className="font-display text-[clamp(3.2rem,11vw,6.5rem)] font-extrabold uppercase leading-[.88] tracking-tight text-ink [text-shadow:4px_4px_0_#f6c94a]">
@@ -578,6 +598,9 @@ function Blank({ text, tall = false }: { text: string; tall?: boolean }) {
     </div>
   );
 }
+
+/** Soft card tints so panel content reads as colour-coded, not a wall of white. */
+const tints = ["bg-[#fde2dc]", "bg-[#dbeafe]", "bg-[#e4f6d8]", "bg-[#ece3fb]", "bg-[#fff0bf]", "bg-[#d9f3ea]"];
 
 const box =
   "border-[2.5px] border-ink bg-white shadow-[3px_3px_0_#1d1b16] transition-transform active:translate-x-[2px] active:translate-y-[2px] active:shadow-[1px_1px_0_#1d1b16]";
@@ -638,8 +661,8 @@ function DecaPanel({ t, onPhoto }: { t: Dict; onPhoto: (i: number) => void }) {
       <section aria-labelledby="deca-awards">
         <h3 id="deca-awards" className="font-display text-sm font-extrabold uppercase tracking-[0.14em] text-ink">{t.awards}</h3>
         <ul className="mt-3 grid gap-3">
-          {awards.map((a) => (
-            <li key={a.title} className="flex gap-3 rounded-xl border-2 border-ink bg-white p-3.5 shadow-[3px_3px_0_#1d1b16]">
+          {awards.map((a, ai) => (
+            <li key={a.title} className={`flex gap-3 rounded-xl border-2 border-ink ${tints[ai % tints.length]} p-3.5 shadow-[3px_3px_0_#1d1b16]`}>
               <Medal color={a.color} />
               <div>
                 <p className="font-display text-lg font-extrabold leading-snug tracking-tight">{a.title}</p>
@@ -686,7 +709,10 @@ function DecaPanel({ t, onPhoto }: { t: Dict; onPhoto: (i: number) => void }) {
                 <img
                   src={`/deca/photo-${ph.n}-thumb.jpg`}
                   alt={ph.alt}
+                  width={480}
+                  height={ph.land ? 320 : 640}
                   loading="lazy"
+                  decoding="async"
                   className={`block w-full object-cover ${ph.land ? "aspect-[3/2]" : "aspect-[3/4]"}`}
                   style={{ objectPosition: ph.pos ?? "50% 50%" }}
                 />
@@ -732,7 +758,10 @@ function HomePanel({ t, lang, onPhoto }: { t: Dict; lang: LangCode; onPhoto: (i:
                 <img
                   src={`/home/photo-${ph.n}-thumb.jpg`}
                   alt={ph.alt}
+                  width={640}
+                  height={ph.wide ? 360 : 480}
                   loading="lazy"
+                  decoding="async"
                   className={`block w-full object-cover ${ph.wide ? "aspect-[16/9]" : "aspect-[4/3]"}`}
                   style={{ objectPosition: ph.pos ?? "50% 50%" }}
                 />
@@ -860,10 +889,10 @@ function ProPanel({ lang, onResume }: { lang: LangCode; onResume: () => void }) 
                   aria-hidden="true"
                 />
                 <span className="absolute left-0 top-1/2 h-4 w-4 -translate-x-1/2 -translate-y-1/2 rounded-full border-[3px] border-ink bg-[#f6c94a]" aria-hidden="true" />
-                <div className="flex gap-3 rounded-xl border-2 border-ink bg-white p-3.5 shadow-[3px_3px_0_#1d1b16]">
+                <div className={`flex gap-3 rounded-xl border-2 border-ink ${tints[(i + 2) % tints.length]} p-3.5 shadow-[3px_3px_0_#1d1b16]`}>
                   <span className="flex h-14 w-14 shrink-0 items-center justify-center overflow-hidden rounded-lg border-2 border-ink bg-white">
                     {/* eslint-disable-next-line @next/next/no-img-element */}
-                    <img src={lg.src} alt={e.org} className={lg.tile ? "h-full w-full object-cover" : "h-full w-full object-contain p-1.5"} />
+                    <img src={lg.src} alt={e.org} width={64} height={64} loading="lazy" decoding="async" className={lg.tile ? "h-full w-full object-cover" : "h-full w-full object-contain p-1.5"} />
                   </span>
                   <div className="min-w-0">
                     <p className="font-display text-lg font-extrabold leading-snug tracking-tight">{e.role}</p>
@@ -1510,7 +1539,7 @@ export default function World() {
       {/* top bar */}
       <header
         data-ui
-        className={`absolute left-3 right-3 top-3 z-10 flex h-12 items-center justify-between gap-3 rounded-xl px-3 sm:left-4 sm:right-4 sm:top-4 sm:px-4 ${box} ${still}`}
+        className={`absolute left-3 right-3 top-3 z-10 flex h-12 items-center justify-between gap-3 rounded-xl px-3 sm:left-4 sm:right-4 sm:top-4 sm:px-4 ${box} ${still} bg-linear-to-r from-[#fff1b8] via-[#fffdf6] to-[#cfe6ff]`}
       >
         <span className="shrink-0 truncate font-display text-lg font-extrabold tracking-tight max-sm:hidden">{hero.first} {hero.last}</span>
         <nav aria-label="Places" className="flex min-w-0 items-center gap-1.5 overflow-x-auto py-1 pr-1 max-sm:w-full">
@@ -1567,14 +1596,14 @@ export default function World() {
 
       {/* zoom controls */}
       <div data-ui className={`absolute left-3 top-[4.5rem] z-10 flex-col gap-2.5 sm:left-4 sm:top-[5.5rem] ${touch ? "hidden" : "flex"}`}>
-        <button type="button" onClick={() => zoomBy(1.3)} aria-label={t.zoomIn} className={`flex h-11 w-11 items-center justify-center rounded-lg ${box}`}>
+        <button type="button" onClick={() => zoomBy(1.3)} aria-label={t.zoomIn} className={`flex h-11 w-11 items-center justify-center rounded-lg ${box} !bg-[#c6efd2]`}>
           <svg viewBox="0 0 24 24" className="h-6 w-6" aria-hidden="true"><path d="M12 4 V20 M4 12 H20" stroke="#1d1b16" strokeWidth="4" strokeLinecap="round" /></svg>
         </button>
-        <button type="button" onClick={() => zoomBy(1 / 1.3)} aria-label={t.zoomOut} className={`flex h-11 w-11 items-center justify-center rounded-lg ${box}`}>
+        <button type="button" onClick={() => zoomBy(1 / 1.3)} aria-label={t.zoomOut} className={`flex h-11 w-11 items-center justify-center rounded-lg ${box} !bg-[#fcd0cf]`}>
           <svg viewBox="0 0 24 24" className="h-6 w-6" aria-hidden="true"><path d="M4 12 H20" stroke="#1d1b16" strokeWidth="4" strokeLinecap="round" /></svg>
         </button>
         <div className="group relative">
-          <button type="button" onClick={home} aria-label={t.home} className={`flex h-11 w-11 items-center justify-center rounded-lg ${box}`}>
+          <button type="button" onClick={home} aria-label={t.home} className={`flex h-11 w-11 items-center justify-center rounded-lg ${box} !bg-[#cfe3ff]`}>
             <svg viewBox="0 0 24 24" className="h-6 w-6" aria-hidden="true"><path d="M3.5 11.5 L12 4 L20.5 11.5 M6 10 V20 H10.5 V14 H13.5 V20 H18 V10" fill="none" stroke="#1d1b16" strokeWidth="2.6" strokeLinecap="round" strokeLinejoin="round" /></svg>
           </button>
           <span className="pointer-events-none absolute left-14 top-1/2 hidden -translate-y-1/2 rotate-[-2deg] whitespace-nowrap bg-[#f6c94a] px-3 py-1.5 text-base shadow-[1px_4px_8px_rgba(29,27,22,.3)] group-hover:block">
@@ -1654,7 +1683,7 @@ export default function World() {
           type="button"
           onClick={toggleFollow}
           aria-pressed={follow}
-          className={`${barBtn} ${follow ? "!bg-[#f6c94a]" : ""}`}
+          className={`${barBtn} ${follow ? "!bg-[#f6c94a]" : "!bg-[#c6efd2]"}`}
         >
           <svg viewBox="0 0 24 24" className="h-5 w-5" aria-hidden="true"><path d="M5 3 L5 18 L9 14 L12 21 L14.5 20 L11.5 13 L17 13 Z" fill="#1d1b16" /></svg>
           <span className="hidden md:inline">{t.follow}</span>
@@ -1667,7 +1696,7 @@ export default function World() {
           onClick={toggleFullscreen}
           aria-label={isFull ? t.exitFull : t.full}
           title={isFull ? t.exitFull : t.full}
-          className={`${barBtn} w-11 !px-0`}
+          className={`${barBtn} w-11 !px-0 !bg-[#e2d9fb]`}
         >
           <svg viewBox="0 0 24 24" className="h-5 w-5" aria-hidden="true">
             {isFull ? (
@@ -1681,11 +1710,11 @@ export default function World() {
         <button
           type="button"
           onClick={() => { setYouAt({ ...pos.current }); setMapOpen(true); }}
-          className={barBtn}
+          className={`${barBtn} !bg-[#ffd9b0]`}
         >
           {t.map}
         </button>
-        <button type="button" onClick={() => setAboutOpen(true)} className={barBtn}>
+        <button type="button" onClick={() => setAboutOpen(true)} className={`${barBtn} !bg-[#fbd0e0]`}>
           {t.about}
         </button>
         <div className="relative">
@@ -1739,7 +1768,7 @@ export default function World() {
           >
             <button type="button" onClick={() => openSpot(null)} className={`sticky top-0 z-10 mb-3 ml-auto flex h-11 w-fit items-center rounded-lg px-4 text-lg font-bold sm:hidden ${box}`}>✕ {t.close}</button>
             <Tape className="-top-3 left-8 h-5 w-14 rotate-[-3deg] max-sm:hidden" />
-            <div className="flex items-center gap-3">
+            <div className="-mx-2 flex items-center gap-3 rounded-xl border-2 border-ink px-3 py-2" style={{ background: `${current.color}26`, boxShadow: `3px 3px 0 ${current.color}` }}>
               <span className="flex h-9 w-9 items-center justify-center rounded-lg border-2 border-ink text-base font-bold text-white" style={{ background: current.color }}>{current.n}</span>
               <h2 className="font-display text-3xl font-extrabold tracking-tight">{placeName(current.n)}</h2>
             </div>
@@ -1770,7 +1799,7 @@ export default function World() {
             <h2 className="font-display text-3xl font-extrabold tracking-tight">{t.about}</h2>
             <div className="mt-5 space-y-4">
               {/* eslint-disable-next-line @next/next/no-img-element */}
-              <img src="/about-brijesh.jpg" alt={aboutCopy[lang].alt} className="mx-auto block aspect-[3/4] w-full max-w-xs rounded-xl border-2 border-ink object-cover object-top shadow-[3px_3px_0_#1d1b16]" />
+              <img src="/about-brijesh.jpg" alt={aboutCopy[lang].alt} width={900} height={1600} decoding="async" className="mx-auto block aspect-[3/4] w-full max-w-xs rounded-xl border-2 border-ink object-cover object-top shadow-[3px_3px_0_#1d1b16]" />
               {([["interests", "interestsBody"], ["hobbies", "hobbiesBody"], ["treat", "treatBody"]] as const).map(([h, b]) => (
                 <section key={h}>
                   <h3 className="font-display text-xl font-extrabold">{aboutCopy[lang][h]}</h3>
@@ -1818,7 +1847,7 @@ export default function World() {
             </div>
             <div className="min-h-0 overflow-auto rounded-lg border-[3px] border-white bg-white shadow-[6px_6px_0_rgba(0,0,0,.35)]">
               {/* eslint-disable-next-line @next/next/no-img-element */}
-              <img src="/resume-page.webp" alt={resumeCopy[lang].title} className="block h-auto w-full" />
+              <img src="/resume-page.webp" alt={resumeCopy[lang].title} width={1700} height={2200} decoding="async" className="block h-auto w-full" />
             </div>
           </div>
         </div>
@@ -1835,6 +1864,7 @@ export default function World() {
             <img
               src={`/${gal}/photo-${pics[photoIdx].n}.jpg`}
               alt={pics[photoIdx].alt}
+              decoding="async"
               className="max-h-[78vh] max-w-full rounded-lg border-[3px] border-white object-contain shadow-[6px_6px_0_rgba(0,0,0,.35)]"
             />
             <div className="flex gap-2.5">

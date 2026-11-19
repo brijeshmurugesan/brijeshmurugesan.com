@@ -16,4 +16,20 @@ npm install
 npm run dev
 ```
 
+## Quality checks
+
+```bash
+npm run lint         # ESLint (next/core-web-vitals + TypeScript rules)
+npm run typecheck    # tsc --noEmit
+npm run build && npm start
+npm run audit:site   # SEO, crawlability, structured data, headers, links, plus a desktop + mobile browser smoke test
+node scripts/audit.mjs https://brijeshmurugesan.com   # audit the live site
+```
+
+The browser part of the audit needs Playwright (`npm i -D playwright`); without it that step is skipped.
+
+SEO setup: metadata, canonical URL, Open Graph / Twitter large-card image (`app/opengraph-image.tsx`), JSON-LD graph
+(`Person`, `WebSite`, `ProfilePage`, `ScholarlyArticle`) in `app/page.tsx`, `robots.txt`, `sitemap.xml`, web manifest,
+and a server-rendered text version of the whole portfolio so crawlers and screen readers see the content.
+
 Built with Next.js (App Router), React, TypeScript and Tailwind CSS v4. No sign-in, no backend.

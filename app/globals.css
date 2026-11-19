@@ -313,3 +313,16 @@ body {
 
 .walker .lamp-glow { animation: lampGlow 3.2s ease-in-out infinite; }
 @keyframes lampGlow { 0%, 100% { opacity: .22; } 50% { opacity: .4; } }
+
+/* Respect the visitor's motion setting: keep the page usable but stop decorative looping animation. */
+@media (prefers-reduced-motion: reduce) {
+  .walker .eye,
+  .walker .lamp-glow,
+  .ping-soft,
+  .hint-in {
+    animation: none !important;
+  }
+  * {
+    scroll-behavior: auto !important;
+  }
+}

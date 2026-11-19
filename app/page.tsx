@@ -1,14 +1,26 @@
 import World from "@/components/World";
-import { about } from "@/lib/content";
-import { SITE_DESCRIPTION, SITE_NAME, SITE_URL } from "@/lib/site";
+import { about, projects } from "@/lib/content";
+import { SITE_DESCRIPTION, SITE_NAME, SITE_TITLE, SITE_URL } from "@/lib/site";
+
+const ID = {
+  person: `${SITE_URL}/#person`,
+  website: `${SITE_URL}/#website`,
+  page: `${SITE_URL}/#webpage`,
+};
 
 const person = {
-  "@context": "https://schema.org",
   "@type": "Person",
+  "@id": ID.person,
   name: SITE_NAME,
   url: SITE_URL,
+  image: `${SITE_URL}/about-brijesh.jpg`,
   description: SITE_DESCRIPTION,
+  jobTitle: "Student researcher and software engineer",
+  homeLocation: { "@type": "Place", address: { "@type": "PostalAddress", addressLocality: "Concord", addressRegion: "NC", addressCountry: "US" } },
+  birthPlace: { "@type": "Place", name: "Coimbatore, Tamil Nadu, India" },
+  knowsAbout: ["Medical imaging AI", "Computer vision", "Satellite imagery", "Synthetic aperture radar", "Geospatial analysis", "Investment research"],
   sameAs: [about.linkedin, about.github, about.scholar],
+  alumniOf: [{ "@type": "CollegeOrUniversity", name: "Central Piedmont Community College" }],
   affiliation: [
     { "@type": "CollegeOrUniversity", name: "North Carolina State University" },
     { "@type": "CollegeOrUniversity", name: "Central Piedmont Community College" },
@@ -17,11 +29,45 @@ const person = {
 };
 
 const website = {
-  "@context": "https://schema.org",
   "@type": "WebSite",
+  "@id": ID.website,
   name: SITE_NAME,
   url: SITE_URL,
+  inLanguage: "en",
+  publisher: { "@id": ID.person },
 };
+
+const profilePage = {
+  "@type": "ProfilePage",
+  "@id": ID.page,
+  url: SITE_URL,
+  name: SITE_TITLE,
+  description: SITE_DESCRIPTION,
+  inLanguage: "en",
+  isPartOf: { "@id": ID.website },
+  mainEntity: { "@id": ID.person },
+  primaryImageOfPage: { "@type": "ImageObject", url: `${SITE_URL}/opengraph-image` },
+};
+
+const papers = [
+  {
+    "@type": "ScholarlyArticle",
+    headline: "Decision-Focused Observation Scheduling for Satellite Conjunction Assessment",
+    author: { "@id": ID.person },
+    datePublished: "2026",
+    isPartOf: { "@type": "Periodical", name: "SSRN" },
+    identifier: "SSRN 7297478",
+  },
+  {
+    "@type": "ScholarlyArticle",
+    headline: "The Taxpayer Seat: Nonresident Enrollment Caps, Public Access, and the Fiscal Tradeoff at State Flagship Universities",
+    author: [{ "@id": ID.person }, { "@type": "Person", name: "S. Samavedam" }],
+    datePublished: "2026",
+  },
+];
+
+// "<" is escaped so the JSON can never close the script tag.
+const jsonLd = JSON.stringify({ "@context": "https://schema.org", "@graph": [person, website, profilePage, ...papers] }).replace(/</g, "\\u003c");
 
 export default function Home() {
   return (
@@ -37,11 +83,23 @@ export default function Home() {
       <World />
       <main id="text-version" aria-label="Text version of the portfolio" className="sr-only">
         <h2>About Brijesh Murugesan</h2>
+        <p>Based in Concord, North Carolina.</p>
         <p>
           Brijesh Murugesan is a student researcher and builder who loves creating technical projects, especially in geospatial
           tech, and does research because they like doing research. Born in Coimbatore, Tamil Nadu, India, and raised across the United States. Hobbies: basketball and
           volleyball.
         </p>
+        <h2>Education</h2>
+        <ul>
+          <li>North Carolina State University: incoming freshman through the Spring Connect program.</li>
+          <li>Central Piedmont Community College: finishing an Associate in Arts (AA).</li>
+        </ul>
+        <h2>Projects</h2>
+        <ul>
+          {projects.map((p) => (
+            <li key={p.title}>{p.title} ({p.kind})</li>
+          ))}
+        </ul>
         <h2>Experience</h2>
         <ul>
           <li>Software Engineer, SeaFlux Technologies (remote): AI-powered software, including medical imaging tools and computer vision applications.</li>
@@ -69,7 +127,7 @@ export default function Home() {
           <li><a href="/Brijesh_Murugesan_Resume.pdf">Brijesh Murugesan resume (PDF)</a></li>
         </ul>
       </main>
-      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify([person, website]) }} />
+      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: jsonLd }} />
     </>
   );
 }
