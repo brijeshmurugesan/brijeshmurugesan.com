@@ -1,0 +1,143 @@
+/**
+ * Numerical checks for the stick-man rig (lib/rig.ts). Run with: node scripts/test-rig.mjs
+ * Simulates steady runs at several speeds, seen from the side, and measures the things that make a gait look wrong:
+ * skating feet, feet below the floor, knees bending backwards, limbs jumping between frames, NaNs.
+ */
+import { BODY, KZ, PX_PER_UNIT, createRig, stepRig } from "../lib/rig.ts";
+
+const VMAX = 430;
+const DT = 1 / 60;
+let pass = 0;
+const fails = [];
+const ok = (c, name, detail = "") => { if (c) { pass++; console.log(`  ✓ ${name}`); } else { fails.push(name); console.log(`  ✗ ${name} ${detail}`); } };
+const dist = (a, b) => Math.hypot(a[0] - b[0], a[1] - b[1]);
+
+function run(speedPx, heading, seconds = 4, warm = 1.5) {
+  const S = createRig();
+  const frames = [];
+  let bodyX = 0; // world position (px), moving along +x for a right-facing profile run
+  const steps = Math.round((seconds + warm) / DT);
+  let prevSpeed = 0;
+  for (let i = 0; i < steps; i++) {
+    const t = i * DT;
+    const speed = Math.min(speedPx, speedPx * (t / 0.2)); // ramp up like the game does
+    const out = stepRig(S, { dt: DT, speed, vmax: VMAX, accel: (speed - prevSpeed) / DT, heading: heading });
+    prevSpeed = speed;
+    bodyX += (speed * DT) / PX_PER_UNIT; // in units
+    if (t >= warm) frames.push({ out, bodyX, t });
+  }
+  return frames;
+}
+
+console.log("Rig numerical checks\n");
+for (const speed of [40, 100, 200, 300, 430]) {
+  console.log(`speed ${speed} px/s (${(speed / VMAX).toFixed(2)} of max)`);
+  const frames = run(speed, Math.PI / 2); // facing screen-right: a clean profile
+  // NaN / finite
+  const text = JSON.stringify(frames.map((f) => [f.out.legs, f.out.arms, f.out.torso, f.out.head]));
+  ok(!/NaN|Infinity/.test(text), "no NaN or Infinity in any frame");
+
+  // skating: world position of a planted ankle must not drift during its stance
+  let worstSkate = 0;
+  for (const leg of [0, 1]) {
+    let run0 = null;
+    for (const f of frames) {
+      const stance = f.out.joints.stance[leg];
+      const ank = f.out.joints.legs[leg][2];
+      const wx = f.bodyX + (ank[0] - BODY.cx); // world x of the ankle in units
+      if (stance) {
+        if (!run0) run0 = { min: wx, max: wx };
+        run0.min = Math.min(run0.min, wx);
+        run0.max = Math.max(run0.max, wx);
+      } else if (run0) { worstSkate = Math.max(worstSkate, run0.max - run0.min); run0 = null; }
+    }
+  }
+  const s = frames[Math.floor(frames.length / 2)].out.joints;
+  // at speed a planted foot is allowed to creep forward up to 30% of ground speed during its short stance (by design)
+  const tol = speed >= 300 ? 12 : 3;
+  ok(worstSkate < tol, `planted feet barely skate (worst drift ${worstSkate.toFixed(1)} u, step ${s.delta.toFixed(1)} u)`, `limit ${tol}`);
+
+  // floor
+  let lowest = -1e9;
+  let kneeBack = 0;
+  let maxJump = 0;
+  let prev = null;
+  let minHip = 1e9, maxHip = -1e9;
+  let air = 0;
+  for (const f of frames) {
+    for (const leg of [0, 1]) {
+      const [hip, knee, ank, toe] = f.out.joints.legs[leg];
+      lowest = Math.max(lowest, ank[1] - KZ * ank[2], toe[1] - KZ * toe[2]); // height above the floor, ignoring the camera tilt
+      if (knee[0] - (hip[0] + ank[0]) / 2 < -0.15) kneeBack++;
+    }
+    minHip = Math.min(minHip, f.out.joints.hipUp);
+    maxHip = Math.max(maxHip, f.out.joints.hipUp);
+    if (!f.out.joints.stance[0] && !f.out.joints.stance[1]) air++;
+    const flat = [...f.out.joints.legs[0], ...f.out.joints.legs[1], ...f.out.joints.arms[0], ...f.out.joints.arms[1]];
+    if (prev) for (let k = 0; k < flat.length; k++) maxJump = Math.max(maxJump, dist(flat[k], prev[k]));
+    prev = flat;
+  }
+  ok(lowest <= BODY.floor + 0.12, `feet never sink below the floor (lowest ${lowest.toFixed(2)}, floor ${BODY.floor})`);
+  ok(kneeBack === 0, "knees always bend forward", `${kneeBack} frames`);
+  const jumpLimit = 3 + 7 * (speed / VMAX);
+  ok(maxJump < jumpLimit, `no limb jumps between frames (largest ${maxJump.toFixed(2)} u, limit ${jumpLimit.toFixed(1)})`);
+  console.log(`      hip height ${minHip.toFixed(1)}..${maxHip.toFixed(1)}, airborne ${(100 * air / frames.length).toFixed(0)}% of the time, stance ${(s.sigma / 2 * 100).toFixed(0)}% of the cycle`);
+
+  // bone lengths hold in the plane of the view
+  const f0 = frames[10].out.joints;
+  // true 3D length: undo the camera tilt (screen y also carries KZ * depth)
+  const d3 = (p, q) => Math.hypot(p[0] - q[0], p[2] - q[2], -(p[1] - q[1]) + KZ * (p[2] - q[2]));
+  const lens = [d3(f0.legs[0][0], f0.legs[0][1]), d3(f0.legs[0][1], f0.legs[0][2]), d3(f0.arms[0][0], f0.arms[0][1]), d3(f0.arms[0][1], f0.arms[0][2])];
+  ok(lens.every((l, i) => Math.abs(l - [BODY.thigh, BODY.shin, BODY.upper, BODY.fore][i]) < 0.3), "bones keep their exact length in 3D", lens.map((l) => l.toFixed(2)).join(" "));
+}
+
+// idle: standing still should look like the original stick man
+console.log("\nstanding still");
+{
+  const S = createRig();
+  let out;
+  for (let i = 0; i < 120; i++) out = stepRig(S, { dt: DT, speed: 0, vmax: VMAX, accel: 0, heading: 0 });
+  const [hipL, , ankL] = out.joints.legs[0];
+  ok(Math.abs(ankL[1] - KZ * ankL[2] - BODY.floor) < 0.25, "feet are on the floor line", `ankle y ${ankL[1].toFixed(2)}`);
+  ok(Math.abs(hipL[1] - 52) < 0.6, "hips at the original height", `hip y ${hipL[1].toFixed(2)}`);
+  ok(out.face.vis > 0.95, "face is showing when facing the camera");
+}
+
+// facing away hides the face; profile shows one eye position
+console.log("\nturning");
+{
+  const S = createRig();
+  let back, side;
+  for (let i = 0; i < 240; i++) back = stepRig(S, { dt: DT, speed: 300, vmax: VMAX, accel: 0, heading: Math.PI });
+  ok(back.face.vis < 0.05, "face is hidden when running away from the camera");
+  const S2 = createRig();
+  for (let i = 0; i < 240; i++) side = stepRig(S2, { dt: DT, speed: 300, vmax: VMAX, accel: 0, heading: Math.PI / 2 });
+  ok(Math.abs(side.face.eyes[0][0] - side.face.eyes[1][0]) < 0.7, "in profile both eyes sit at (almost) the same x");
+  // a half turn is smooth: yaw never jumps more than ~0.35 rad in a frame
+  const S3 = createRig();
+  let prevYaw = 0, worst = 0;
+  for (let i = 0; i < 120; i++) { stepRig(S3, { dt: DT, speed: 300, vmax: VMAX, accel: 0, heading: Math.PI * 0.9 }); worst = Math.max(worst, Math.abs(S3.yaw - prevYaw)); prevYaw = S3.yaw; }
+  ok(worst < 0.3, `turning is smooth (largest step ${worst.toFixed(2)} rad)`);
+}
+
+// robustness: bad input must never leave NaN behind
+console.log("\nbad input");
+{
+  const S = createRig();
+  const finite = (o) => !/NaN|Infinity/.test(JSON.stringify([o.legs, o.arms, o.torso, o.head, o.face, o.shadow]));
+  let allFinite = true;
+  const odd = [
+    { dt: -0.005, speed: 0, vmax: VMAX, accel: 0, heading: 0 },
+    { dt: 0, speed: 300, vmax: VMAX, accel: 0, heading: 0 },
+    { dt: 5, speed: 300, vmax: VMAX, accel: 1e9, heading: 1e9 },
+    { dt: NaN, speed: NaN, vmax: VMAX, accel: NaN, heading: NaN },
+    { dt: 1 / 60, speed: -50, vmax: 0, accel: Infinity, heading: -Infinity },
+  ];
+  for (const inp of odd) allFinite = allFinite && finite(stepRig(S, inp));
+  ok(allFinite, "negative, zero, huge and NaN inputs all give finite output");
+  S.lean = NaN; // simulate a poisoned state
+  ok(finite(stepRig(S, { dt: 1 / 60, speed: 200, vmax: VMAX, accel: 0, heading: 1 })), "a poisoned state recovers by itself");
+}
+
+console.log(`\n${pass} passed, ${fails.length} failed`);
+if (fails.length) { console.log(" - " + fails.join("\n - ")); process.exit(1); }

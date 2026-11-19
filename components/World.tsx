@@ -3,12 +3,17 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { about, hero } from "@/lib/content";
 import { dict, langs, type Dict, type LangCode } from "@/lib/i18n";
+import { Stickman, type StickmanHandle } from "@/components/Stickman";
+import { createRig, resetRig, stepRig } from "@/lib/rig";
 
 type SpotId = "p1" | "p2" | "p3" | "p4" | "p5" | "p6" | "p7";
 
 const WORLD_W = 3800;
 const WORLD_H = 2400;
 const SPEED = 430; // world px per second
+const ACC = 2600; // px/s^2 getting up to speed (full speed in about 0.17 s)
+const ACC_TURN = 5200; // px/s^2 when changing direction
+const DEC = 3400; // px/s^2 braking (a full-speed stop takes about 0.13 s)
 const SLEEP_MS = 10000; // idle time before the character goes to bed
 const WAKE_MS = 900; // the jump out of bed
 const START = { x: 700, y: 760 }; // spawn right by place 1, the professional section
@@ -231,29 +236,21 @@ const INK = "#1d1b16";
 
 const P = "#1d1b16";
 const PAPER = "#fffdf6";
-const SKIN = "#f4c9a0";
-const SHIRT = "#e5484d"; // matches the "you are here" dot on the minimap
-const PANTS = "#2f4a8f";
-const HAIR = "#3a261b";
-const SHOE = "#fffdf6";
-const SOLE = "#2b2b33";
 const ln = { stroke: P, strokeWidth: 2, strokeLinecap: "round" as const, strokeLinejoin: "round" as const, fill: "none" };
-const limb = { ...ln, stroke: PANTS, strokeWidth: 3 };
-const arm = { ...ln, stroke: "#d9a577", strokeWidth: 2.6 };
 
-/** Hand-drawn stick figure: outlined head with a face that changes expression. */
+/** The original hand-drawn stick figure, facing the camera. It is used for the scripted animations (the teleport
+ *  hop and waking up); everything else is drawn by the procedural rig in components/Stickman.tsx. */
 function Front() {
   return (
     <g className="bob">
-      <g className="leg-a"><path d="M21 52 L20 78.5" {...limb} /><ellipse cx="19" cy="79.6" rx="3.6" ry="1.9" fill={SHOE} stroke={P} strokeWidth="1.5" /></g>
-      <g className="leg-b"><path d="M27 52 L28 78.5" {...limb} /><ellipse cx="29" cy="79.6" rx="3.6" ry="1.9" fill={SHOE} stroke={P} strokeWidth="1.5" /></g>
+      <g className="leg-a"><path d="M21 52 L20 79 M20 79 H16.5" {...ln} /></g>
+      <g className="leg-b"><path d="M27 52 L28 79 M28 79 H31.5" {...ln} /></g>
       <g className="torso">
-        <g className="arm-b"><path d="M16.5 29 Q9.5 37 10.5 50" {...arm} /></g>
-        <g className="arm-a"><path d="M31.5 29 Q38.5 37 37.5 50" {...arm} /></g>
-        <rect x="16" y="26" width="16" height="26" rx="1.8" fill={SHIRT} stroke={P} strokeWidth="2" strokeLinejoin="round" />
+        <g className="arm-b"><path d="M16.5 29 Q9.5 37 10.5 50" {...ln} /></g>
+        <g className="arm-a"><path d="M31.5 29 Q38.5 37 37.5 50" {...ln} /></g>
+        <rect x="16" y="26" width="16" height="26" rx="1.8" fill={PAPER} stroke={P} strokeWidth="2" strokeLinejoin="round" />
         <g className="head">
-          <circle cx="24" cy="15.5" r="10.5" fill={SKIN} stroke={P} strokeWidth="2" />
-          <path className="hair" d="M13.8 14 Q13.4 4.8 24 4.8 Q34.6 4.8 34.2 14 Q30.5 9 24 9.6 Q17.5 9 13.8 14 Z" fill={HAIR} stroke={P} strokeWidth="1.6" strokeLinejoin="round" />
+          <circle cx="24" cy="15.5" r="10.5" fill={PAPER} stroke={P} strokeWidth="2" />
           <g className="face">
             <ellipse className="eye" cx="20.6" cy="15" rx="1.3" ry="1.8" fill={P} />
             <ellipse className="eye" cx="27.4" cy="15" rx="1.3" ry="1.8" fill={P} />
@@ -262,95 +259,6 @@ function Front() {
             <path className="m-wide" d="M21 19.8 Q24 19.4 27 19.8 Q26.4 24.8 24 24.8 Q21.6 24.8 21 19.8 Z" fill={P} stroke={P} strokeWidth="1.2" strokeLinejoin="round" />
           </g>
         </g>
-      </g>
-    </g>
-  );
-}
-
-function Back() {
-  return (
-    <g className="bob">
-      <g className="leg-a"><path d="M21 52 L20 78.5" {...limb} /><ellipse cx="19" cy="79.6" rx="3.6" ry="1.9" fill={SHOE} stroke={P} strokeWidth="1.5" /></g>
-      <g className="leg-b"><path d="M27 52 L28 78.5" {...limb} /><ellipse cx="29" cy="79.6" rx="3.6" ry="1.9" fill={SHOE} stroke={P} strokeWidth="1.5" /></g>
-      <g className="torso">
-        <g className="arm-b"><path d="M16.5 29 Q9.5 37 10.5 50" {...arm} /></g>
-        <g className="arm-a"><path d="M31.5 29 Q38.5 37 37.5 50" {...arm} /></g>
-        <rect x="16" y="26" width="16" height="26" rx="1.8" fill={SHIRT} stroke={P} strokeWidth="2" strokeLinejoin="round" />
-        <g className="head">
-          <circle cx="24" cy="15.5" r="10.5" fill={HAIR} stroke={P} strokeWidth="2" />
-          <path d="M17 21.4 Q24 25.4 31 21.4" fill="none" stroke="#5a3d2d" strokeWidth="1.4" strokeLinecap="round" />
-          <path className="hair" d="M13.6 17.5 Q12.8 4.6 24 4.6 Q35.2 4.6 34.4 17.5 Q33 11.5 24 11.2 Q15 11.5 13.6 17.5 Z" fill={HAIR} stroke={P} strokeWidth="1.6" strokeLinejoin="round" />
-        </g>
-      </g>
-    </g>
-  );
-}
-
-/** Side view: a real skeleton (hip, knee, ankle, shoulder, elbow) so the run cycle can use proper contact / down / passing / up poses. */
-function Shoe() {
-  return (
-    <g className="foot">
-      <path d="M22 76.8 H25.6 Q30.8 77.2 31 79.6 Q31 81 29.6 81 H22.6 Q21.6 81 21.6 79.8 Z" fill={SHOE} stroke={P} strokeWidth="1.7" strokeLinejoin="round" />
-      <path d="M21.9 80.2 H30.7" stroke={SOLE} strokeWidth="1.5" strokeLinecap="round" />
-      <path d="M26.2 77.6 V79" stroke={P} strokeWidth="1" strokeLinecap="round" opacity=".5" />
-    </g>
-  );
-}
-
-function Side({ closed = false }: { closed?: boolean }) {
-  const farLeg = { ...limb, stroke: "#22356b" };
-  const farArm = { ...arm, stroke: "#c08a62" };
-  return (
-    <g className="bob">
-      <g className="leg-b">
-        <path d="M24 52 V66" {...farLeg} />
-        <g className="shin"><path d="M24 66 V77.6" {...farLeg} /><Shoe /></g>
-      </g>
-      <g className="arm-b">
-        <path d="M24 29 V39" {...farArm} />
-        <g className="fore"><path d="M24 39 V48.6" {...farArm} /><circle cx="24" cy="50.2" r="2.1" fill="#c08a62" stroke={P} strokeWidth="1.2" /></g>
-      </g>
-      <g className="torso">
-        <rect x="18" y="26" width="12" height="26" rx="1.8" fill={SHIRT} stroke={P} strokeWidth="2" strokeLinejoin="round" />
-        <path d="M18.6 50 H29.4" stroke="#b92f35" strokeWidth="2.2" strokeLinecap="round" />
-        <g className="head">
-          <path className="tuft" d="M17 11.4 Q9.6 9.4 8.4 15.8 Q12.8 14.6 16.4 17.6 Z" fill={HAIR} stroke={P} strokeWidth="1.5" strokeLinejoin="round" />
-          <circle cx="25" cy="15.5" r="10.5" fill={SKIN} stroke={P} strokeWidth="2" />
-          <path className="hair" d="M14.6 17 Q13.6 4.8 25 4.8 Q33 4.8 35 11 Q28.5 8.6 23 11.4 Q18.5 13 18 18.4 Q15.6 18.6 14.6 17 Z" fill={HAIR} stroke={P} strokeWidth="1.6" strokeLinejoin="round" />
-          <g className="face">
-            {closed ? (
-              <path d="M29 15 q1.5 1.5 3 0" {...ln} strokeWidth="1.5" />
-            ) : (
-              <ellipse className="eye" cx="30.4" cy="15" rx="1.3" ry="1.8" fill={P} />
-            )}
-            <path className="m-smile" d="M29.4 20.6 Q31.6 22.4 33.4 20.4" {...ln} strokeWidth="1.7" />
-            <ellipse className="m-o" cx="32" cy="21.2" rx="1.4" ry="1.9" fill={P} />
-            <path className="m-wide" d="M29.6 19.8 Q31.6 19.4 33.4 19.8 Q33 24.6 31.4 24.6 Q30 24.4 29.6 19.8 Z" fill={P} stroke={P} strokeWidth="1.2" strokeLinejoin="round" />
-          </g>
-        </g>
-      </g>
-      <g className="leg-a">
-        <path d="M24 52 V66" {...limb} />
-        <g className="shin"><path d="M24 66 V77.6" {...limb} /><Shoe /></g>
-      </g>
-      <g className="arm-a">
-        <path d="M24 29 V39" {...arm} />
-        <g className="fore"><path d="M24 39 V48.6" {...arm} /><circle cx="24" cy="50.2" r="2.1" fill={SKIN} stroke={P} strokeWidth="1.2" /></g>
-      </g>
-    </g>
-  );
-}
-
-/** Puffs of dust at the heels and speed streaks behind the runner (only visible while running, side view). */
-function RunFx() {
-  return (
-    <g className="runfx">
-      <circle className="dust dust-a" cx="19" cy="79" r="3.2" fill="#e9dfbf" stroke="#c9b98d" strokeWidth="1" />
-      <circle className="dust dust-b" cx="19" cy="79" r="3.2" fill="#e9dfbf" stroke="#c9b98d" strokeWidth="1" />
-      <g stroke="#1d1b16" strokeWidth="1.6" strokeLinecap="round" opacity=".28">
-        <path className="streak s1" d="M6 36 H-6" />
-        <path className="streak s2" d="M8 48 H-10" />
-        <path className="streak s3" d="M6 60 H-4" />
       </g>
     </g>
   );
@@ -403,20 +311,20 @@ function Bed({ cls }: { cls: string }) {
   );
 }
 
-function Walker() {
+function Walker({ rigRef }: { rigRef: React.Ref<StickmanHandle> }) {
+  const shadow = useRef<SVGEllipseElement>(null);
   return (
     <svg viewBox="0 0 48 84" className="h-full w-full overflow-visible" aria-hidden="true">
-      <ellipse className="sh" cx="24" cy="79.5" rx="15" ry="3.4" fill={INK} opacity=".2" />
+      <ellipse ref={shadow} className="sh" cx="24" cy="79.5" rx="15" ry="3.4" fill={INK} opacity=".2" />
+      <g data-v="rig"><Stickman ref={rigRef} shadow={shadow} /></g>
       <g data-v="front"><Front /></g>
-      <g data-v="back"><Back /></g>
-      <g data-v="side"><RunFx /><Side /></g>
       <g data-v="sleep">
         <g transform="translate(30 82) scale(1.28) translate(-30 -82)">
         <Bed cls="bed bed-in" />
         <g transform="translate(0 -8)">
           <g className="lie">
-            <g className="sl-leg"><path d="M16 73.6 L1 72 L-6 75.6 M-6 75.6 H-2" {...limb} /></g>
-            <g className="sl-leg2"><path d="M16 76.2 H-8 M-8 76.2 V72.4" {...limb} /></g>
+            <g className="sl-leg"><path d="M16 73.6 L1 72 L-6 75.6 M-6 75.6 H-2" {...ln} /></g>
+            <g className="sl-leg2"><path d="M16 76.2 H-8 M-8 76.2 V72.4" {...ln} /></g>
             <g className="breath">
               <rect x="15" y="66.5" width="27" height="12.5" rx="2" fill={PAPER} stroke={P} strokeWidth="2" strokeLinejoin="round" />
               <rect x="2" y="62.5" width="43" height="17" rx="6" fill="#bcd3f5" stroke={P} strokeWidth="2" strokeLinejoin="round" />
@@ -425,8 +333,7 @@ function Walker() {
               <path d="M20 69 l1 2.2 2.2 .6 -2.2 .8 -1 2.2 -1 -2.2 -2.2 -.8 2.2 -.6 Z M32 72.5 l.8 1.8 1.8 .5 -1.8 .6 -.8 1.8 -.8 -1.8 -1.8 -.6 1.8 -.5 Z" fill="#f6c94a" stroke={P} strokeWidth=".9" strokeLinejoin="round" />
             </g>
             <g className="sl-head">
-              <circle cx="53" cy="68.5" r="10.5" fill={SKIN} stroke={P} strokeWidth="2" />
-              <path d="M42.6 66.4 Q41.6 56.6 53 56.6 Q64.4 56.6 63.4 66.4 Q58.4 62.6 53 62.8 Q47.6 62.6 42.6 66.4 Z" fill={HAIR} stroke={P} strokeWidth="1.6" strokeLinejoin="round" />
+              <circle cx="53" cy="68.5" r="10.5" fill={PAPER} stroke={P} strokeWidth="2" />
               <path d="M49 66.6 q1.6 1.6 3.2 0 M54 66.6 q1.6 1.6 3.2 0" {...ln} strokeWidth="1.5" />
               <ellipse className="snore" cx="53.2" cy="73" rx="1.8" ry="1.5" fill={P} />
               <circle className="bubble" cx="59" cy="72.4" r="4.2" fill="#bcd3f5" fillOpacity=".55" stroke={P} strokeWidth="1.3" />
@@ -1071,7 +978,10 @@ export default function World() {
   const mouse = useRef<{ x: number; y: number } | null>(null);
   const followRef = useRef(false);
   const lockRef = useRef(false);
-  const facing = useRef(1);
+  const vel = useRef({ x: 0, y: 0 }); // world px/s: the character has a little weight
+  const rig = useRef(createRig());
+  const rigHandle = useRef<StickmanHandle>(null);
+  const slowRef = useRef(false); // Shift = walk
   const openRef = useRef<SpotId | null>(null);
   const activeRef = useRef<SpotId | null>(null);
   const miniDotRef = useRef<SVGCircleElement>(null);
@@ -1082,7 +992,7 @@ export default function World() {
   const routeDistRef = useRef<HTMLSpanElement>(null);
   const snapCam = useRef(false);
   const lastActive = useRef(0);
-  const viewRef = useRef("front");
+  const viewRef = useRef("rig");
   const busyRef = useRef(false);
   const photoRef = useRef<number | null>(null);
   const resumeRef = useRef(false);
@@ -1270,6 +1180,7 @@ export default function World() {
     if (!sp || !walker || busyRef.current) return;
     busyRef.current = true;
     keys.current.clear();
+    vel.current = { x: 0, y: 0 };
     target.current = null;
     routeRef.current = null;
     setRoute(null);
@@ -1387,6 +1298,7 @@ export default function World() {
 
     function onKeyDown(e: KeyboardEvent) {
       if (e.metaKey || e.ctrlKey || e.altKey) { keys.current.clear(); return; } // the OS can swallow the key-up behind a shortcut
+      slowRef.current = e.shiftKey;
       const k = e.key.toLowerCase();
       if (resumeRef.current) {
         if (k === "escape") setResumeOpen(false);
@@ -1420,12 +1332,13 @@ export default function World() {
       }
     }
     function onKeyUp(e: KeyboardEvent) {
+      slowRef.current = e.shiftKey;
       const k = e.key.toLowerCase();
-      // a modifier going up can hide the matching key-up of a held key, so let go of everything
-      if (k === "meta" || k === "control" || k === "alt" || k === "shift" || k === "os") keys.current.clear();
+      // a modifier going up can hide the matching key-up of a held key, so let go of everything (Shift is harmless: it is the walk key)
+      if (k === "meta" || k === "control" || k === "alt" || k === "os") keys.current.clear();
       else keys.current.delete(k);
     }
-    function onBlur() { keys.current.clear(); }
+    function onBlur() { keys.current.clear(); slowRef.current = false; }
     function onHide() { if (document.hidden) keys.current.clear(); }
     function onMove(e: PointerEvent) {
       if (e.pointerType === "mouse") mouse.current = { x: e.clientX, y: e.clientY };
@@ -1456,10 +1369,7 @@ export default function World() {
     let frame = 0;
     let lastWorldT = "";
     let lastWalkerT = "";
-    // start/stop "edges" drive a lean-in and a settle squash; debounced so jittery input doesn't retrigger them
-    let wasMoving = false;
-    let stateSince = 0;
-    let edgeUntil = 0;
+    let prevSpeed = 0;
     let lastMini = "";
 
     function camAxis(player: number, view: number, size: number, focus = 0.5) {
@@ -1468,7 +1378,7 @@ export default function World() {
     }
 
     function tick(now: number) {
-      const dt = Math.min(0.05, (now - last) / 1000);
+      const dt = Math.min(0.05, Math.max(0, (now - last) / 1000)); // the first frame's timestamp can predate `last`
       last = now;
       const w = area!.clientWidth;
       const h = area!.clientHeight;
@@ -1482,15 +1392,19 @@ export default function World() {
 
       let dx = 0;
       let dy = 0;
+      let scale = 1; // how hard the player is pushing: 1 = full run, less = jog or walk
       if (!lockRef.current && !busyRef.current && !waking) {
         keys.current.forEach((k) => {
           const d = dirKeys[k];
           if (d) { dx += d[0]; dy += d[1]; }
         });
+        if (dx !== 0 || dy !== 0) scale = slowRef.current ? 0.4 : 1;
         if (dx === 0 && dy === 0 && (joy.current.x !== 0 || joy.current.y !== 0)) {
           dx = joy.current.x;
           dy = joy.current.y;
           target.current = null;
+          // a light push on the stick walks, a full push runs
+          scale = 0.3 + 0.7 * Math.min(1, Math.max(0, (Math.hypot(dx, dy) - 0.22) / 0.5));
         }
         if (dx === 0 && dy === 0 && followRef.current && mouse.current) {
           target.current = {
@@ -1502,19 +1416,36 @@ export default function World() {
           const tx = target.current.x - p.x;
           const ty = target.current.y - p.y;
           const dist = Math.hypot(tx, ty);
-          if (dist < (followRef.current ? 26 : 6)) { if (!followRef.current) target.current = null; }
-          else { dx = tx / dist; dy = ty / dist; }
+          const stopAt = followRef.current ? 26 : 6;
+          if (dist < stopAt) { if (!followRef.current) target.current = null; }
+          else {
+            dx = tx / dist;
+            dy = ty / dist;
+            scale = Math.min(1, Math.max(0.18, 0.18 + (dist - stopAt) / 170)); // ease off on arrival
+          }
         }
       }
       const len = Math.hypot(dx, dy);
-      const moving = len > 0;
-      if (moving) {
-        p.x += (dx / len) * SPEED * dt;
-        p.y += (dy / len) * SPEED * dt;
-        if (dx !== 0) facing.current = dx > 0 ? 1 : -1;
-      }
-      p.x = Math.min(WORLD_W - 30, Math.max(30, p.x));
-      p.y = Math.min(WORLD_H - 20, Math.max(70, p.y));
+
+      // movement with a little weight: speed up, brake, and turn over a few frames instead of instantly
+      const want = len > 0 ? SPEED * scale : 0;
+      const wvx = len > 0 ? (dx / len) * want : 0;
+      const wvy = len > 0 ? (dy / len) * want : 0;
+      const v = vel.current;
+      const cs = Math.hypot(v.x, v.y);
+      const ex = wvx - v.x;
+      const ey = wvy - v.y;
+      const el = Math.hypot(ex, ey);
+      const turning = el > Math.abs(want - cs) + 60; // a change of direction, not just of speed
+      const rate = (turning ? ACC_TURN : want < cs - 1 ? DEC : ACC) * dt;
+      if (el <= rate || el < 1e-6) { v.x = wvx; v.y = wvy; }
+      else { v.x += (ex / el) * rate; v.y += (ey / el) * rate; }
+      p.x += v.x * dt;
+      p.y += v.y * dt;
+      if (p.x < 30) { p.x = 30; if (v.x < 0) v.x = 0; } else if (p.x > WORLD_W - 30) { p.x = WORLD_W - 30; if (v.x > 0) v.x = 0; }
+      if (p.y < 70) { p.y = 70; if (v.y < 0) v.y = 0; } else if (p.y > WORLD_H - 20) { p.y = WORLD_H - 20; if (v.y > 0) v.y = 0; }
+      const speed = Math.hypot(v.x, v.y);
+      const moving = len > 0 || speed > 12;
 
       // zoom + camera
       const ease = snapCam.current ? 1 : Math.min(1, dt * 7);
@@ -1532,29 +1463,23 @@ export default function World() {
       if (pt !== lastWalkerT) { walker!.style.transform = pt; lastWalkerT = pt; }
       if (moving || busyRef.current) lastActive.current = now;
       const idle = now - lastActive.current;
-      let pose = viewRef.current;
-      if (busyRef.current) pose = "front";
+      let pose: string;
+      if (busyRef.current && walker!.dataset.tele) pose = "front"; // the original stick man plays the teleport hop (until then the rig brakes to a stop)
       else if (waking) pose = "wake";
-      else if (moving) pose = Math.abs(dy) > Math.abs(dx) ? (dy > 0 ? "front" : "back") : "side";
-      else if (idle > SLEEP_MS) pose = "sleep";
-      else if (pose === "sleep" || pose === "wake" || idle > 2500) pose = "front";
+      else if (!moving && idle > SLEEP_MS) pose = "sleep";
+      else pose = "rig"; // everything else is the procedural rig
       if (pose !== viewRef.current) {
         viewRef.current = pose;
         walker!.dataset.view = pose;
+        if (pose !== "rig") resetRig(rig.current); // it starts calm and facing the camera when it takes over again
       }
-      walker!.dataset.walking = moving ? "true" : "false";
-      if (moving !== wasMoving) {
-        const held = now - stateSince;
-        wasMoving = moving;
-        stateSince = now;
-        if (held > 160 && !busyRef.current && pose !== "sleep" && pose !== "wake") {
-          walker!.dataset.edge = moving ? "start" : "stop";
-          edgeUntil = now + (moving ? 220 : 360);
-        }
+      walker!.dataset.walking = speed > 12 ? "true" : "false";
+      if (pose === "rig") {
+        const out = stepRig(rig.current, { dt, speed, vmax: SPEED, accel: (speed - prevSpeed) / Math.max(dt, 0.001), heading: Math.atan2(v.x, v.y), idle: idle / 1000 });
+        rigHandle.current?.apply(out);
+        walker!.dataset.expr = out.expr;
       }
-      if (edgeUntil && (now > edgeUntil || busyRef.current)) { delete walker!.dataset.edge; edgeUntil = 0; }
-      const sx = pose === "side" || pose === "sleep" || pose === "wake" ? facing.current : 1;
-      (walker!.firstElementChild as HTMLElement).style.transform = `translate(-50%, -100%) scaleX(${sx})`;
+      prevSpeed = speed;
 
       // directions line
       const rid = routeRef.current;
@@ -1792,9 +1717,9 @@ export default function World() {
           </div>
         ))}
 
-        <div ref={walkerRef} className="walker pointer-events-none absolute left-0 top-0" data-walking="false" data-view="front">
+        <div ref={walkerRef} className="walker pointer-events-none absolute left-0 top-0" data-walking="false" data-view="rig">
           <div className="sprite absolute h-[100px] w-[57px]" style={{ transform: "translate(-50%,-100%)" }}>
-            <Walker />
+            <Walker rigRef={rigHandle} />
           </div>
         </div>
       </div>
@@ -1803,7 +1728,7 @@ export default function World() {
       <header
         data-ui
         data-part="header"
-        className={`absolute left-(--pad-l) right-(--pad-r) top-(--pad-t) z-10 flex h-(--hdr-h) items-center justify-between gap-3 rounded-xl px-2 sm:px-4 ${box} ${still} bg-linear-to-r from-[#ffe58a] via-[#fffdf6] to-[#a9d4ff]`}
+        className={`absolute left-(--pad-l) right-(--pad-r) top-(--pad-t) z-10 flex h-(--hdr-h) items-center justify-between gap-3 rounded-xl px-2 sm:px-4 ${box} ${still} !bg-white`}
       >
         <span className="shrink-0 truncate font-display text-lg font-extrabold tracking-tight max-sm:hidden">{hero.first} {hero.last}</span>
         <nav
@@ -2131,7 +2056,7 @@ export default function World() {
           </div>
         </div>
       )}
-      {!started && <Intro onPlay={() => { setStarted(true); showRoute("p1"); if (areaRef.current) areaRef.current.scrollTop = 0; }} />}
+      {!started && <Intro onPlay={() => { lastActive.current = performance.now(); setStarted(true); showRoute("p1"); if (areaRef.current) areaRef.current.scrollTop = 0; }} />}
     </div>
   );
 }

@@ -2,11 +2,11 @@
 
 An interactive, map-style personal site. A small character walks around a hand-drawn map to reach each place.
 
-- **Walk:** W A S D or the arrow keys. Press `0` to make the character follow the mouse. `E` opens the place you are standing next to.
+- **Walk:** W A S D or the arrow keys (hold **Shift** to walk instead of run). Press `0` to make the character follow the mouse. `E` opens the place you are standing next to.
 - **Get around fast:** numbered topics (top bar) show directions on click and teleport on double-click. There is also a minimap, a full Map, zoom buttons, and mouse-wheel / trackpad-pinch zoom.
-- **On a phone:** drag the on-screen stick to walk, tap **Open** at a place, pinch with two fingers to zoom. The Map lists every place as a big button, panels go full screen with a Close button, photos swipe left and right, and the layout respects notches and the home indicator in portrait and landscape.
+- **On a phone:** drag the on-screen stick to walk (a light push walks, a full push runs), tap **Open** at a place, pinch with two fingers to zoom. The Map lists every place as a big button, panels go full screen with a Close button, photos swipe left and right, and the layout respects notches and the home indicator in portrait and landscape.
 - **Language:** the globe button switches the whole site between 10 languages. It always starts in English.
-- **Idle:** the character falls asleep after 30 seconds without input.
+- **Idle:** the character breathes, glances around, does a big yawn and stretch after about six seconds, and falls asleep after ten.
 
 Place content is intentionally blank for now; the panels are placeholders.
 
@@ -17,9 +17,23 @@ npm install
 npm run dev
 ```
 
+## The character
+
+The stick man is a small procedural rig (`lib/rig.ts`, drawn by `components/Stickman.tsx`) instead of a few hand-keyframed views:
+
+- a 3D skeleton projected to the screen, so it can face any direction and turns smoothly (the face turns with the head)
+- the gait is a function of speed: a start is a few quick steps, a sprint is long strides with a flight phase, and everything in between blends
+- two-bone IK keeps planted feet planted; pelvis bob, arm swing, elbow bend, lean into acceleration and back on braking all follow the motion
+- breathing, glances, catching your breath after a run, a yawn and stretch before bedtime; dust where the feet land
+- the teleport hop, waking up and the bed use the original hand-keyframed stick man
+
+`npm test` runs numerical checks on the rig (skating, floor contact, bone lengths, smooth turns, bad input). To see the motion as contact sheets:
+`NODE_PATH=$(npm root -g) node scripts/rig-sheet.mjs /tmp/sheets` (needs Playwright).
+
 ## Quality checks
 
 ```bash
+npm test             # numerical checks on the character rig (fast, no browser)
 npm run lint         # ESLint (next/core-web-vitals + TypeScript rules)
 npm run typecheck    # tsc --noEmit
 npm run build && npm start
