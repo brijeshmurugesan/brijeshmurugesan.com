@@ -459,7 +459,7 @@ function Intro({ onPlay }: { onPlay: () => void }) {
   return (
     <div
       data-ui
-      className={`absolute inset-0 z-[60] flex flex-col items-center justify-center bg-linear-to-br from-[#fff1b8]/80 via-paper/75 to-[#cfe6ff]/80 px-[max(1.5rem,env(safe-area-inset-left))] pt-[env(safe-area-inset-top)] text-center backdrop-blur-md transition-opacity duration-500 ${leaving ? "pointer-events-none opacity-0" : "opacity-100"}`}
+      className={`absolute inset-0 z-[60] flex flex-col items-center justify-center bg-linear-to-br from-[#fff1b8]/92 via-paper/90 to-[#cfe6ff]/92 px-[max(1.5rem,env(safe-area-inset-left))] pt-[env(safe-area-inset-top)] text-center transition-opacity duration-500 ${leaving ? "pointer-events-none opacity-0" : "opacity-100"}`}
       onPointerDown={(e) => e.stopPropagation()}
     >
       <div className="flex min-h-0 flex-1 flex-col items-center justify-center">
